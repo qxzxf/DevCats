@@ -1,0 +1,156 @@
+/* Картинки для пересылки: открытка с котом и ветеринарный паспорт.
+   Этот же код рисует превью для ссылок (tools/build-share.js). */
+(function (root) {
+  'use strict';
+  var INK = '#211b28', BLUE = '#0000a8', AQUA = '#54fcfc', YEL = '#fcfc54';
+
+  function fonts() {
+    if (!document.fonts) return Promise.resolve();
+    return Promise.all(['32px VGA', '700 32px PTN', '400 32px PTN', '32px Hand'].map(function (f) {
+      return document.fonts.load(f, 'Аa№').catch(function () {});
+    }));
+  }
+  function catImage(pose, coat, prop) {
+    return new Promise(function (ok, no) {
+      var i = new Image();
+      i.onload = function () { ok(i); };
+      i.onerror = no;
+      i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Cat.svg(pose, coat, prop));
+    });
+  }
+  function rr(g, x, y, w, h, r, fill, lw) {
+    g.beginPath(); g.roundRect(x, y, w, h, r);
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (lw) { g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); }
+  }
+  function wrap(g, text, max) {
+    var out = [], cur = '';
+    text.split(' ').forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (cur && g.measureText(t).width > max) { out.push(cur); cur = w; } else cur = t;
+      while (g.measureText(cur).width > max && cur.length > 1) {
+        var n = cur.length; while (g.measureText(cur.slice(0, n)).width > max) n--;
+        out.push(cur.slice(0, n)); cur = cur.slice(n);
+      }
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
+  function fitText(g, text, font, sizes, w, h, lh) {
+    for (var i = 0; i < sizes.length; i++) {
+      g.font = font.replace('$', sizes[i]);
+      var l = wrap(g, text, w);
+      if (l.length * sizes[i] * lh <= h || i === sizes.length - 1) return { lines: l, size: sizes[i] };
+    }
+  }
+  function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function blob(c) { return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error('toBlob')); }, 'image/png'); }); }
+
+  /* 1200×630: кот на мониторе и фраза на экране */
+  function scene(o) {
+    return Promise.all([fonts(), catImage(o.pose, o.coat, o.prop)]).then(function (r) {
+      var W = 1200, H = 630, c = canvas(W, H), g = c.getContext('2d'), base = 292;
+      g.fillStyle = '#dbe7e4'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#5a9a8c'; g.fillRect(0, 250, W, H);
+      g.fillStyle = '#3d7367'; g.fillRect(0, 250, W, 8);
+      rr(g, 130, base - 8, 940, 60, [18, 18, 0, 0], '#b5a981', 6);
+      rr(g, 80, base + 28, 1040, 400, [26, 26, 0, 0], '#ddd3b6', 6);
+      rr(g, 116, base + 58, 968, 400, [26, 26, 0, 0], BLUE, 6);
+      g.strokeStyle = AQUA; g.lineWidth = 3;
+      g.strokeRect(138, base + 82, 924, 400); g.strokeRect(145, base + 89, 910, 400);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      var f = fitText(g, o.text, '$px VGA', [64, 48, 32], 850, 170, 1.1), lh = f.size * 1.1, y = 500 - (f.lines.length - 1) * lh / 2;
+      g.fillStyle = '#fff';
+      f.lines.forEach(function (l, i) { g.fillText(l, W / 2, y + i * lh); });
+      g.fillStyle = AQUA; g.font = '16px VGA'; g.textAlign = 'right'; g.fillText('qxzxf.github.io/DevCats', 1040, 612);
+      var s = 1.06; // 480 единиц кота → ширина на открытке
+      g.drawImage(r[1], W / 2 - 300 * s, base - 270 * s + 4, 600 * s, 420 * s);
+      return c;
+    });
+  }
+
+  /* Живой кот с подписью. img должен быть загружен с crossOrigin */
+  function photo(img, text) {
+    return fonts().then(function () {
+      var W = 1080, h = Math.min(1350, Math.max(560, Math.round(W * img.naturalHeight / img.naturalWidth))), c = canvas(W, h), g = c.getContext('2d');
+      var k = Math.max(W / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * k, ih = img.naturalHeight * k;
+      g.drawImage(img, (W - iw) / 2, (h - ih) / 2, iw, ih);
+      var f = fitText(g, text, '$px VGA', [64, 48, 32], W - 80, h * .34, 1.1), lh = f.size * 1.1, bh = f.lines.length * lh + 70;
+      g.fillStyle = BLUE; g.fillRect(0, h - bh, W, bh);
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = YEL;
+      f.lines.forEach(function (l, i) { g.fillText(l, W / 2, h - bh + 22 + lh * (i + .5)); });
+      g.fillStyle = AQUA; g.font = '16px VGA'; g.fillText('qxzxf.github.io/DevCats', W / 2, h - 20);
+      return c;
+    });
+  }
+
+  function stamp(g, x, y, r, text, col, rot) {
+    g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = .82; g.strokeStyle = g.fillStyle = col;
+    g.lineWidth = 8; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke();
+    g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r - 14, 0, 7); g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    var f = fitText(g, text, '700 $px PTN', [46, 40, 34, 30], r * 1.5, r * .95, .95);
+    f.lines.forEach(function (l, i) { g.fillText(l, 0, 20 + (i - (f.lines.length - 1) / 2) * f.size * .98); });
+    g.translate(0, -r * .56); g.beginPath(); g.ellipse(0, 9, 13, 10, 0, 0, 7); g.fill();
+    [[-15, -5], [-5, -13], [6, -13], [16, -5]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], 5.5, 0, 7); g.fill(); });
+    g.restore();
+  }
+
+  /* o: {ui, name, pose, coat, breed, note, rows:[[подпись, значение]], marks, ok, no} */
+  function passport(target, o) {
+    return Promise.all([fonts(), catImage(o.pose, o.coat)]).then(function (r) {
+      var W = 1000, H = 1320, g = target.getContext('2d'), i, u = o.ui;
+      target.width = W; target.height = H;
+      g.fillStyle = '#e3efe6'; g.fillRect(0, 0, W, H);
+      // защитная сетка, как в настоящих документах
+      g.lineWidth = 1.6; g.strokeStyle = '#a9cdb8';
+      for (i = 0; i < 46; i++) {
+        g.beginPath();
+        for (var x = 0; x <= W; x += 10) { var yy = i * 30 + Math.sin(x / 46 + i * .55) * 16 + Math.sin(x / 19 - i * .3) * 5; x ? g.lineTo(x, yy) : g.moveTo(x, yy); }
+        g.stroke();
+      }
+      g.fillStyle = '#7b2433'; g.fillRect(0, 0, W, 128);
+      g.fillStyle = '#f3d9a0'; g.textBaseline = 'middle'; g.textAlign = 'left';
+      g.font = '700 58px PTN'; g.fillText(u.pass, 50, 52); g.font = '32px PTN'; g.fillText(u.passSub, 52, 98);
+      g.textAlign = 'right'; g.font = '32px VGA'; g.fillText('№ ' + o.no, W - 50, 64);
+
+      // фотокарточка
+      rr(g, 50, 172, 400, 430, 0, '#8fc3ce', 6);
+      g.save(); g.beginPath(); g.rect(53, 175, 394, 424); g.clip();
+      g.fillStyle = '#ddd3b6'; g.fillRect(50, 520, 400, 90); g.fillStyle = INK; g.fillRect(50, 517, 400, 5);
+      var s = ['judge', 'stare', 'senior', 'cone', 'hide', 'butt', 'laptop'].indexOf(o.pose) >= 0 ? 1.32 : .86; g.drawImage(r[1], 250 - 300 * s, 521 - 270 * s, 600 * s, 420 * s);
+      g.restore();
+
+      function field(label, val, x, y, w, sizes, lines) {
+        g.textAlign = 'left'; g.fillStyle = '#4b5a52'; g.font = '30px PTN'; g.fillText(label, x, y);
+        g.strokeStyle = '#4b5a52'; g.lineWidth = 2;
+        for (var n = 0; n < (lines || 1); n++) { g.beginPath(); g.moveTo(x, y + 78 + n * 56); g.lineTo(x + w, y + 78 + n * 56); g.stroke(); }
+        g.fillStyle = '#1d3aa0';
+        var f = fitText(g, val, '$px Hand', sizes || [50, 42, 34, 28], w, 56 * (lines || 1), 1);
+        f.lines.slice(0, lines || 1).forEach(function (l, k) { g.fillText(l, x + 4, y + 52 + k * 56); });
+      }
+      field(u.pName, o.name || u.noname, 490, 190, 460);
+      field(u.pBreed, o.breed, 490, 316, 460, [50, 42, 34], 1);
+      // счёт или таблица
+      if (o.score != null) {
+        g.fillStyle = '#4b5a52'; g.font = '30px PTN'; g.fillText(u.pScore, 490, 442);
+        g.fillStyle = '#7b2433'; g.font = '700 150px PTN'; g.fillText(o.score, 484, 536);
+        var sw = g.measureText(o.score).width; g.fillStyle = INK; g.font = '700 46px PTN'; g.fillText(u.of + ' 50', 484 + sw + 16, 570);
+      } else {
+        o.rows.forEach(function (q, k) {
+          var y = 440 + k * 46; g.textAlign = 'left'; g.fillStyle = '#4b5a52'; g.font = '30px PTN'; g.fillText(q[0], 490, y);
+          g.textAlign = 'right'; g.fillStyle = '#7b2433'; g.font = '700 38px PTN'; g.fillText(q[1], 950, y);
+        });
+      }
+      field(u.pMarks, o.marks || u.marksNone, 50, 650, 900, [40, 34, 30], 3);
+      field(u.pConcl, o.note, 50, 868, 900, [40, 36, 32], 3);
+      field(u.pVac, o.ok ? u.vac : u.vacNo, 50, 1086, 520, [40, 34, 30]);
+      stamp(g, 810, 1112, 118, o.ok ? u.stamp : u.stampNo, o.ok ? '#2a4fb5' : '#c22f2f', -.2);
+      g.fillStyle = '#7b2433'; g.fillRect(0, H - 74, W, 74);
+      g.fillStyle = '#f3d9a0'; g.textAlign = 'center'; g.font = '32px VGA'; g.fillText('qxzxf.github.io/DevCats', W / 2, H - 36);
+      return target;
+    });
+  }
+
+  root.Card = { scene: scene, photo: photo, passport: passport, blob: blob };
+})(window);

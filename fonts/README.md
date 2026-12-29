@@ -1,0 +1,3 @@
+- `vga.woff2`: WebPlus IBM VGA 8x16 из The Ultimate Oldschool PC Font Pack, автор VileR, https://int10h.org/oldschool-pc-fonts/. Лицензия CC BY-SA 4.0. Изменения: оставлены латиница, кириллица и псевдографика.
+- `ptn-*.woff2`: PT Sans Narrow, ParaType. Лицензия SIL OFL 1.1.
+- `hand-*.woff2`: Bad Script, Roman Shchyukin (Gaslight). Лицензия SIL OFL 1.1.

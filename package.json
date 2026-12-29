@@ -1,0 +1,15 @@
+{
+  "name": "devcats",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Кот, который понимает твой код",
+  "scripts": {
+    "start": "npx --yes serve .",
+    "share": "node tools/build-share.js",
+    "test": "node tools/test.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0",
+    "sharp": "^0.34.0"
+  }
+}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DevCats: кот, который понимает твой код</title>
+<meta name="description" content="Кот лежит на тёплом мониторе и показывает всё, что ты чувствуешь про прод, легаси и пятничный деплой. Без нейросетей, котов рисует код.">
+<meta name="theme-color" content="#dbe7e4">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DevCats: кот, который понимает твой код">
+<meta property="og:description" content="Нажми пробел. Кот уже всё про тебя знает.">
+<meta property="og:url" content="https://qxzxf.github.io/DevCats/">
+<meta property="og:image" content="https://qxzxf.github.io/DevCats/c/works-dont-touch.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="room" id="room">
+
+  <button class="calendar" id="calendar" type="button">
+    <span class="cal-month" id="calMonth"></span>
+    <span class="cal-day" id="calDay"></span>
+    <span class="cal-week" id="calWeek"></span>
+  </button>
+
+  <button class="switch" id="light" type="button" aria-pressed="false"><i></i></button>
+
+  <div class="pins" id="pins"></div>
+
+  <main class="stage">
+    <div class="monitor" id="monitor">
+      <div class="cat" id="cat" role="img"></div>
+      <div class="lid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="case">
+        <div class="screen" id="screen">
+          <div class="tube" id="tube">
+            <div class="panel">
+              <h1 class="path" id="path">DEVCATS</h1>
+              <div class="view" id="view"></div>
+              <div class="status"><span id="statL"></span><span id="statR"></span></div>
+            </div>
+            <nav class="fbar" id="fbar"></nav>
+          </div>
+        </div>
+        <div class="chin">
+          <span class="badge" aria-hidden="true">DevCats</span>
+          <a class="source" id="source" href="https://github.com/qxzxf/DevCats"></a>
+          <span class="led" aria-hidden="true"></span>
+          <button class="power" id="power" type="button"></button>
+        </div>
+      </div>
+      <div class="sticker" id="sticker" aria-hidden="true"></div>
+      <div class="foot" aria-hidden="true"></div>
+    </div>
+  </main>
+
+  <div class="desk">
+    <button class="duck" id="duck" type="button">
+      <svg viewBox="0 0 100 90" aria-hidden="true"><path d="M14 56Q8 40 22 42Q34 50 44 44Q36 34 38 24Q42 6 60 8Q80 10 78 30Q76 40 70 44Q92 50 88 66Q84 84 50 84Q18 84 14 56Z" fill="#ffd12e" stroke="#211b28" stroke-width="5" stroke-linejoin="round"/><path d="M76 24q18 -2 18 6q-4 8 -18 6z" fill="#f08a24" stroke="#211b28" stroke-width="5" stroke-linejoin="round"/><circle cx="63" cy="23" r="4.5" fill="#211b28"/><path d="M36 60q14 12 30 0" fill="none" stroke="#211b28" stroke-width="4.5" stroke-linecap="round"/></svg>
+    </button>
+    <div class="keyboard" id="keyboard" role="group">
+      <button class="key k-lang" id="kLang" type="button"></button>
+      <button class="key k-hit" id="kHit" type="button"><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20Q-4 9 3 3.5Q8 0 12 6Q16 0 21 3.5Q28 9 12 20Z" fill="currentColor"/></svg><span></span></button>
+      <button class="key k-space" id="kNext" type="button"><span></span></button>
+      <button class="key k-md" id="kMd" type="button"><span></span></button>
+      <button class="key k-share" id="kShare" type="button"><span></span></button>
+      <button class="key k-sound" id="kSound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="off" d="M17 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<dialog class="passport" id="passport">
+  <canvas id="passCanvas" width="1000" height="1320"></canvas>
+  <form method="dialog" id="passForm">
+    <input id="passName" type="text" maxlength="22" autocomplete="off" spellcheck="false">
+    <button class="key k-hit" id="passShare" type="button" autofocus></button>
+    <button class="key" id="passClose" type="submit"></button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+<noscript><p class="noscript">Коту нужен JavaScript. The cat needs JavaScript.</p></noscript>
+
+<script src="js/cat.js" defer></script>
+<script src="js/content.js" defer></script>
+<script src="js/card.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
