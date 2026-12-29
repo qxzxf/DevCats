@@ -555,6 +555,6 @@
   addEventListener('hashchange', route);
   var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { pins(); if (mode === 'cat') phrase(text(cur.p), true); }, 150); });
 
-  console.log('%c /\\_/\\ \n( o.o )  ' + (lang === 'ru' ? 'Котов рисует js/cat.js. Без картинок и без нейросетей в рантайме.' : 'The cats are drawn by js/cat.js. No image files.') + '\n > ^ <', 'font: 16px monospace');
+  console.log('%c /\\_/\\ \n( o.o )  ' + (lang === 'ru' ? 'Котов рисует js/cat.js. Без единой картинки.' : 'The cats are drawn by js/cat.js. No image files.') + '\n > ^ <', 'font: 16px monospace');
   window.DevCats = { defaultCoat: defaultCoat };
 })();
