@@ -6,12 +6,11 @@ const { chromium } = require('playwright');
 const sharp = require('sharp');
 
 const ROOT = path.join(__dirname, '..');
-const SITE = (process.env.SITE || 'https://qxzxf.github.io/DevCats/').replace(/\/?$/, '/');
+const SITE = (process.env.SITE || 'https://devcats.netlify.app/').replace(/\/?$/, '/');
 const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
-function page({ id, lang, text, coat, hash }) {
+function page({ id, lang, text, coat }) {
   const up = lang === 'en' ? '../../' : '../', dir = lang === 'en' ? 'c/en/' : 'c/';
-  const go = hash || `'#${id}/' + (/^\\w+$/.test(location.hash.slice(1)) ? location.hash.slice(1) : '${coat}')`;
   return `<!DOCTYPE html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>${esc(text)} | DevCats</title>
@@ -22,8 +21,8 @@ function page({ id, lang, text, coat, hash }) {
 <meta property="og:image" content="${SITE}${dir}${id}.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script>location.replace('${up}' + ${go})</script></head>
-<body><a href="${up}#${hash ? 'exam' : id}">DevCats</a></body></html>
+<script src="${up}js/go.js" data-up="${up}" data-id="${id}" data-coat="${coat}"></script></head>
+<body><a href="${up}#${id}">DevCats</a></body></html>
 `;
 }
 
@@ -36,7 +35,7 @@ function page({ id, lang, text, coat, hash }) {
     const out = [];
     for (const lang of ['ru', 'en']) {
       for (const p of Content.PHRASES) out.push({ id: p.id, lang, text: p[lang], pose: p.pose, coat: DevCats.defaultCoat(p.id), prop: lang === 'ru' ? p.propRu : p.propEn });
-      out.push({ id: 'exam', lang, text: lang === 'ru' ? '50 пунктов. Сколько пережил ты?' : '50 things. How many have you survived?', pose: 'senior', coat: 'ginger', hash: "'#exam/' + (/^\\d{1,2}$/.test(location.hash.slice(1)) ? location.hash.slice(1) : '')" });
+      out.push({ id: 'exam', lang, text: lang === 'ru' ? '50 пунктов. Сколько пережил ты?' : '50 things. How many have you survived?', pose: 'senior', coat: 'ginger' });
     }
     return out;
   });

@@ -1,15 +1,19 @@
 {
   "name": "devcats",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Кот, который понимает твой код",
   "scripts": {
-    "start": "npx --yes serve .",
+    "start": "npx --yes netlify-cli dev",
+    "build": "node tools/build.js",
     "share": "node tools/build-share.js",
-    "test": "node tools/test.js"
+    "test": "node tools/test.js && node tools/test-hall.mjs"
   },
   "devDependencies": {
     "playwright": "^1.50.0",
     "sharp": "^0.34.0"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
   }
 }

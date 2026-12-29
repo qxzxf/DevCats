@@ -40,14 +40,14 @@ const srv = http.createServer((q, r) => {
       for (let i = 0; i < 12; i++) { await p.keyboard.press('Space'); h.add(await p.evaluate(() => location.hash.split('/')[0])); }
       assert.equal(h.size, 12, 'фразы не повторяются');
       await p.click('#kHit'); await p.reload(); await p.waitForSelector('.pin');
-      await p.keyboard.press('5'); assert.equal(await p.locator('.wall li').count(), 1);
+      await p.keyboard.press('7'); assert.equal(await p.locator('.wall li').count(), 1);
       await p.click('.wall .rm'); assert.equal(await p.locator('.pin').count(), 0);
     },
     async 'экзамен, паспорт, вызов другу'() {
       const p = await open('#exam/37'); assert.match(await p.textContent('.scroll p'), /37 из 50/);
       for (let i = 0; i < 50; i += 2) await p.locator('.exam label').nth(i).click();
       assert.match(await p.textContent('.examfoot output'), /^25 /);
-      await p.click('[data-a=done]'); await p.fill('#passName', 'Мурзик');
+      await p.click('[data-a=done]'); assert.match(await p.getAttribute('#passCanvas', 'aria-label'), /Матёрый/);
       const [d] = await Promise.all([p.waitForEvent('download'), p.click('#passShare')]);
       assert.ok(fs.statSync(await d.path()).size > 50000);
       await p.waitForFunction(() => navigator.clipboard.readText().then(s => /exam\.html#25/.test(s)));
@@ -69,7 +69,7 @@ const srv = http.createServer((q, r) => {
       const p = await open(''); const png = fs.readFileSync(path.join(ROOT, 'c/vim.png')); let up = true;
       await p.route('https://api.thecatapi.com/**', r => up ? r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: [{ url: 'https://cdn2.thecatapi.com/images/abc.png' }] }) : r.abort());
       await p.route('https://cdn2.thecatapi.com/**', r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'image/png', body: png }));
-      await p.keyboard.press('4'); await p.waitForSelector('.live img');
+      await p.keyboard.press('6'); await p.waitForSelector('.live img');
       const [d] = await Promise.all([p.waitForEvent('download'), p.click('#kShare')]); assert.ok(fs.statSync(await d.path()).size > 10000);
       await p.click('#kHit'); await p.waitForSelector('.pin img');
       up = false; await p.click('#kNext'); await p.waitForFunction(() => /не отвечают/.test(document.querySelector('.wait')?.textContent));
@@ -81,6 +81,40 @@ const srv = http.createServer((q, r) => {
       for (const i of ids) for (const d of ['c/', 'c/en/']) for (const x of ['.png', '.html']) assert.ok(fs.existsSync(path.join(ROOT, d + i + x)), d + i + x);
       await p.goto(U + 'c/en/legacy.html#black'); await p.waitForFunction(() => location.hash === '#legacy/black' && document.querySelector('#cat svg'));
       await p.goto(U + 'c/exam.html#12'); await p.waitForFunction(() => /12 из 50/.test(document.querySelector('.scroll p')?.textContent));
+    },
+    async 'дело дня: решается, одинаково у всех, сохраняется'() {
+      const p = await open('#case'), q = await open('#case');
+      assert.equal(await p.innerHTML('.lineup'), await q.innerHTML('.lineup'));
+      while (await p.locator('[data-more]').isVisible()) await p.click('[data-more]');
+      for (let i = 0; i < 8 && !await p.locator('.lineup .yes').count(); i++) await p.locator('.lineup button').nth(i).click();
+      assert.equal(await p.locator('.lineup .yes').count(), 1);
+      await p.click('[data-more]'); assert.match(await p.evaluate(() => navigator.clipboard.readText()), /№\d+: (🔍)+.*✅\n.*#case/);
+      await p.reload(); await p.waitForSelector('.lineup .yes'); assert.match(await p.textContent('#statR'), /Новое дело через/);
+    },
+    async 'зал: вход по паспорту, погладить, рыбка, пока тебя не было, выход'() {
+      const p = await open(''); let days = 1, got = {}, last; const calls = [];
+      const other = { id: 'aaaaaaaaaaaa', t: 1, score: 33, coat: 'black', days: 8, p: 2, f: 1 };
+      await p.route('**/api/hall', r => {
+        if (r.request().method() === 'GET') return r.fulfill({ json: { total: 2, top: [other], fresh: [other, { ...other, id: 'bbbbbbbbbbbb', score: 3, days: 1 }] } });
+        last = r.request().postDataJSON(); calls.push(last.a);
+        if (last.a === 'fish') return r.fulfill({ json: { ok: 1, left: 2 } });
+        return r.fulfill({ json: { days, got, ok: 1 } });
+      });
+      await p.keyboard.press('4'); await p.click('.center .dos'); await p.waitForSelector('.exam');
+      await p.locator('.exam label').first().click(); await p.click('[data-a=done]'); await p.click('#passHall');
+      await p.waitForSelector('.mine'); assert.equal(await p.locator('.pcard').count(), 2);
+      assert.deepEqual(Object.keys(last).sort(), ['a', 'coat', 'id', 'key', 'score'], 'на сервер уходит только это');
+      await p.click('.pcard[data-id=aaaaaaaaaaaa] [data-pet]'); await p.waitForSelector('[data-pet][disabled]'); await p.click('.pcard[data-id=aaaaaaaaaaaa] [data-fish]');
+      await p.waitForFunction(() => /: 2/.test(statR.textContent));
+      days = 3; got = { [new Date().toISOString().slice(0, 10)]: [4, 1] };
+      await p.reload(); await p.waitForFunction(() => /погладили 4, рыбок 1.*бубенчик/.test(toast.textContent));
+      await p.keyboard.press('4'); await p.click('[data-leave]'); await p.waitForSelector('.center .dos'); assert.ok(calls.includes('leave'));
+    },
+    async 'баг ловится, лазер ведёт кота'() {
+      const c = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU' }), p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message));
+      await p.clock.install(); await p.goto(U + '#vim/black'); await p.waitForSelector('#cat svg'); await p.clock.runFor(37000);
+      await p.locator('.crawler').first().dispatchEvent('click'); assert.match(await p.textContent('#toast'), /Баг пойман|два/);
+      await p.click('#laser'); await p.mouse.move(200, 300); assert.match(await p.locator('#cat .head').first().getAttribute('style'), /rotate\(-16/);
     },
     async 'свет, питание, утка, язык, погладить'() {
       const p = await open('#vim/tabby'); await p.click('#light'); assert.ok(await p.evaluate(() => room.classList.contains('night')));

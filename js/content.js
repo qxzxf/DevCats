@@ -138,6 +138,75 @@
     ['hand-made', 'belly', 'Код ручной работы. Баги тоже натуральные', 'Handcrafted code. The bugs are organic too'],
     ['hello-world', 'belly', 'Hello, World! — первая ложь программиста', 'Hello, World! is a programmer’s first lie'],
     ['chrome', 'fat', 'Три вкладки в Chrome', 'Three Chrome tabs'],
+
+    // собрано по форумам и рассказам: ситуации настоящие, формулировки свои
+    ['wrong-label', 'panic', 'Выключил сервер с нужной наклейкой. Наклейка была не с того сервера', 'Shut down the server with the right label. The label was on the wrong server'],
+    ['shutdown-h', 'hang', 'Набрал shutdown -h вместо -r. До сервера восемь часов на самолёте', 'Typed shutdown -h instead of -r. The server is an eight-hour flight away'],
+    ['vacuum', 'cable', 'Сервер падал ровно в 19:00. В 19:00 уборщица включала пылесос', 'The server died at 7 PM sharp. At 7 PM the cleaner needed a socket'],
+    ['under-desk', 'sleep', 'Весь колл-центр работал на ноутбуке под чьим-то столом. Ноутбук сел', 'The whole call center ran on a laptop under someone’s desk. The battery died'],
+    ['drop-twice', 'cone', 'Удалил прод вместо локальной базы. Восстановили. Назавтра удалил снова', 'Dropped prod instead of local. They restored it. Next day I dropped it again'],
+    ['backup-inside', 'stack', 'Бэкап базы лежит в той же базе. Далеко ходить не надо', 'The database backup lives in the same database. Very convenient'],
+    ['prod-in-readme', 'hide', 'Первый день. Делал всё по инструкции. В инструкции был пароль от прода', 'Day one. Followed the setup guide exactly. The guide had the prod password'],
+    ['test-to-prod', 'panic', 'Тестовый сервер был подключён к боевому. Тесты прошли. По клиентам', 'The test server was wired to production. The tests ran. On customers'],
+    ['status-green', 'loaf', 'Лежит всё. Статус-страница зелёная: обновить её тоже некому', 'Everything is down. The status page is green: it went down with the rest'],
+    ['test-1', 'hide', 'Письмо «test 1» ушло всей базе. Один клиент спрашивает про «test 2»', '“test 1” went out to every customer. One is asking about “test 2”'],
+    ['ignore-alert', 'loaf', 'Этот алерт игнорируй. Этот тоже. А этот — только если три раза подряд', 'Ignore this alert. This one too. That one, only if it fires three times'],
+    ['alert-mute', 'sleep', 'Мониторинг слал 300 алертов в день. Канал заглушили. Стало стабильно', 'Monitoring sent 300 alerts a day. We muted the channel. Very stable now'],
+    ['new-year-duty', 'laptop', '31 декабря, 23:50. Дежурю. Автор кода уже на Бали', 'Dec 31, 11:50 PM. I’m on call. The author of the code is in Bali'],
+    ['fixed-itself', 'belly', 'Пока искал ноутбук, прод поднялся сам. В отчёте написал «устранено»', 'Prod recovered while I looked for my laptop. I wrote “resolved” in the report'],
+    ['disk-full', 'fat', 'Кончилось место. 190 гигабайт логов о том, что кончается место', 'Disk full. 190 GB of logs warning that the disk is almost full'],
+    ['cloud-bill', 'fat', 'Поднял в облаке стенд на часик. В марте. Счёт пришёл бухгалтерии', 'Spun up a cloud box for an hour. In March. Finance got the bill'],
+    ['ssh-firewall', 'box', 'Поправил файрвол по SSH. Последнее, что я увидел: «правила применены»', 'Edited the firewall over SSH. The last thing I saw was “rules applied”', 'DROP ALL'],
+    ['yaml', 'hang', 'Один пробел в YAML. Двенадцать коммитов «fix ci»', 'One space in the YAML. Twelve commits called “fix ci”'],
+    ['500-miles', 'long', 'Почта не уходит дальше 500 миль. Проверили. Правда не уходит', 'Email won’t travel more than 500 miles. We checked. It really won’t'],
+    ['tuesday', 'stare', 'Баг: по вторникам не печатает. Смеялись до вторника', 'Bug report: won’t print on Tuesdays. We laughed until Tuesday'],
+    ['mrs-null', 'missing', 'Фамилия клиентки Null. Форма считает, что её нет', 'The customer’s last name is Null. The form says she doesn’t exist'],
+    ['wrong-file', 'dizzy', 'Час правил файл, ничего не менялось. Файл был от другого проекта', 'Edited the file for an hour, nothing changed. It was another project’s file'],
+    ['flaky', 'sleep', 'Тест красный. Перезапустил — зелёный. Мержим, пока спит', 'Test is red. Reran it: green. Merge before it wakes up'],
+    ['explained-it', 'belly', 'Пока описывал баг коллеге, сам всё понял. Коллега так и не ответил', 'Solved the bug while typing it out to a coworker. They never got to reply'],
+    ['leap-day', 'hunt', 'Этот баг бывает раз в четыре года. Засада до 29 февраля', 'This bug shows up once every four years. Staking it out until February 29'],
+    ['fast-click', 'hunt', 'Баг ловится, только если очень быстро кликать. Тестировщик умеет', 'The bug only appears if you click really fast. Our tester clicks really fast'],
+    ['docs-serega', 'missing', 'Документация есть. Её зовут Серёга. Серёга в отпуске', 'We do have documentation. His name is Greg. Greg is on vacation'],
+    ['todo-mine', 'long', 'Оставил TODO с подробным планом. Два года висит. С моей фамилией', 'Left a TODO with a detailed plan. Two years on, it’s still there. So is my name'],
+    ['old-new-new2', 'stack', 'Папки: old, new, new2. Работает old', 'Folders: old, new, new2. Production runs on old'],
+    ['five-frameworks', 'kittens', 'В проекте пять фреймворков. По одному от каждого техлида', 'Five frameworks in the project. One per tech lead'],
+    ['minor-update', 'push', 'Минорное обновление. Сборка упала мажорно', 'A minor update. The build failed in a major way'],
+    ['lockfile', 'cable', 'Конфликт в package-lock.json. Удалил файл. Теперь конфликт с командой', 'Conflict in package-lock.json. Deleted it. Now the conflict is with the team'],
+    ['five-nulls', 'kittens', 'В базе пять видов пустоты: null, "", "NULL", "-" и «нет»', 'Five kinds of nothing in the database: null, "", "NULL", "-" and "none"'],
+    ['forgot-index', 'loaf', 'Запрос шёл 40 минут. Добавил индекс — 40 миллисекунд. Премию не дали', 'The query took 40 minutes. Added an index: 40 ms. No bonus'],
+    ['users-tmp', 'fat', 'Таблица users_tmp. Восемь миллионов строк. Биллинг читает из неё', 'A table called users_tmp. Eight million rows. Billing reads from it'],
+    ['excel-core', 'fat', 'Вся компания держится на экселе. Файл открыт у Людмилы, только чтение', 'The whole company runs on one spreadsheet. Linda has it open. Read-only'],
+    ['fifty-comments', 'cone', '50 комментариев к пулреквесту. 49 про названия, один: «а зачем это?»', '50 comments on my PR. 49 about naming, one says “why do we need this?”'],
+    ['quick-call', 'long', 'Созвон на пятнадцать минут. Пошёл второй час', 'Quick 15-minute call. Now entering its second hour'],
+    ['share-jobs', 'panic', 'Показал экран начальнику. Соседняя вкладка: вакансии', 'Shared my screen with my boss. Next tab over: job listings'],
+    ['two-jobs', 'duel', 'Две работы, два стендапа в 10:00. Микрофон включён в обоих', 'Two jobs, two stand-ups at 10:00. Unmuted in both'],
+    ['muted-speech', 'stare', 'Три минуты объяснял архитектуру. Микрофон был выключен', 'Explained the architecture for three minutes. On mute'],
+    ['same-standup', 'loaf', 'Вчера делал задачу. Сегодня делаю задачу. Блокеров нет, есть задача', 'Yesterday: the ticket. Today: the ticket. No blockers, just the ticket'],
+    ['story-points', 'duel', '«Стори-пойнты — это не часы». — «Понял. А сколько это в часах?»', '“Story points aren’t hours.” “Got it. How many hours is that?”'],
+    ['demo-effect', 'glitch', 'Месяц работало. Показал заказчику — перестало', 'Worked for a month. Showed it to the client. Stopped working'],
+    ['nothing-pressed', 'stare', '«Я ничего не нажимала, оно само»', '“I didn’t press anything. It just did that”'],
+    ['burned-pc', 'butt', '«Компьютер сгорел!» Три этажа пешком. Нажал кнопку питания', '“The computer burned out!” Three flights of stairs. Pressed the power button'],
+    ['photo-screen', 'hang', 'Прислали скриншот ошибки. Фото монитора. Боком. В ворде', 'They sent a screenshot. It’s a photo of the monitor. Sideways. In a Word file'],
+    ['quarter-close', 'pray', '1С обновили. В последний день квартала. Перед сдачей отчёта', 'They updated the accounting software. On the last day of the quarter'],
+    ['paid-in-ads', 'box', 'Предложили оплату рекламой. На сайте, который я им и делаю', 'They offered to pay in ad space. On the site I’m building for them', 'ВАША РЕКЛАМА|YOUR AD HERE'],
+    ['version-one', 'liquid', 'Семь правок макета. Утвердили первый вариант', 'Seven rounds of changes. They approved version one'],
+    ['like-avito', 'belly', '«Нужно как Авито, только проще. Бюджет 30 тысяч»', '“We need eBay, but simpler. The budget is $300”'],
+    ['nda-idea', 'hide', '«Идея на миллиард. Подробности после NDA». Это доставка еды', '“It’s a billion-dollar idea. Sign the NDA first.” It’s food delivery'],
+    ['greenfield', 'hide', 'На собесе: «легаси почти нет». Первый день: ветка называется php5', 'Interview: “hardly any legacy.” Day one: the branch is called php5'],
+    ['six-rounds', 'liquid', 'Шесть этапов, два тестовых. Отказ прислал робот', 'Six rounds, two take-homes. A bot sent the rejection'],
+    ['release-no-qa', 'cone', 'Тестировщик узнал о релизе. Из отзывов в магазине приложений', 'QA found out about the release. From the app store reviews'],
+    ['german', 'long', 'Вёрстка идеальная. Потом пришёл перевод на немецкий', 'The layout was perfect. Then the German translation arrived'],
+    ['barsik27', 'stack', 'Пароль меняем каждый месяц. Сейчас Barsik27!', 'We rotate passwords monthly. We’re on Whiskers27!'],
+    ['admin-admin', 'hide', 'admin / admin. Подошло. Лучше бы не подошло', 'admin / admin. It worked. I wish it hadn’t'],
+    ['nine-seconds', 'push', 'ИИ-агент удалил базу за девять секунд. Извинялся дольше', 'The AI agent deleted the database in nine seconds. The apology took longer'],
+    ['code-freeze', 'push', 'Код-фриз. Всем сказали ничего не трогать. Агенту тоже сказали', 'Code freeze. Everyone was told not to touch anything. So was the agent'],
+    ['ai-temp-files', 'missing', 'Попросил ИИ почистить временные файлы. Временным оказалось всё', 'Asked the AI to clear temp files. Turns out everything is temporary'],
+    ['ai-indent', 'liquid', 'Попросил ИИ поправить отступ. Изменено 47 файлов', 'Asked the AI to fix the indentation. 47 files changed'],
+    ['msdn-cd', 'senior', 'Весь интернет был на трёх дисках. Назывался MSDN', 'The whole internet came on three CDs. It was called MSDN'],
+    ['pascal-dict', 'senior', 'Английский выучил по Паскалю. Знаю begin, end и runtime error', 'Learned English from Turbo Pascal. I can say “begin”, “end” and “runtime error”'],
+    ['floppy-seven', 'senior', 'Проект на восьми дискетах. Седьмая не читается', 'The project is on eight floppies. Number seven won’t read'],
+    ['squared-paper', 'laptop', 'Писал программу в тетрадке в клетку. Компилировал в голове', 'Wrote programs in a paper notebook. Compiled them in my head'],
+
     ['localhost', 'box', 'Нет места лучше, чем 127.0.0.1', 'There’s no place like 127.0.0.1', '127.0.0.1']
   ];
 
@@ -250,38 +319,74 @@
     ['Кря. Может, поспать?', 'Quack. Maybe get some sleep?']
   ];
 
+
+  /* Клички для зала. Человек их не выбирает: имя считается из номера паспорта */
+  var NAMES = {
+    ru: [['Барсик', 'Мурзик', 'Пушок', 'Рыжик', 'Васька', 'Сёма', 'Тишка', 'Кузя', 'Маркиз', 'Фантик', 'Борис', 'Персик', 'Локи', 'Симба', 'Батон', 'Кекс', 'Граф', 'Тимоша', 'Филя', 'Бублик', 'Пельмень', 'Компот', 'Сырок', 'Шпрот'],
+      ['Сегфолтов', 'Костылёв', 'Хотфиксов', 'Деплоев', 'Бэкапов', 'Кронов', 'Мержин', 'Нуллов', 'Таймаутов', 'Ребейзов', 'Докеров', 'Логов', 'Кэшев', 'Рекурсин', 'Легасин', 'Регуляркин', 'Дедлайнов', 'Прокрастинов', 'Скобкин', 'Байтов', 'Патчев', 'Портов', 'Релизов', 'Дампов']],
+    en: [['Whiskers', 'Mittens', 'Biscuit', 'Pickles', 'Gary', 'Waffles', 'Simba', 'Loki', 'Mango', 'Noodle', 'Tofu', 'Pancake', 'Dumpling', 'Boris', 'Muffin', 'Ziggy', 'Socks', 'Pudding', 'Felix', 'Bagel', 'Sprat', 'Nugget', 'Button', 'Duke'],
+      ['O’Segfault', 'McHotfix', 'von Deploy', 'Backupson', 'Cronwell', 'Mergerton', 'Nullman', 'Timeout', 'Rebaseman', 'Dockerty', 'Logsworth', 'Cacheman', 'Recursio', 'Legacy', 'Regexford', 'Deadline', 'Bracketts', 'Byteman', 'Patchett', 'Portman', 'Releaseman', 'Dumpster', 'Semicolon', 'Overflow']]
+  };
+
+  /* Дело дня */
+  var CASES = [
+    ['Кто запушил прямо в main?', 'Who pushed straight to main?'], ['Кто удалил таблицу users?', 'Who dropped the users table?'], ['Кто выключил мониторинг?', 'Who turned off monitoring?'],
+    ['Кто закоммитил .env?', 'Who committed the .env?'], ['Кто съел последний токен?', 'Who ate the last token?'], ['Кто лёг на Enter во время деплоя?', 'Who lay down on Enter mid-deploy?'],
+    ['Кто поставил !important?', 'Who added the !important?'], ['Кто отключил тесты «на минутку»?', 'Who disabled the tests “for a minute”?'], ['Кто обновил Node в пятницу?', 'Who updated Node on a Friday?'],
+    ['Кто перегрыз кабель в серверной?', 'Who chewed the server room cable?'], ['Кто отправил «test 1» всем клиентам?', 'Who emailed “test 1” to every customer?'], ['Кто сделал force push?', 'Who force-pushed?'],
+    ['Кто занял весь диск логами?', 'Who filled the disk with logs?'], ['Кто сбросил пароль от прода на «кот»?', 'Who reset the prod password to “cat”?']
+  ];
+  var CLUES = {
+    stripe: ['На клавиатуре шерсть в полоску', 'Striped fur on the keyboard'], nostripe: ['Свидетель уверен: полосок не было', 'A witness is sure: no stripes'],
+    red: ['На Enter рыжий волос', 'A ginger hair on the Enter key'], nored: ['Ни одного рыжего волоска', 'Not a single ginger hair'],
+    dark: ['На стуле чёрная шерсть', 'Black fur on the chair'], nodark: ['Чёрной шерсти не нашли', 'No black fur was found'],
+    glasses: ['На камере блеснули очки', 'The camera caught a glint of glasses'], noglasses: ['Очков на нём не было', 'He wasn’t wearing glasses'],
+    phones: ['На звонки не отвечал: был в наушниках', 'Didn’t pick up: he had headphones on'], nophones: ['Наушники лежали на столе', 'The headphones were on the desk'],
+    bow: ['Уборщица запомнила бантик', 'The cleaner remembers a bow'], nobow: ['Бантика не было', 'No bow'],
+    none: ['Пришёл налегке: ни очков, ни наушников, ни бантика', 'He wore nothing: no glasses, headphones or bow'],
+    closed: ['Утверждает, что спал', 'Claims he was asleep'], noclosed: ['Точно не спал', 'Definitely wasn’t asleep'],
+    wide: ['Глаза круглые, нервничает', 'Eyes wide, looks nervous'], nowide: ['Подозрительно спокоен', 'Suspiciously calm'],
+    half: ['Щурится и делает вид, что ни при чём', 'Squints and acts like it’s nothing to do with him'], nohalf: ['Щуриться не стал', 'He didn’t squint']
+  };
+
   var UI = {
     ru: {
       title: 'DevCats: кот, который понимает твой код', next: 'Следующий кот', hit: 'В точку', unhit: 'На стене', share: 'Поделиться', md: 'В пулреквест',
-      f1: 'Кот', f2: 'Экзамен', f3: 'GitHub', f4: 'Живые', f5: 'Стена', f0: 'Выход',
+      f1: 'Кот', f2: 'Дело', f3: 'Экзамен', f4: 'Зал', f5: 'GitHub', f6: 'Живые', f7: 'Стена', f0: 'Выход',
+      caseN: 'Дело №{n}', caseHint: 'Прод упал. Виновен один. Нажми на кота, чтобы обвинить.', caseMore: 'Ещё улика', caseWrong: 'Не он. Вот ещё улика', caseLast: 'Улики кончились. Думай', caseWin: 'Раскрыто! Виновный в воротнике.', caseShare: 'Скопировать результат', caseNext: 'Новое дело через {h} ч {m} мин', caseSolved: 'Раскрыто дел: {n}', caseCopied: 'Результат скопирован', caseTag: 'DevCats, дело №{n}', suspect: 'Подозреваемый: {c}',
+      hallTitle: 'Зал паспортов', hallGate: 'Вход по паспорту. Сдай экзамен, и твой кот попадёт сюда. Кличку выдаём мы, имя и почту не спрашиваем.', hallGo: 'Сдать экзамен', hallLoad: 'Открываем зал…', hallErr: 'Зал не отвечает. Проверь интернет и попробуй ещё раз.', hallOff: 'Зал работает только на devcats.netlify.app.', hallCount: 'Котов в зале: {n}', hallTop: 'Коты недели', hallNew: 'Новенькие', hallAlone: 'Твой кот здесь первый. Позови коллег: чужие паспорта появятся тут.', hallFish: 'Рыбок на сегодня: {n}', pet: 'Погладить', petted: 'Поглажен', fish: 'Рыбка', noFish: 'Рыбки кончились. Завтра дадут ещё три', already: 'Этого кота ты сегодня уже гладил', hallLeave: 'Забрать паспорт из зала', hallLeft: 'Паспорт забрали. Его больше никто не видит', passHall: 'Выпустить в зал', duty: 'Дежурство: день {n}', away: 'Пока тебя не было: погладили {p}, рыбок {f}', gift: { 3: 'Коту выдали бубенчик', 7: 'Коту выдали шарф', 14: 'Коту выдали наушники', 30: 'Коту выдали корону' }, giftNext: '{g} на {n}-й день', gifts: { 3: 'Бубенчик', 7: 'Шарф', 14: 'Наушники', 30: 'Корона' }, slow: 'Слишком быстро. Подожди минуту',
+      bug: 'Баг. Лови', bugGot: 'Баг пойман. Всего: {n}', bugTwo: 'Исправил один. Появилось два', laser: 'Лазерная указка',
       seen: 'Видел {n} из {m}', today: 'Кот дня', rare: 'Редкий окрас!',
       copied: 'Ссылка скопирована', copiedMd: 'Markdown скопирован. Вставляй в ревью', copyFail: 'Не вышло скопировать. Вот ссылка: ', pinned: 'Кот на стене', unpinned: 'Снят со стены', saved: 'Картинка сохранена',
-      examTitle: 'Экзамен для тех, кто кодил до нейросетей', examHint: 'Отметь, что было. Никто не узнает.', examDone: 'Выдать паспорт', examReset: 'Сброс', examFriend: 'Тебе бросили вызов: {n} из 50. Отметь, что было у тебя.', of: 'из',
+      examTitle: 'Экзамен для тех, кто кодил до нейросетей', examHint: 'Отметь, что было. Ответы остаются у тебя, в паспорт идёт только счёт.', examDone: 'Выдать паспорт', examReset: 'Сброс', examFriend: 'Тебе бросили вызов: {n} из 50. Отметь, что было у тебя.', of: 'из',
       ghTitle: 'Какой ты кот, если верить коммитам', ghHint: 'Смотрим последние 100 публичных коммитов: сообщения и время. Запрос идёт из твоего браузера прямо в GitHub.', ghPlace: 'ник на GitHub', ghGo: 'Осмотреть', ghLoad: 'Щупаем коммиты…',
       gh404: 'Такого ника на GitHub нет. Проверь, как пишется.', ghNone: 'Публичных коммитов не нашлось. Кот домашний, наружу не ходит.', ghLimit: 'GitHub просит подождать: слишком много запросов. Попробуй через минуту.', ghErr: 'GitHub не отвечает. Проверь интернет и попробуй ещё раз.',
       liveLoad: 'Ищем живого кота…', liveErr: 'Живые коты не отвечают. Проверь интернет или вернись к рисованным: клавиша 1.', liveHint: 'Фото случайное, фраза тоже. Совпало — жми «В точку».',
       wallEmpty: 'Стена пустая. Когда кот попадёт в точку, жми клавишу с сердечком, и он окажется здесь.', wallTitle: 'Твоя стена', remove: 'Снять',
       exit: ['Отсюда не выходят. Попробуй :q!', 'E37: Есть несохранённый кот (добавь ! чтобы выйти)', 'Процесс кот.exe не отвечает. Он вас игнорирует', 'Выход там же, где вход. Вход не найден', 'Ладно. Но кот запомнил'],
-      pass: 'Ветеринарный паспорт', passSub: 'разработчика', pName: 'Кличка', pBreed: 'Порода', pScore: 'Пережил', pMarks: 'Особые приметы', pConcl: 'Заключение', pVac: 'Привит от', pNight: 'Ночных коммитов', pFix: 'Сообщений «fix»', pWeekend: 'По выходным', pPeak: 'Пик активности', noname: 'Безымянный', namePh: 'впиши кличку', stamp: 'ГОДЕН К ПРОДУ', stampNo: 'К ПРОДУ НЕ ПОДПУСКАТЬ',
+      pass: 'Ветеринарный паспорт', passSub: 'разработчика', pName: 'Кличка', pBreed: 'Порода', pScore: 'Пережил', pMarks: 'Особые приметы', pConcl: 'Заключение', pVac: 'Привит от', pNight: 'Ночных коммитов', pFix: 'Сообщений «fix»', pWeekend: 'По выходным', pPeak: 'Пик активности', noname: 'Безымянный', stamp: 'ГОДЕН К ПРОДУ', stampNo: 'К ПРОДУ НЕ ПОДПУСКАТЬ',
       passShare: 'Поделиться паспортом', passClose: 'Закрыть', marksNone: 'не обнаружены', vac: 'PHP 4, IE6, вайб-кодинга', vacNo: 'пока ни от чего',
-      shareText: 'Этот кот про меня', shareExam: 'Я пережил {n} из 50. А ты?', light: 'Выключатель света', power: 'Питание монитора', duck: 'Резиновая утка', pet: 'Кот. Можно гладить', calendar: 'Кот дня', lang: 'Switch to English', sound: 'Звук', keys: 'Клавиатура', off: 'Монитор выключен. Коту стало холодно.', note: 'НЕ ВЫКЛЮЧАТЬ!', star: 'Исходники'
+      shareText: 'Этот кот про меня', shareExam: 'Я пережил {n} из 50. А ты?', light: 'Выключатель света', power: 'Питание монитора', duck: 'Резиновая утка', petCat: 'Кот. Можно гладить', calendar: 'Кот дня', lang: 'Switch to English', sound: 'Звук', keys: 'Клавиатура', off: 'Монитор выключен. Коту стало холодно.', note: 'НЕ ВЫКЛЮЧАТЬ!', star: 'Исходники'
     },
     en: {
       title: 'DevCats: a cat that gets your code', next: 'Next cat', hit: 'Too real', unhit: 'On the wall', share: 'Share', md: 'For a PR',
-      f1: 'Cat', f2: 'Exam', f3: 'GitHub', f4: 'Live', f5: 'Wall', f0: 'Quit',
+      f1: 'Cat', f2: 'Case', f3: 'Exam', f4: 'Hall', f5: 'GitHub', f6: 'Live', f7: 'Wall', f0: 'Quit',
+      caseN: 'Case #{n}', caseHint: 'Prod is down. One cat did it. Click a cat to accuse it.', caseMore: 'Another clue', caseWrong: 'Not this one. Here’s another clue', caseLast: 'No clues left. Think', caseWin: 'Solved! The culprit wears the cone.', caseShare: 'Copy result', caseNext: 'New case in {h} h {m} min', caseSolved: 'Cases solved: {n}', caseCopied: 'Result copied', caseTag: 'DevCats case #{n}', suspect: 'Suspect: {c}',
+      hallTitle: 'Hall of passports', hallGate: 'Passport holders only. Take the exam and your cat gets in. We pick the name and never ask for yours or your email.', hallGo: 'Take the exam', hallLoad: 'Opening the hall…', hallErr: 'The hall isn’t answering. Check your connection and try again.', hallOff: 'The hall only works on devcats.netlify.app.', hallCount: 'Cats in the hall: {n}', hallTop: 'Cats of the week', hallNew: 'Newcomers', hallAlone: 'Your cat is the first one here. Invite your team and their passports will show up.', hallFish: 'Fish left today: {n}', pet: 'Pet', petted: 'Petted', fish: 'Fish', noFish: 'Out of fish. You get three more tomorrow', already: 'You already petted this cat today', hallLeave: 'Take my passport out of the hall', hallLeft: 'Passport removed. Nobody can see it anymore', passHall: 'Enter the hall', duty: 'On duty: day {n}', away: 'While you were away: {p} pets, {f} fish', gift: { 3: 'Your cat got a bell', 7: 'Your cat got a scarf', 14: 'Your cat got headphones', 30: 'Your cat got a crown' }, giftNext: '{g} on day {n}', gifts: { 3: 'Bell', 7: 'Scarf', 14: 'Headphones', 30: 'Crown' }, slow: 'Too fast. Wait a minute',
+      bug: 'A bug. Catch it', bugGot: 'Bug caught. Total: {n}', bugTwo: 'Fixed one. Two appeared', laser: 'Laser pointer',
       seen: 'Seen {n} of {m}', today: 'Cat of the day', rare: 'Rare coat!',
       copied: 'Link copied', copiedMd: 'Markdown copied. Paste it in a review', copyFail: 'Couldn’t copy. Here’s the link: ', pinned: 'Pinned to the wall', unpinned: 'Taken off the wall', saved: 'Picture saved',
-      examTitle: 'An exam for people who coded before AI', examHint: 'Tick what you’ve done. Nobody will know.', examDone: 'Issue my passport', examReset: 'Reset', examFriend: 'You’ve been challenged: {n} out of 50. Tick what you’ve done.', of: 'of',
+      examTitle: 'An exam for people who coded before AI', examHint: 'Tick what you’ve done. Answers stay with you, only the score goes on the passport.', examDone: 'Issue my passport', examReset: 'Reset', examFriend: 'You’ve been challenged: {n} out of 50. Tick what you’ve done.', of: 'of',
       ghTitle: 'What cat are you, judging by your commits', ghHint: 'We look at your last 100 public commits: messages and times. Your browser asks GitHub directly.', ghPlace: 'GitHub username', ghGo: 'Examine', ghLoad: 'Feeling the commits…',
       gh404: 'No such user on GitHub. Check the spelling.', ghNone: 'No public commits found. An indoor cat.', ghLimit: 'GitHub says too many requests. Try again in a minute.', ghErr: 'GitHub isn’t answering. Check your connection and try again.',
       liveLoad: 'Looking for a live cat…', liveErr: 'The live cats aren’t answering. Check your connection, or press 1 for the drawn ones.', liveHint: 'Random photo, random line. If they match, press “Too real”.',
       wallEmpty: 'The wall is empty. When a cat hits home, press the heart key and it will hang here.', wallTitle: 'Your wall', remove: 'Take down',
       exit: ['There is no exit. Try :q!', 'E37: No write since last cat (add ! to override)', 'cat.exe is not responding. It is ignoring you', 'The exit is where the entrance was. Entrance not found', 'Fine. But the cat will remember'],
-      pass: 'Veterinary passport', passSub: 'of a developer', pName: 'Name', pBreed: 'Breed', pScore: 'Survived', pMarks: 'Distinguishing marks', pConcl: 'Conclusion', pVac: 'Vaccinated against', pNight: 'Night commits', pFix: '“fix” messages', pWeekend: 'On weekends', pPeak: 'Most active', noname: 'Unnamed', namePh: 'write a name', stamp: 'FIT FOR PROD', stampNo: 'KEEP AWAY FROM PROD',
+      pass: 'Veterinary passport', passSub: 'of a developer', pName: 'Name', pBreed: 'Breed', pScore: 'Survived', pMarks: 'Distinguishing marks', pConcl: 'Conclusion', pVac: 'Vaccinated against', pNight: 'Night commits', pFix: '“fix” messages', pWeekend: 'On weekends', pPeak: 'Most active', noname: 'Unnamed', stamp: 'FIT FOR PROD', stampNo: 'KEEP AWAY FROM PROD',
       passShare: 'Share passport', passClose: 'Close', marksNone: 'none found', vac: 'PHP 4, IE6, vibe coding', vacNo: 'nothing yet',
-      shareText: 'This cat is me', shareExam: 'I survived {n} out of 50. You?', light: 'Light switch', power: 'Monitor power', duck: 'Rubber duck', pet: 'Cat. You may pet it', calendar: 'Cat of the day', lang: 'Переключить на русский', sound: 'Sound', keys: 'Keyboard', off: 'The monitor is off. The cat got cold.', note: 'DO NOT TURN OFF!', star: 'Source'
+      shareText: 'This cat is me', shareExam: 'I survived {n} out of 50. You?', light: 'Light switch', power: 'Monitor power', duck: 'Rubber duck', petCat: 'Cat. You may pet it', calendar: 'Cat of the day', lang: 'Переключить на русский', sound: 'Sound', keys: 'Keyboard', off: 'The monitor is off. The cat got cold.', note: 'DO NOT TURN OFF!', star: 'Source'
     }
   };
 
-  root.Content = { PHRASES: PHRASES, EXAM: EXAM, RANKS: RANKS, MARKS: MARKS, DUCK: DUCK, UI: UI };
+  root.Content = { PHRASES: PHRASES, EXAM: EXAM, RANKS: RANKS, MARKS: MARKS, DUCK: DUCK, NAMES: NAMES, CASES: CASES, CLUES: CLUES, UI: UI };
 })(window);

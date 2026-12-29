@@ -89,6 +89,18 @@
     return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + c.belly + '"/>';
   }
 
+  /* ---------- вещи: за дежурства и для подозреваемых ---------- */
+  function k5(d, f) { return '<path d="' + d + '" fill="' + f + '" stroke="' + INK + '" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>'; }
+  var ACC = {
+    bell: function () { return stroke('M-37 43Q0 61 37 43', INK, 14) + stroke('M-37 43Q0 61 37 43', '#d4223c', 6) + '<circle cx="0" cy="61" r="10" fill="#ffd12e" stroke="' + INK + '" stroke-width="4"/><path d="M-5 62h10M0 62v5" stroke="' + INK + '" stroke-width="3"/>'; },
+    scarf: function () { return k5('M12 54L34 98L16 104L-2 60Z', '#2f6fd0') + k5('M-46 34Q0 60 46 34L42 54Q0 78 -42 54Z', '#3f82e6') + stroke('M-22 47l3 17M18 48l-2 18', '#fff', 4); },
+    phones: function () { return stroke('M-60 6Q-60 -66 0 -66Q60 -66 60 6', INK, 14) + stroke('M-60 6Q-60 -66 0 -66Q60 -66 60 6', '#4c5563', 6) + k5('M-74 -10q18 -4 18 6v22q0 10 -18 6z', '#e4502f') + k5('M74 -10q-18 -4 -18 6v22q0 10 18 6z', '#e4502f'); },
+    crown: function () { return k5('M-28 -40L-34 -76L-15 -58L0 -84L15 -58L34 -76L28 -40Q0 -48 -28 -40Z', '#ffd12e') + '<circle cx="0" cy="-54" r="5" fill="#d4223c"/>'; },
+    glasses: function () { return '<g fill="#fff" fill-opacity=".3" stroke="' + INK + '" stroke-width="5"><circle cx="-25" cy="5" r="20"/><circle cx="25" cy="5" r="20"/><path d="M-5 3q5 -5 10 0M-45 2l-14 -5M45 2l14 -5" fill="none"/></g>'; },
+    bow: function () { return '<g transform="translate(36 -46) rotate(24)">' + k5('M0 0L-24 -14V14ZM0 0L24 -14V14Z', '#ff5f8f') + '<circle r="7" fill="#ff5f8f" stroke="' + INK + '" stroke-width="4.5"/></g>'; }
+  };
+  var wear = null; // достаётся первой нарисованной голове
+
   /* ---------- голова ---------- */
 
   var HEAD = 'M-54 -6 L-53 -51 Q-51 -62 -42 -55 L-20 -39 Q0 -44 20 -39 L42 -55 Q51 -62 53 -51 L54 -6 Q66 10 59 25 Q46 49 0 49 Q-46 49 -59 25 Q-66 10 -54 -6Z';
@@ -137,6 +149,7 @@
 
   function head(x, y, c, o) {
     o = o || {};
+    var acc = ''; if (wear && !o.back) { acc = ACC[wear](); wear = null; }
     var bald = c.kind === 'bald', d = bald ? HEAD_BALD : HEAD, m = '', e = o.eyes || 'open', muzzle = c.belly !== c.base || c.kind === 'tux';
     if (c.kind === 'tabby') m += '<path d="M-5 -46h10l-3 26h-4zM-23 -42h9l3 20h-5zM14 -42h9l-7 20h-5zM-70 4l22 4 -1 5 -22 3zM-70 20l24 -1 1 5 -22 7zM70 4l-22 4 1 5 22 3zM70 20l-24 -1 -1 5 22 7z" fill="' + c.dark + '"/>';
     if (c.kind === 'patch') m += '<path d="M-70 -70H-4Q-6 -10 -26 10T-70 20Z" fill="' + c.dark + '"/><path d="M70 -70H26Q26 -30 46 -12L70 -4Z" fill="' + c.spot + '"/>';
@@ -160,7 +173,7 @@
       ears = '';
     }
     return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (o.rot || 0) + ') scale(' + (o.s || 1) + ')"><g class="head">' +
-      shape(d, c, m) + ears + face + (o.over || '') + '</g></g>';
+      shape(d, c, m) + ears + face + (o.over || '') + acc + '</g></g>';
   }
 
   /* ---------- позы ---------- */
@@ -322,13 +335,20 @@
     return r;
   }
 
-  function draw(pose, coat, prop) {
-    var c = COATS[coat] || COATS.ginger, o = others(coat);
-    return (POSES[pose] || POSES.loaf)(c, prop, o[0], [c].concat(o));
+  function face(coat, eyes, acc) {
+    wear = acc || null;
+    var s = head(0, 0, COATS[coat], { eyes: eyes, mouth: eyes === 'wide' ? 'o' : eyes === 'half' ? 'flat' : '' });
+    wear = null; return s;
   }
-  function svg(pose, coat, prop) {
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -40 600 420" width="1200" height="840">' + draw(pose, coat, prop) + '</svg>';
+  function draw(pose, coat, prop, acc) {
+    wear = ACC[acc] ? acc : null;
+    var c = COATS[coat] || COATS.ginger, o = others(coat);
+    var out = (POSES[pose] || POSES.loaf)(c, prop, o[0], [c].concat(o));
+    wear = null; return out;
+  }
+  function svg(pose, coat, prop, acc) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -40 600 420" width="1200" height="840">' + draw(pose, coat, prop, acc) + '</svg>';
   }
 
-  root.Cat = { COATS: COATS, POSES: Object.keys(POSES), draw: draw, svg: svg, tailD: tailD, INK: INK };
+  root.Cat = { COATS: COATS, POSES: Object.keys(POSES), draw: draw, face: face, svg: svg, tailD: tailD, INK: INK };
 })(window);

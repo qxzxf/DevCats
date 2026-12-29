@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var C = window.Content, PH = C.PHRASES, SITE = 'https://qxzxf.github.io/DevCats/';
+  var C = window.Content, PH = C.PHRASES, SITE = 'https://devcats.netlify.app/';
   var $ = function (i) { return document.getElementById(i); };
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -52,9 +52,9 @@
 
   /* ---------- кот на мониторе ---------- */
   var catEl = $('cat'), shown = {}, tails = [], pupils = [];
-  function drawCat(pose, coat, pr, land) {
+  function drawCat(pose, coat, pr, land, acc) {
     shown = { pose: pose, coat: coat, prop: pr };
-    catEl.innerHTML = '<svg viewBox="0 -40 480 420" aria-hidden="true">' + Cat.draw(pose, coat, pr) + '</svg>';
+    catEl.innerHTML = '<svg viewBox="0 -40 480 420" aria-hidden="true">' + Cat.draw(pose, coat, pr, acc) + '</svg>';
     catEl.classList.remove('land', 'pushed', 'purr', 'blink');
     if (land && !reduced) { void catEl.offsetWidth; catEl.classList.add('land'); }
     tails = [].map.call(catEl.querySelectorAll('.tail'), function (g, i) {
@@ -63,9 +63,9 @@
     pupils = [].slice.call(catEl.querySelectorAll('.pupil'));
     look();
   }
-  function restoreCat(land) { var w = want; drawCat(w[0], w[1], w[2], land); }
+  function restoreCat(land) { var w = want; drawCat(w[0], w[1], w[2], land, w[3]); }
   var want = ['loaf', 'ginger'];
-  function setCat(pose, coat, pr) { want = [pose, coat, pr]; restoreCat(true); }
+  function setCat(pose, coat, pr, acc) { want = [pose, coat, pr, acc]; restoreCat(true); }
 
   var mx = null, my = 0;
   function look() {
@@ -158,7 +158,7 @@
   }
 
   /* ---------- экран ---------- */
-  var view = $('view'), mode = '', cur = null, typing;
+  var view = $('view'), mode = '', cur = null, typing, tick;
   function status(l, r) { $('statL').innerHTML = l; $('statR').textContent = r || ''; }
   function path(s) { $('path').textContent = s; }
   function seenText() { return t('seen', { n: mem.seen.length, m: PH.length }); }
@@ -188,7 +188,7 @@
   }
 
   function setMode(m) {
-    mode = m; clearInterval(typing); $('room').dataset.mode = m;
+    mode = m; clearInterval(typing); clearInterval(tick); dropBug(); $('room').dataset.mode = m;
     $('room').classList.remove('off');
     [].forEach.call($('fbar').children, function (b) { b.toggleAttribute('aria-current', b.dataset.m === m); });
     syncHit();
@@ -237,39 +237,37 @@
     });
     upd();
   }
-  function examCoat() { return PLAIN[hash(mem.name || 'cat') % PLAIN.length]; }
+  function examCoat() { return PLAIN[hash(me().id) % PLAIN.length]; }
   function examPassport() {
     var n = mem.exam.length, r = rank(n), marks = [];
     Object.keys(C.MARKS).forEach(function (k) {
       if (marks.length < 3 && mem.exam.some(function (i) { return C.EXAM[i][2] === k; })) marks.push(L(C.MARKS[k]));
     });
-    return { kind: 'exam', score: String(n), n: n, pose: r[5], coat: examCoat(), breed: lang === 'ru' ? r[1] : r[2], note: lang === 'ru' ? r[3] : r[4], marks: marks.join(', '), ok: n >= 15 };
+    return { kind: 'exam', score: String(n), n: n, pose: r[5], coat: examCoat(), breed: lang === 'ru' ? r[1] : r[2], note: lang === 'ru' ? r[3] : r[4], marks: marks.join(', '), ok: n >= 15, name: catName(me().id), acc: accFor(mem.days), duty: mem.days ? t('duty', { n: mem.days }) : '' };
   }
 
   /* паспорт */
   var pass = null;
   function openPassport(o) {
     pass = o; o.ui = C.UI[lang];
-    $('passName').value = o.name || mem.name || '';
+    $('passHall').hidden = o.kind !== 'exam';
     paintPass();
     if (!$('passport').open) $('passport').showModal();
   }
   function paintPass() {
-    var o = pass; o.name = $('passName').value.trim();
-    if (o.kind === 'exam') o.coat = examCoat();
-    o.no = String(hash((o.name || '') + (o.score || '') + o.breed) % 900000 + 100000);
+    var o = pass;
+    o.no = String(hash(o.kind === 'exam' ? me().id : o.name) % 900000 + 100000);
     $('passCanvas').setAttribute('role', 'img');
-    $('passCanvas').setAttribute('aria-label', [t('pass'), o.name || t('noname'), o.breed, o.score != null ? o.score + ' ' + t('of') + ' 50' : (o.rows || []).map(function (r) { return r.join(' '); }).join(', '), o.marks, o.note].join('. '));
-    return Card.passport($('passCanvas'), o).catch(function () { toast(t('ghErr')); });
+    $('passCanvas').setAttribute('aria-label', [t('pass'), o.name, o.breed, o.score != null ? o.score + ' ' + t('of') + ' 50' : (o.rows || []).map(function (r) { return r.join(' '); }).join(', '), o.marks, o.note].join('. '));
+    return Card.passport($('passCanvas'), o);
   }
-  var pt;
-  $('passName').addEventListener('input', function () {
-    if (pass.kind === 'exam') { mem.name = this.value.trim(); save(); }
-    clearTimeout(pt); pt = setTimeout(paintPass, 160);
+  $('passHall').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    api({ a: 'join', score: pass.n, coat: pass.coat }).then(function (d) {
+      mem.hall = { score: pass.n, coat: pass.coat }; onDuty(d); $('passport').close(); showHall();
+    }).catch(hallFail).then(function () { b.disabled = false; });
   });
-  $('passName').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); this.blur(); } });
   $('passShare').addEventListener('click', function () {
-    clearTimeout(pt);
     paintPass().then(function () { return Card.blob($('passCanvas')); }).then(function (b) {
       var url = base() + (pass.kind === 'exam' ? 'c/' + (lang === 'en' ? 'en/' : '') + 'exam.html#' + pass.n : '#github');
       return sendFile(b, 'devcats-passport.png', pass.kind === 'exam' ? t('shareExam', { n: pass.n }) : t('shareText'), url);
@@ -324,6 +322,190 @@
       rows: [[t('pNight'), pc(night) + '%'], [t('pFix'), pc(fix) + '%'], [t('pWeekend'), pc(wk) + '%'], [t('pPeak'), ('0' + peak).slice(-2) + ':00']],
       marks: short ? (ru ? 'самый короткий коммит: «' : 'shortest commit: “') + short.slice(0, 60) + (ru ? '»' : '”') : '' };
   }
+
+  /* ---------- кто я: случайный номер, без имени и почты ---------- */
+  function hex(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return [].map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function me() { if (!mem.me) { mem.me = { id: hex(6), key: hex(16) }; save(); } return mem.me; }
+  function catName(id) { var n = C.NAMES[lang], h = hash(id); return n[0][h % n[0].length] + ' ' + n[1][(h >>> 8) % n[1].length]; }
+  function passNo(id) { return hash(id) % 900000 + 100000; }
+  var GIFTS = [[30, 'crown'], [14, 'phones'], [7, 'scarf'], [3, 'bell']];
+  function accFor(d) { var g = GIFTS.find(function (x) { return d >= x[0]; }); return g ? g[1] : ''; }
+  function utc() { return new Date().toISOString().slice(0, 10); }
+
+  /* ---------- зал ---------- */
+  var ONLINE = /^https?:/.test(location.protocol);
+  function api(body) {
+    if (!ONLINE) return Promise.reject('hallOff');
+    if (body) { body.id = me().id; body.key = me().key; }
+    return fetch('/api/hall', body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}).catch(function () { throw 'hallErr'; }).then(function (x) {
+      if (x.status === 429) throw 'slow';
+      if (!/json/.test(x.headers.get('content-type') || '')) throw 'hallOff';
+      return x.json().then(function (d) { if (!x.ok) throw d.error || 'hallErr'; return d; });
+    });
+  }
+  function hallFail(e) { toast(t(C.UI[lang][e] ? e : 'hallErr'), 3200); }
+  /* сервер отдаёт реакции по дням, разницу с прошлым визитом считаем здесь */
+  function onDuty(d) {
+    var old = mem.got || {}, p = 0, f = 0, was = mem.days || 0;
+    Object.keys(d.got).forEach(function (k) { var o = old[k] || [0, 0]; p += Math.max(0, d.got[k][0] - o[0]); f += Math.max(0, d.got[k][1] - o[1]); });
+    mem.got = d.got; mem.days = d.days; mem.dutyDay = utc(); save();
+    var msg = [];
+    if (p || f) msg.push(t('away', { p: p, f: f }));
+    if (d.days !== was) msg.push(C.UI[lang].gift[d.days] || t('duty', { n: d.days }));
+    if (msg.length) toast(msg.join('. '), 5000);
+  }
+  function checkDuty() {
+    if (!mem.hall || !ONLINE) return;
+    api({ a: 'duty' }).then(onDuty).catch(function (e) { if (e === 'gone' || e === 'owner') { delete mem.hall; save(); } });
+  }
+  function catPic(c) { return '<svg viewBox="40 -34 400 300" aria-hidden="true"><path d="M0 230H480V300H0z" fill="#ddd3b6"/><path d="M0 230H480" stroke="#211b28" stroke-width="5"/>' + Cat.draw(rank(c.score)[5], Cat.COATS[c.coat] ? c.coat : 'ginger', '', accFor(c.days)) + '</svg>'; }
+  function catCard(c) {
+    var today = mem.pet && mem.pet.d === utc() ? mem.pet.ids : [], done = today.indexOf(c.id) >= 0, r = rank(c.score), n = catName(c.id);
+    return '<li class="pcard" data-id="' + c.id + '">' + catPic(c) + '<b>' + n + '</b><span>№ ' + passNo(c.id) + '</span><span class="rk">' + esc(lang === 'ru' ? r[1] : r[2]) + ', ' + c.score + '/50</span>' +
+      '<div class="acts"><button type="button" data-pet' + (done ? ' disabled' : '') + ' aria-label="' + t('pet') + ': ' + n + '">♥ <i>' + c.p + '</i></button><button type="button" data-fish aria-label="' + t('fish') + ': ' + n + '">' + FISHSVG + '<i>' + c.f + '</i></button></div></li>';
+  }
+  var FISHSVG = '<svg class="fish" viewBox="0 0 30 16" aria-hidden="true"><path d="M1 2l7 6-7 6zM6 8q8 -9 16 -6q6 2 7 6q-1 4 -7 6q-8 3 -16 -6z" fill="currentColor"/><circle cx="23" cy="6.5" r="1.6" fill="#0000a8"/></svg>';
+  function fishLeft() { return mem.fish && mem.fish.d === utc() ? mem.fish.n : 3; }
+  function showHall() {
+    setMode('hall'); path('C:\\DEVCATS\\HALL'); setHash('hall');
+    var h = mem.hall; setCat(h ? rank(h.score)[5] : 'stare', h ? h.coat : defaultCoat('hall'), '', h ? accFor(mem.days) : ''); status('', '');
+    view.innerHTML = '<div class="center"><p>' + t('hallLoad') + '</p></div>';
+    api().then(function (d) {
+      if (mode !== 'hall') return;
+      status(t('hallCount', { n: Math.max(d.total, mem.hall ? 1 : 0) }), mem.hall ? t('hallFish', { n: fishLeft() }) : '');
+      if (!mem.hall) {
+        view.innerHTML = '<div class="center"><h2>' + t('hallTitle') + '</h2><p>' + t('hallGate') + '</p><button type="button" class="dos">' + t('hallGo') + '</button></div>';
+        view.querySelector('.dos').addEventListener('click', showExam); return;
+      }
+      var id = me().id, w = { p: 0, f: 0 }, next = GIFTS.slice().reverse().find(function (g) { return g[0] > (mem.days || 0); });
+      Object.keys(mem.got || {}).forEach(function (k) { w.p += mem.got[k][0]; w.f += mem.got[k][1]; });
+      var own = { id: id, score: mem.hall.score, coat: mem.hall.coat, days: mem.days || 1, p: w.p, f: w.f };
+      var not = function (c) { return c.id !== id; }, top = d.top.filter(not), fresh = d.fresh.filter(function (c) { return not(c) && !top.some(function (x) { return x.id === c.id; }); });
+      function sec(name, l) { return l.length ? '<h2>' + name + '</h2><ul class="hall">' + l.join('') + '</ul>' : ''; }
+      view.innerHTML = '<div class="scroll"><div class="mine">' + catPic(own) + '<div><p><b>' + catName(id) + '</b>, № ' + passNo(id) + '</p><p><span class="cnt">♥ ' + own.p + '</span><span class="cnt">' + FISHSVG + own.f + '</span></p><p>' + t('duty', { n: own.days }) + (next ? '. ' + t('giftNext', { g: C.UI[lang].gifts[next[0]], n: next[0] }) : '') + '</p><button type="button" class="dos plain" data-leave>' + t('hallLeave') + '</button></div></div>' +
+        (top.length + fresh.length ? '' : '<p>' + t('hallAlone') + '</p>') +
+        sec(t('hallTop'), top.map(function (c) { return catCard(c); })) + sec(t('hallNew'), fresh.map(function (c) { return catCard(c); })) + '</div>';
+      view.firstChild.addEventListener('click', hallClick);
+    }).catch(function (e) { if (mode === 'hall') view.innerHTML = '<div class="center"><p>' + t(C.UI[lang][e] ? e : 'hallErr') + '</p></div>'; });
+  }
+  function hallClick(e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-leave')) {
+      api({ a: 'leave' }).then(function () { delete mem.hall; delete mem.me; delete mem.got; mem.days = 0; save(); toast(t('hallLeft'), 3200); showHall(); }).catch(hallFail); return;
+    }
+    var li = b.closest('.pcard'), to = li.dataset.id, fish = b.hasAttribute('data-fish');
+    if (fish && !fishLeft()) return toast(t('noFish'), 3200);
+    b.disabled = true;
+    api({ a: fish ? 'fish' : 'pet', to: to }).then(function (d) {
+      var n = b.querySelector('i'); n.textContent = +n.textContent + 1;
+      li.classList.add('purr'); setTimeout(function () { li.classList.remove('purr'); }, 1500); chirp();
+      var q = li.getBoundingClientRect(); say(fish ? (lang === 'ru' ? ['ням', 'хрум'] : ['nom', 'crunch']) : (lang === 'ru' ? ['мур', 'мрр'] : ['purr', 'prr']), { clientX: q.left + q.width / 2, clientY: q.top + 40 });
+      if (fish) { mem.fish = { d: utc(), n: d.left }; b.disabled = false; status($('statL').innerHTML, t('hallFish', { n: d.left })); }
+      else petted(to);
+      save();
+    }).catch(function (x) {
+      if (x === 'already') { petted(to); save(); return toast(t('already')); }
+      if (x === 'nofish') { mem.fish = { d: utc(), n: 0 }; save(); b.disabled = false; return toast(t('noFish'), 3200); }
+      b.disabled = false; hallFail(x);
+    });
+  }
+  function petted(id) { if (!mem.pet || mem.pet.d !== utc()) mem.pet = { d: utc(), ids: [] }; mem.pet.ids.push(id); }
+
+  /* ---------- дело дня: одно на всех, считается из даты ---------- */
+  function caseNo() { var d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 29)) / 864e5) + 1; }
+  var TESTS = { stripe: function (c) { return /ginger|tabby/.test(c.coat); }, red: function (c) { return /ginger|calico/.test(c.coat); }, dark: function (c) { return /black|tux|calico/.test(c.coat); } };
+  ['glasses', 'phones', 'bow'].forEach(function (a) { TESTS[a] = function (c) { return c.acc === a; }; });
+  ['closed', 'wide', 'half'].forEach(function (a) { TESTS[a] = function (c) { return c.eyes === a; }; });
+  Object.keys(TESTS).forEach(function (k) { var f = TESTS[k]; TESTS['no' + k] = function (c) { return !f(c); }; });
+  TESTS.none = function (c) { return !c.acc; };
+  function makeCase(no) {
+    var seed = hash('case' + no), rnd = function (n) { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 1831565813 | 0; return ((seed ^ seed >>> 13) >>> 0) % n; };
+    for (var tr = 0; tr < 500; tr++) {
+      var coats = PLAIN.slice(); for (var i = 7; i > 0; i--) { var j = rnd(i + 1), x = coats[i]; coats[i] = coats[j]; coats[j] = x; }
+      var cats = coats.map(function (c) { return { coat: c, acc: ['', 'glasses', 'phones', 'bow'][rnd(4)], eyes: ['closed', 'wide', 'half'][rnd(3)] }; });
+      var g = rnd(8), left = cats, clues = [];
+      while (left.length > 1 && clues.length < 6) {
+        var opts = Object.keys(TESTS).filter(function (k) { return TESTS[k](cats[g]); }).map(function (k) { return [k, left.filter(TESTS[k])]; }).filter(function (o) { return o[1].length < left.length; });
+        if (!opts.length) break;
+        // первые улики мягкие, чтобы было над чем думать
+        opts.sort(function (a, b) { return b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1); });
+        var o = opts[clues.length ? rnd(Math.min(3, opts.length)) : Math.min(opts.length - 1, 1 + rnd(3))];
+        clues.push(o[0]); left = o[1];
+      }
+      if (left.length === 1 && clues.length >= 3 && clues.length <= 5) return { cats: cats, guilty: g, clues: clues, title: C.CASES[(no * 5 + 14000) % C.CASES.length] };
+    }
+  }
+  function showCase() {
+    var no = caseNo(), k = makeCase(no), st = mem.kase && mem.kase.no === no ? mem.kase : (mem.kase = { no: no, open: 1, wrong: [], log: '1' });
+    setMode('case'); path(t('caseN', { n: no })); setHash('case');
+    setCat(st.done ? 'cone' : 'stare', st.done ? k.cats[k.guilty].coat : defaultCoat('case' + no));
+    view.innerHTML = '<div class="scroll sleuth"><h2>' + esc(L(k.title)) + '</h2><p class="hint"></p><ol class="clues"></ol><div class="lineup">' + k.cats.map(function (c, i) {
+      return '<button type="button" data-i="' + i + '" aria-label="' + t('suspect', { c: Cat.COATS[c.coat][lang] }) + '"><svg viewBox="-86 -92 172 172" aria-hidden="true">' + Cat.face(c.coat, c.eyes, c.acc) + '</svg></button>';
+    }).join('') + '</div><div class="casefoot"><button type="button" class="dos" data-more></button></div></div>';
+    var box = view.firstChild, more = box.querySelector('[data-more]');
+    function paint(fresh) {
+      box.querySelector('.hint').textContent = st.done ? t('caseWin') : t('caseHint');
+      box.querySelector('.clues').innerHTML = k.clues.slice(0, st.open).map(function (c, i) { return '<li' + (fresh && i === st.open - 1 ? ' class="fresh"' : '') + '>' + esc(L(C.CLUES[c])) + '</li>'; }).join('');
+      [].forEach.call(box.querySelectorAll('.lineup button'), function (b, i) {
+        b.classList.toggle('no', st.wrong.indexOf(i) >= 0); b.classList.toggle('yes', !!st.done && i === k.guilty); b.disabled = !!st.done || st.wrong.indexOf(i) >= 0;
+      });
+      more.textContent = st.done ? t('caseShare') : t('caseMore'); more.hidden = !st.done && st.open >= k.clues.length;
+      status(t('caseSolved', { n: mem.solved || 0 }), ''); clock();
+    }
+    function clock() {
+      if (!st.done) return;
+      var n = new Date(), m = Math.ceil((new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 6e4);
+      $('statR').textContent = t('caseNext', { h: Math.floor(m / 60), m: m % 60 });
+      if (caseNo() !== no) showCase();
+    }
+    tick = setInterval(clock, 15000);
+    box.querySelector('.lineup').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || b.disabled) return; click();
+      var i = +b.dataset.i;
+      if (i === k.guilty) { st.done = 1; st.log += 'v'; mem.solved = (mem.solved || 0) + 1; setCat('cone', k.cats[i].coat); chirp(); }
+      else { st.wrong.push(i); st.log += 'x'; if (st.open < k.clues.length) { st.open++; toast(t('caseWrong')); } else toast(t('caseLast')); }
+      save(); paint(i !== k.guilty);
+    });
+    more.addEventListener('click', function () {
+      click();
+      if (st.done) return copy(t('caseTag', { n: no }) + ': ' + st.log.replace(/1/g, '🔍').replace(/x/g, '❌').replace(/v/g, '✅') + '\n' + base() + '#case', t('caseCopied'));
+      st.open++; st.log += '1'; save(); paint(true);
+    });
+    paint();
+  }
+
+  /* ---------- баги ползают по экрану ---------- */
+  var bugEl = null, bugT;
+  function dropBug() { if (bugEl) { bugEl.remove(); bugEl = null; } }
+  function planBug() { clearTimeout(bugT); bugT = setTimeout(function () { if (mode === 'cat' && !document.hidden && !bugEl) spawnBug(); planBug(); }, 14000 + Math.random() * 22000); }
+  function spawnBug() {
+    if (reduced) return;
+    var b = document.createElement('button'), back = Math.random() < .5;
+    b.type = 'button'; b.className = 'crawler' + (back ? ' back' : ''); b.setAttribute('aria-label', t('bug')); b.tabIndex = -1;
+    b.style.top = 22 + Math.random() * 52 + '%';
+    b.innerHTML = '<svg viewBox="0 0 56 44" aria-hidden="true"><path d="M16 12l-8 -9M26 10l2 -9M37 12l8 -9M16 32l-8 9M26 34l2 9M37 32l8 9M46 19l8 -5M46 25l8 5" stroke="#211b28" stroke-width="4" stroke-linecap="round"/><ellipse cx="27" cy="22" rx="20" ry="14" fill="#fc5454" stroke="#211b28" stroke-width="4"/><path d="M8 22h30M38 11q6 11 0 22" stroke="#211b28" stroke-width="3" fill="none"/></svg>';
+    b.addEventListener('animationend', function (e) { if (e.target === b) { if (bugEl === b) bugEl = null; b.remove(); } });
+    b.addEventListener('click', function () {
+      if (b.classList.contains('squash')) return;
+      b.classList.add('squash'); bugEl = null; mem.bugs = (mem.bugs || 0) + 1; save(); noise(.08, 500, .6);
+      setTimeout(function () { b.remove(); }, 380);
+      if (Math.random() < .3) { toast(t('bugTwo')); setTimeout(function () { if (mode === 'cat') { spawnBug(); spawnBug(); } }, 500); } else toast(t('bugGot', { n: mem.bugs }));
+    });
+    bugEl = b; $('screen').appendChild(b);
+  }
+
+  /* ---------- лазер ---------- */
+  var laser = false, chase = 0;
+  function laserMove(x, y) {
+    var d = $('dot'); d.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    var q = catEl.getBoundingClientRect(), cx = q.left + q.width / 2, cy = q.top + q.height * .35;
+    [].forEach.call(catEl.querySelectorAll('.head'), function (h) { h.style.transform = 'rotate(' + Math.max(-16, Math.min(16, (x - cx) / 22)).toFixed(1) + 'deg) translateY(' + Math.max(-4, Math.min(7, (y - cy) / 60)).toFixed(1) + 'px)'; });
+    if (++chase > 70 && !reduced) { chase = 0; catEl.classList.remove('land'); void catEl.offsetWidth; catEl.classList.add('land'); }
+  }
+  $('laser').addEventListener('click', function (e) {
+    laser = !laser; click(); this.setAttribute('aria-pressed', laser); $('dot').hidden = !laser; $('room').classList.toggle('lasing', laser);
+    if (laser) { if (mode === 'cat') setCat('stare', shown.coat); laserMove(e.clientX, e.clientY); } else { catEl.querySelectorAll('.head').forEach(function (h) { h.style.transform = ''; }); if (mode === 'cat' && cur) setCat(cur.p.pose, cur.coat, prop(cur.p)); }
+  });
 
   /* живые коты: TheCatAPI отдаёт до 10 случайных фото без ключа */
   var pool = [], live = null, liveReq = 0;
@@ -441,7 +623,8 @@
   function share() {
     var c = current();
     if (c && c.u && !live.clean) return copy(link(), t('copied'));
-    if (mode === 'exam') return openPassport(examPassport());
+    if (mode === 'exam' || mode === 'hall') return openPassport(examPassport());
+    if (mode === 'case' && mem.kase && mem.kase.done) return view.querySelector('[data-more]').click();
     if (!c) { if (!cur) return; c = { id: cur.p.id, c: cur.coat }; }
     var p = byId(c.id), job = c.u ? Card.photo(live.img, text(p)) : Card.scene({ pose: p.pose, coat: c.c, text: text(p), prop: prop(p) }), url = link();
     job.then(Card.blob).then(function (b) { return sendFile(b, 'devcats-' + p.id + '.png', t('shareText') + ':', url); }).catch(function () { copy(url, t('copied')); });
@@ -455,10 +638,10 @@
   function toast(s, ms) { var e = $('toast'); e.textContent = s; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('on'); }, ms || 2200); }
 
   /* ---------- управление ---------- */
-  var MODES = [['1', 'f1', 'cat'], ['2', 'f2', 'exam'], ['3', 'f3', 'gh'], ['4', 'f4', 'live'], ['5', 'f5', 'wall'], ['0', 'f0', 'exit']];
+  var MODES = [['1', 'f1', 'cat'], ['2', 'f2', 'case'], ['3', 'f3', 'exam'], ['4', 'f4', 'hall'], ['5', 'f5', 'gh'], ['6', 'f6', 'live'], ['7', 'f7', 'wall'], ['0', 'f0', 'exit']];
   function go(m) {
     if (m === 'cat') { if (mode === 'cat' || !cur) next(); else showCat(cur.p, cur.coat); }
-    else ({ exam: showExam, gh: showGh, live: showLive, wall: showWall, exit: showExit })[m]();
+    else ({ 'case': showCase, hall: showHall, exam: showExam, gh: showGh, live: showLive, wall: showWall, exit: showExit })[m]();
   }
   function advance() { if (mode === 'live') showLive(); else next(); }
   $('fbar').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { click(); go(b.dataset.m); } });
@@ -511,7 +694,7 @@
     if (napping) { napping = false; restoreCat(true); }
     idleT = setTimeout(function () { if (mode === 'cat' && shown.pose !== 'missing' && !document.hidden) { napping = true; drawCat('sleep', shown.coat); } }, 50000);
   }
-  document.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; lookDirty = true; idle(); }, { passive: true });
+  document.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; lookDirty = true; idle(); if (laser) laserMove(mx, my); }, { passive: true });
   document.addEventListener('pointerdown', function (e) { mx = e.clientX; my = e.clientY; lookDirty = true; idle(); }, { passive: true });
   document.addEventListener('visibilitychange', function () { document.title = document.hidden ? (lang === 'ru' ? 'Кот всё видит' : 'The cat can see you') : t('title'); });
 
@@ -522,9 +705,9 @@
     $('kNext').querySelector('span').textContent = t('next'); $('kMd').querySelector('span').textContent = t('md'); $('kShare').querySelector('span').textContent = t('share');
     $('kLang').textContent = lang === 'ru' ? 'EN' : 'RU'; $('kLang').setAttribute('aria-label', t('lang'));
     $('kSound').setAttribute('aria-label', t('sound')); $('kSound').setAttribute('aria-pressed', !!mem.sound);
-    $('keyboard').setAttribute('aria-label', t('keys')); $('light').setAttribute('aria-label', t('light')); $('power').setAttribute('aria-label', t('power')); $('duck').setAttribute('aria-label', t('duck')); catEl.setAttribute('aria-label', t('pet'));
+    $('keyboard').setAttribute('aria-label', t('keys')); $('light').setAttribute('aria-label', t('light')); $('power').setAttribute('aria-label', t('power')); $('duck').setAttribute('aria-label', t('duck')); catEl.setAttribute('aria-label', t('petCat'));
     $('sticker').textContent = t('note'); $('source').textContent = t('star');
-    $('passShare').textContent = t('passShare'); $('passClose').textContent = t('passClose'); $('passName').placeholder = t('namePh'); $('passName').setAttribute('aria-label', t('pName'));
+    $('passShare').textContent = t('passShare'); $('passClose').textContent = t('passClose'); $('passHall').textContent = t('passHall'); $('laser').setAttribute('aria-label', t('laser'));
     var d = new Date(), loc = lang === 'ru' ? 'ru' : 'en-GB', f = function (o) { return d.toLocaleDateString(loc, o); };
     $('calDay').textContent = d.getDate(); $('calWeek').textContent = f({ weekday: 'long' });
     $('calMonth').textContent = lang === 'ru' ? f({ day: 'numeric', month: 'long' }).split(' ')[1] : f({ month: 'long' });
@@ -534,11 +717,13 @@
   function refresh() {
     if (mode === 'cat') showCat(cur.p, cur.coat, { keep: 1 });
     else if (mode === 'live') { if (live) openPin({ id: live.p.id, u: live.u }); else showLive(); }
-    else go(mode === 'exit' ? 'exit' : mode);
+    else go(mode);
   }
   function route() {
     var h = location.hash.slice(1).split('/'), p = byId(h[0]);
     if (h[0] === 'exam') { if (/^\d{1,2}$/.test(h[1] || '') && +h[1] <= 50) friend = +h[1]; return showExam(); }
+    if (h[0] === 'case') return showCase();
+    if (h[0] === 'hall') return showHall();
     if (h[0] === 'github') return showGh();
     if (h[0] === 'live') return showLive();
     if (h[0] === 'wall') return showWall();
@@ -551,7 +736,7 @@
   setNight(mem.night != null ? mem.night : matchMedia('(prefers-color-scheme: dark)').matches);
   labels();
   var start = document.fonts ? Promise.race([document.fonts.load('32px VGA', 'Аa'), new Promise(function (r) { setTimeout(r, 1200); })]) : Promise.resolve();
-  start.catch(function () {}).then(function () { route(); idle(); });
+  start.catch(function () {}).then(function () { route(); idle(); planBug(); checkDuty(); });
   addEventListener('hashchange', route);
   var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { pins(); if (mode === 'cat') phrase(text(cur.p), true); }, 150); });
 

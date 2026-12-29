@@ -9,8 +9,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="DevCats: кот, который понимает твой код">
 <meta property="og:description" content="Нажми пробел. Кот уже всё про тебя знает.">
-<meta property="og:url" content="https://qxzxf.github.io/DevCats/">
-<meta property="og:image" content="https://qxzxf.github.io/DevCats/c/works-dont-touch.png">
+<meta property="og:url" content="https://devcats.netlify.app/">
+<meta property="og:image" content="https://devcats.netlify.app/c/works-dont-touch.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -61,6 +61,9 @@
     <button class="duck" id="duck" type="button">
       <svg viewBox="0 0 100 90" aria-hidden="true"><path d="M14 56Q8 40 22 42Q34 50 44 44Q36 34 38 24Q42 6 60 8Q80 10 78 30Q76 40 70 44Q92 50 88 66Q84 84 50 84Q18 84 14 56Z" fill="#ffd12e" stroke="#211b28" stroke-width="5" stroke-linejoin="round"/><path d="M76 24q18 -2 18 6q-4 8 -18 6z" fill="#f08a24" stroke="#211b28" stroke-width="5" stroke-linejoin="round"/><circle cx="63" cy="23" r="4.5" fill="#211b28"/><path d="M36 60q14 12 30 0" fill="none" stroke="#211b28" stroke-width="4.5" stroke-linecap="round"/></svg>
     </button>
+    <button class="laser" id="laser" type="button" aria-pressed="false">
+      <svg viewBox="0 0 110 60" aria-hidden="true"><g transform="rotate(-14 55 30)"><path d="M16 22h74q8 0 8 8t-8 8H16z" fill="#4c5563" stroke="#211b28" stroke-width="5" stroke-linejoin="round"/><path d="M6 25h11v10H6z" fill="#cfd6da" stroke="#211b28" stroke-width="4.5"/><rect x="48" y="25" width="18" height="8" rx="4" fill="#e4502f" stroke="#211b28" stroke-width="3.5"/></g></svg>
+    </button>
     <div class="keyboard" id="keyboard" role="group">
       <button class="key k-lang" id="kLang" type="button"></button>
       <button class="key k-hit" id="kHit" type="button"><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20Q-4 9 3 3.5Q8 0 12 6Q16 0 21 3.5Q28 9 12 20Z" fill="currentColor"/></svg><span></span></button>
@@ -72,11 +75,13 @@
   </div>
 </div>
 
+<i class="dot" id="dot" hidden></i>
+
 <dialog class="passport" id="passport">
   <canvas id="passCanvas" width="1000" height="1320"></canvas>
   <form method="dialog" id="passForm">
-    <input id="passName" type="text" maxlength="22" autocomplete="off" spellcheck="false">
-    <button class="key k-hit" id="passShare" type="button" autofocus></button>
+    <button class="key k-hit" id="passHall" type="button" autofocus></button>
+    <button class="key" id="passShare" type="button"></button>
     <button class="key" id="passClose" type="submit"></button>
   </form>
 </dialog>
