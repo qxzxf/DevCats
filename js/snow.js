@@ -739,13 +739,14 @@
 
   /* ---------- портрет ---------- */
   function scene(m, f) {
+    var tags = m.it.br && f < 1 ? NAMES.br[m.it.br[0]] : null, fit = tags ? Math.min(3.05, 375 / (geo(m, f).B * .84 + 52 + (tags[1].length * 8.4 + 13) / 2)) : 3.05; // таблички на ветках не должны уходить за край открытки
     var h = field(60), i, z = 3.05, by = 850, s = '', c = 27, x = 742, hs, q = D.rng('p' + m.sb); for (i = 0; i < 60; i++) h.h[i] = 13 + 7 * Math.sin(i * .5) + 4 * Math.sin(i * 1.3 + 1); hs = strip(h, 11);
     s += '<rect width="1080" height="1350" fill="#6480bb"/><rect y="470" width="1080" height="900" fill="#8ba4d3"/><path d="M0 500h170v500H0zM230 610h150v400H230zM420 450h190v500H420zM1010 560h90v400h-90z" fill="#4d68a3"/><path d="M' + x + ' 300h260v700h-260z" fill="#37508a"/><path d="M' + (x - 6) + ' 300h272" stroke="#fff" stroke-width="13" stroke-linecap="round"/>';
     'MEOW'.split('').forEach(function (ch, r) { for (i = 0; i < 8; i++) s += '<rect x="' + (x + 24 + i * c) + '" y="' + (334 + r * 44) + '" width="17" height="25" fill="' + (ch.charCodeAt(0) >> 7 - i & 1 ? '#ffd76a' : '#4a669f') + '"/>'; });
     s += '<g fill="#fff">'; for (i = 0; i < 90; i++) s += '<circle cx="' + q(1080) + '" cy="' + q(840) + '" r="' + (4 + q(6)) + '"/>'; s += '</g>';
     s += P('M-20 -20H1100V34H-20Z', '#f4eddd', 9) + P('M386 34h44V900h-44z', '#f4eddd', 9);
     s += P('M-20 ' + by + 'H1100V1400H-20Z', '#b5a981', 11) + P('M-20 930H1100V1400H-20Z', '#ddd3b6', 11);
-    s += G('translate(' + 175 + ' ' + (by + 12) + ') scale(' + z + ') translate(-240 -230)', Cat.draw('judge', shown.coat, '', 'santa')) + G('translate(' + 700 + ' ' + by + ') scale(' + z + ')', figure(m, f)) + G('translate(-8 ' + (by + 2) + ') scale(' + z + ')', snowPath(hs[0]) + '<path d="' + hs[1] + '" fill="#fff"/>');
+    s += G('translate(' + 175 + ' ' + (by + 12) + ') scale(' + z + ') translate(-240 -230)', Cat.draw('judge', shown.coat, '', 'santa')) + G('translate(' + (tags ? 682 : 700) + ' ' + by + ') scale(' + fit.toFixed(3) + ')', figure(m, f)) + G('translate(-8 ' + (by + 2) + ') scale(' + z + ')', snowPath(hs[0]) + '<path d="' + hs[1] + '" fill="#fff"/>');
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350">' + s + '</svg>';
   }
   function portrait(cv2, m, f) {
