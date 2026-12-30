@@ -419,7 +419,7 @@
     pass: { files: ['css/pass.css', 'js/pass.js'] }, exam: { files: ['css/pass.css', 'js/pass.js'] }, github: { files: ['css/pass.css', 'js/pass.js'] }, hall: { files: ['css/pass.css', 'js/pass.js'] },
     live: { files: ['css/live.css', 'js/photos.js', 'js/live.js'] },
     games: { files: ['css/play.css', 'js/play.js'] }, play: { files: ['css/play.css', 'js/play.js'] },
-    tests: { files: ['css/quiz.css', 'js/quiz.js'] }, test: { files: ['css/quiz.css', 'js/quiz.js'] }
+    tests: { files: ['css/play.css', 'css/quiz.css', 'js/quiz.js'] }, test: { files: ['css/play.css', 'css/quiz.css', 'js/quiz.js'] }
   };
   function define(id, m) { modes[id] = Object.assign(modes[id] || {}, m); }
   var going = 0;

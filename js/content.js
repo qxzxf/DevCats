@@ -328,6 +328,16 @@
       ['O’Segfault', 'McHotfix', 'von Deploy', 'Backupson', 'Cronwell', 'Mergerton', 'Nullman', 'Timeout', 'Rebaseman', 'Dockerty', 'Logsworth', 'Cacheman', 'Recursio', 'Legacy', 'Regexford', 'Deadline', 'Bracketts', 'Byteman', 'Patchett', 'Portman', 'Releaseman', 'Dumpster', 'Semicolon', 'Overflow']]
   };
 
+  /* Стеки для тестов: имя, метка на дискете и в паспорте, цвет */
+  var STACKS = {
+    js: { name: 'JavaScript', mark: 'JS', color: '#f0d13c' }, ts: { name: 'TypeScript', mark: 'TS', color: '#3f7fd0' }, react: { name: 'React', mark: 'React', color: '#5fc8dd' }, vue: { name: 'Vue', mark: 'Vue', color: '#45b483' },
+    css: { name: 'HTML / CSS', mark: 'CSS', color: '#e4502f' }, node: { name: 'Node.js', mark: 'Node', color: '#6ba44c' }, php: { name: 'PHP', mark: 'PHP', color: '#7d84b8' }, py: { name: 'Python', mark: 'Py', color: '#4b86b8' },
+    java: { name: 'Java', mark: 'Java', color: '#d9762b' }, kotlin: { name: 'Kotlin', mark: 'Kt', color: '#9a6be0' }, cs: { name: 'C#', mark: 'C#', color: '#8a4fb0' }, go: { name: 'Go', mark: 'Go', color: '#58c0d8' },
+    rust: { name: 'Rust', mark: 'Rust', color: '#b5663a' }, cpp: { name: 'C / C++', mark: 'C++', color: '#5674a8' }, swift: { name: 'Swift / iOS', mark: 'Swift', color: '#f0733a' }, '1c': { name: ['1С', '1C'], mark: ['1С', '1C'], color: '#f2c230' },
+    sql: { name: 'SQL', mark: 'SQL', color: '#c9a24b' }, algo: { name: ['Алгоритмы', 'Algorithms'], mark: 'O(n)', color: '#c86a8a' }, ds: { name: ['Данные и ML', 'Data & ML'], mark: 'ML', color: '#4aa0a0' },
+    git: { name: 'Git', mark: 'Git', color: '#e0593a' }, linux: { name: 'Linux', mark: '$ _', color: '#4c5563' }, docker: { name: 'Docker / K8s', mark: 'K8s', color: '#4a9fe0' }, net: { name: ['Сеть и защита', 'Web security'], mark: 'NET', color: '#5a9a8c' }, qa: { name: ['Тестирование', 'QA'], mark: 'QA', color: '#8cb84a' }
+  };
+
   var UI = {
     ru: {
       title: 'DevCats: кот, который понимает твой код', next: 'Следующий кот', hit: 'В точку', unhit: 'На стене', share: 'Поделиться', md: 'В пулреквест',
@@ -338,6 +348,11 @@
       rank: 'Звание', rankNext: 'Следующее: {r}, от {n}', result: 'Результат', newBest: '(новый рекорд)', again: 'Ещё раз', trainMore: 'Ещё одна', otherGames: 'Другие игры', resCopied: 'Результат скопирован. Кидай в чат',
       firstDay: 'Сегодня ты решил это раньше всех.', firstArc: 'Сегодня сюда ещё никто не заходил. Ты первый.', topOne: 'Сегодня играли: {n}. Лучше тебя никого.', others: 'Сегодня играли: {n}. Ты обошёл {p}% из них.', othersLow: 'Сегодня играли: {n}. Пока все впереди, но день длинный.',
       hallTitle: 'Зал паспортов', hallGate: 'Вход по паспорту. Сдай экзамен, и твой кот попадёт сюда. Кличку выдаём мы, имя и почту не спрашиваем.', hallGo: 'Сдать экзамен', hallLoad: 'Открываем зал…', hallErr: 'Зал не отвечает. Проверь интернет и попробуй ещё раз.', hallOff: 'Зал работает только на devcats.netlify.app.', hallCount: 'Котов в зале: {n}', hallTop: 'Коты недели', hallNew: 'Новенькие', hallAlone: 'Твой кот здесь первый. Позови коллег: чужие паспорта появятся тут.', hallFish: 'Рыбок на сегодня: {n}', pet: 'Погладить', petted: 'Поглажен', fish: 'Рыбка', noFish: 'Рыбки кончились. Завтра дадут ещё три', already: 'Этого кота ты сегодня уже гладил', hallLeave: 'Забрать паспорт из зала', hallLeft: 'Паспорт забрали. Его больше никто не видит', passHall: 'Выпустить в зал', duty: 'Дежурство: день {n}', away: 'Пока тебя не было: погладили {p}, рыбок {f}', gift: { 3: 'Коту выдали бубенчик', 7: 'Коту выдали шарф', 14: 'Коту выдали наушники', 30: 'Коту выдали корону' }, giftNext: '{g} на {n}-й день', gifts: { 3: 'Бубенчик', 7: 'Шарф', 14: 'Наушники', 30: 'Корона' }, slow: 'Слишком быстро. Подожди минуту',
+      levels: ['Котёнок', 'Джун', 'Мидл', 'Сеньор'], levelFor: ['Первые недели с языком', 'Первый год на работе', 'Знаешь, что внутри', 'Чинил это ночью на проде'],
+      qTitle: 'Тесты по стекам', qHint: 'Возьми дискету и выбери уровень. Пять вопросов, каждый ответ сразу объясняем.', qFirst: 'Сданные уровни идут в паспорт', qPassed: 'Сдано уровней: {n} из {m}', qWeb: 'Веб', qLang: 'Языки', qData: 'Данные', qOps: 'Хозяйство',
+      qPick: 'Начни с любого уровня. Порядок не важен.', qRule: 'Пять вопросов. Сдано, если верных четыре', qNever: 'не сдавал', qOk: 'сдан {n}/5', qBad: '{n}/5', qOf: 'Вопрос {n} из {m}', qRight: 'Верно: {n}', qYes: 'Верно.', qNo: 'Мимо.', qNext: 'Дальше', qDone: 'Итог',
+      qAce: 'Сдано без единой ошибки', qWin: 'Сдано', qLose: 'В этот раз мимо', qWinText: 'Штамп уже в паспорте. Следующий уровень: {l}.', qTopText: 'Выше уровней нет. Штамп уже в паспорте, можно идти учить остальных.', qLoseText: 'Для сдачи нужно {n} верных. Разбор ошибок рядом, вопросы в следующий раз будут другие.', qMiss: 'Где ошибся', qLine: 'Строка {n}', qOther: 'Другие стеки', qOthers: 'Этот уровень сдают {p}% (попыток: {n}).',
+      qShare: 'Сдал «{s}» на уровень «{l}», {n} из 5. А ты?', qShareNo: 'Завалил «{s}» на уровне «{l}», {n} из 5. Попробуй лучше',
       bug: 'Баг. Лови', bugGot: 'Баг пойман. Всего: {n}', bugTwo: 'Исправил один. Появилось два', laser: 'Лазерная указка',
       seen: 'Видел {n} из {m}', today: 'Кот дня', rare: 'Редкий окрас!',
       copied: 'Ссылка скопирована', copiedMd: 'Markdown скопирован. Вставляй в ревью', copyFail: 'Не вышло скопировать. Вот ссылка: ', pinned: 'Кот на стене', unpinned: 'Снят со стены', saved: 'Картинка сохранена',
@@ -360,6 +375,11 @@
       rank: 'Rank', rankNext: 'Next: {r}, from {n}', result: 'Score', newBest: '(new best)', again: 'Play again', trainMore: 'One more', otherGames: 'Other games', resCopied: 'Result copied. Paste it in a chat',
       firstDay: 'You solved this one before anybody else today.', firstArc: 'Nobody has been here today. You’re the first.', topOne: 'Played today: {n}. Nobody beat you.', others: 'Played today: {n}. You beat {p}% of them.', othersLow: 'Played today: {n}. They’re all ahead for now, but the day is long.',
       hallTitle: 'Hall of passports', hallGate: 'Passport holders only. Take the exam and your cat gets in. We pick the name and never ask for yours or your email.', hallGo: 'Take the exam', hallLoad: 'Opening the hall…', hallErr: 'The hall isn’t answering. Check your connection and try again.', hallOff: 'The hall only works on devcats.netlify.app.', hallCount: 'Cats in the hall: {n}', hallTop: 'Cats of the week', hallNew: 'Newcomers', hallAlone: 'Your cat is the first one here. Invite your team and their passports will show up.', hallFish: 'Fish left today: {n}', pet: 'Pet', petted: 'Petted', fish: 'Fish', noFish: 'Out of fish. You get three more tomorrow', already: 'You already petted this cat today', hallLeave: 'Take my passport out of the hall', hallLeft: 'Passport removed. Nobody can see it anymore', passHall: 'Enter the hall', duty: 'On duty: day {n}', away: 'While you were away: {p} pets, {f} fish', gift: { 3: 'Your cat got a bell', 7: 'Your cat got a scarf', 14: 'Your cat got headphones', 30: 'Your cat got a crown' }, giftNext: '{g} on day {n}', gifts: { 3: 'Bell', 7: 'Scarf', 14: 'Headphones', 30: 'Crown' }, slow: 'Too fast. Wait a minute',
+      levels: ['Kitten', 'Junior', 'Middle', 'Senior'], levelFor: ['First weeks with it', 'First year on the job', 'You know what’s inside', 'You’ve fixed it in prod at night'],
+      qTitle: 'Tests by stack', qHint: 'Grab a floppy and pick a level. Five questions, every answer explained right away.', qFirst: 'Passed levels go on your passport', qPassed: 'Levels passed: {n} of {m}', qWeb: 'Web', qLang: 'Languages', qData: 'Data', qOps: 'Housekeeping',
+      qPick: 'Start anywhere. The order doesn’t matter.', qRule: 'Five questions. Four right to pass', qNever: 'not taken', qOk: 'passed {n}/5', qBad: '{n}/5', qOf: 'Question {n} of {m}', qRight: 'Right: {n}', qYes: 'Right.', qNo: 'Nope.', qNext: 'Next', qDone: 'Results',
+      qAce: 'Passed without a single miss', qWin: 'Passed', qLose: 'Not this time', qWinText: 'The stamp is on your passport. Next level: {l}.', qTopText: 'There’s no higher level. The stamp is on your passport. Go teach the others.', qLoseText: 'You need {n} right to pass. Your misses are explained here, and next time the questions will differ.', qMiss: 'What you missed', qLine: 'Line {n}', qOther: 'Other stacks', qOthers: '{p}% pass this level (attempts: {n}).',
+      qShare: 'Passed “{s}” at {l} level, {n} of 5. You?', qShareNo: 'Failed “{s}” at {l} level, {n} of 5. Do better',
       bug: 'A bug. Catch it', bugGot: 'Bug caught. Total: {n}', bugTwo: 'Fixed one. Two appeared', laser: 'Laser pointer',
       seen: 'Seen {n} of {m}', today: 'Cat of the day', rare: 'Rare coat!',
       copied: 'Link copied', copiedMd: 'Markdown copied. Paste it in a review', copyFail: 'Couldn’t copy. Here’s the link: ', pinned: 'Pinned to the wall', unpinned: 'Taken off the wall', saved: 'Picture saved',
@@ -375,5 +395,5 @@
     }
   };
 
-  root.Content = { PHRASES: PHRASES, EXAM: EXAM, RANKS: RANKS, MARKS: MARKS, DUCK: DUCK, NAMES: NAMES, UI: UI };
+  root.Content = { PHRASES: PHRASES, EXAM: EXAM, RANKS: RANKS, MARKS: MARKS, DUCK: DUCK, NAMES: NAMES, STACKS: STACKS, UI: UI };
 })(window);
