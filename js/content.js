@@ -402,7 +402,7 @@
       title: 'DevCats: a cat that gets your code', next: 'Next cat', hit: 'Too real', unhit: 'On the wall', share: 'Share', md: 'For a PR',
       f1: 'Cat', f2: 'Games', f3: 'Tests', f4: 'Passport', f5: 'Hall', f6: 'Live', f7: 'Wall', f0: 'Quit',
       menu: 'Menu', loading: 'Loading…', loadErr: 'That didn’t load. Check your connection and try again.', wallGo: 'Back to the cats',
-      dayTitle: 'Today’s puzzles', dayHint: 'Same for everyone, a couple of minutes each.', dayNext: 'New ones in {h} h {m} min.', dayN: 'Day {n}', dayAll: 'Everyone gets the same one today', dayNew: 'Not solved', dayGoOn: 'Started', dayOk: 'Solved', dayFail: 'Missed', daySolved: 'Solved today: {n} of {m}',
+      dayTitle: 'Today’s puzzles', dayHint: 'Same for everyone, a couple of minutes each.', dayNext: 'New ones in {h} h {m} min.', dayN: 'Day {n}', dayAll: 'Same for everyone', dayNew: 'Not solved', dayGoOn: 'Started', dayOk: 'Solved', dayFail: 'Missed', daySolved: 'Solved today: {n} of {m}',
       streak: 'Streak: {n} {d}', streakRow: 'Streak', arcTitle: 'Just play', arcHint: 'As many times as you like. We keep your best score.', best: 'Best: {n}', neverPlayed: 'Not played yet', play: 'Play', goOn: 'Continue', training: 'practice', quit: 'Quit', rulesBtn: 'Rules', paused: 'Paused', gotIt: 'Got it', restart: 'Restart',
       rank: 'Rank', rankNext: 'Next: {r}, from {n}', result: 'Score', newBest: '(new best)', again: 'Play again', trainMore: 'One more', otherGames: 'Other games', resCopied: 'Result copied. Paste it in a chat',
       firstDay: 'You solved this one before anybody else today.', firstArc: 'Nobody has been here today. You’re the first.', topOne: 'Played today: {n}. Nobody beat you.', others: 'Played today: {n}. You beat {p}% of them.', othersLow: 'Played today: {n}. They’re all ahead for now, but the day is long.',
@@ -434,7 +434,7 @@
   };
 
   /* Игры в том порядке, в каком стоят в списке. Файл игры: js/games/<id>.js */
-  var GAMES = { daily: ['case', 'regex', 'wires'], arcade: ['tree', 'merge', 'snake'] };
+  var GAMES = { daily: ['case', 'regex', 'wires'], arcade: ['tree', 'merge', 'snake', 'stack'] };
 
   root.Content = { GAMES: GAMES, CATSAYS: CATSAYS, PHRASES: PHRASES, EXAM: EXAM, RANKS: RANKS, MARKS: MARKS, DUCK: DUCK, NAMES: NAMES, STACKS: STACKS, TOPICS: TOPICS, FINDS: FINDS, UI: UI };
 })(window);
