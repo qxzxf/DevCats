@@ -129,6 +129,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 .off .screen { cursor: pointer; }
 .status { display: flex; justify-content: space-between; gap: 16px; padding: 5px 10px; border-top: 2px solid var(--vga-aqua); color: var(--vga-aqua); white-space: nowrap; overflow: hidden; }
 .status .rare { color: var(--vga-yellow); }
+#statR { position: relative; white-space: nowrap; } #statR:disabled { cursor: default; } #statR:not(:disabled) { text-decoration: underline; text-decoration-color: var(--vga-cyan); text-underline-offset: 3px; } #statR:not(:disabled):hover { color: var(--vga-yellow); } #statR:not(:disabled)::before { content: ''; position: absolute; inset: -14px -10px -8px -20px; }
 .fbar { display: flex; flex: none; background: #000; gap: 0; }
 .fbar button { flex: 1; min-height: 34px; display: flex; align-items: center; color: #fff; text-align: left; }
 .fbar button b { font-weight: 400; padding: 0 1px 0 5px; }

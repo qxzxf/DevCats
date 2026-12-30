@@ -27,11 +27,19 @@
 .gres .gothers { color: var(--vga-aqua); }
 .gfoot { flex: none; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 14px 14px; border-top: 2px solid var(--vga-aqua); }
 
+/* все коты: темы и поиск */
+.ct-find input { font: inherit; font-size: 24px; width: 100%; max-width: 620px; background: #000; color: var(--vga-yellow); border: 2px solid var(--vga-aqua); padding: 8px 10px; border-radius: 0; margin: 0 0 14px; appearance: none; } .ct-find input::placeholder { color: #8a8ab8; }
+.ct-topics { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 10px; }
+.ct-topics button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 8px; text-align: left; border: 2px solid var(--vga-cyan); padding: 4px 10px; position: relative; } .ct-topics b { font: inherit; flex: 1; } .ct-topics span { color: var(--vga-aqua); } .ct-topics i { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--vga-aqua); }
+.ct-topics button:hover { background: #0000d0; border-color: var(--vga-yellow); } .ct-topics [aria-pressed=true] { background: var(--vga-yellow); color: #000; border-color: var(--vga-yellow); } .ct-topics [aria-pressed=true] span { color: #000; }
+.ct-list { list-style: none; margin: 0; padding: 0; } .ct-list button { width: 100%; text-align: left; padding: 9px 10px; line-height: 18px; border-top: 2px solid #0000d8; } .ct-list button:hover { background: var(--vga-cyan); color: #000; }
+
 @media (max-width: 900px) and (min-height: 481px), (max-width: 760px) { .gres.two { display: block; } }
 @media (max-width: 720px) {
   .games .glist { grid-template-columns: 1fr; gap: 8px; margin-bottom: 18px; }
   .gcard { display: grid; grid-template-columns: 116px 1fr; grid-template-rows: auto 1fr auto; padding: 0; min-height: 76px; }
   .gcard .gpic { grid-area: 1 / 1 / 4 / 2; margin: 0; align-self: start; } .gcard b { margin: 7px 8px 2px; } .gcard em { margin: 3px 8px 7px; }
+  .ct-topics { grid-template-columns: 1fr 1fr; gap: 5px; } .ct-topics button { min-height: 52px; padding: 4px 6px; flex-wrap: wrap; align-content: center; gap: 2px 6px; line-height: 16px; } .ct-topics b { flex: 1 0 100%; } .ct-list button { padding: 12px 6px; }
   .gintro { flex-direction: column; align-items: stretch; gap: 12px; padding: 18px 12px 0; justify-content: flex-start; }
   .gintro .gpic { width: 100%; aspect-ratio: auto; flex: 0 1 150px; min-height: 76px; } .gintro > div { flex: 1 0 auto; display: flex; flex-direction: column; }
   .gintro h2, .gpause h2, .gres h2 { font-size: 24px; line-height: 26px; } .grules { margin-bottom: 14px; }

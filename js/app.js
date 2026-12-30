@@ -52,14 +52,19 @@
     return 'ginger';
   }
   function shuffle(a, rnd) { for (var i = a.length - 1; i > 0; i--) { var j = rnd ? rnd(i + 1) : Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
-  var bag = [];
+  /* сначала то, чего человек ещё не видел; если выбрана тема, только из неё */
+  var bag = [], bagTopic = '';
+  function topicOf(id) { return Object.keys(C.TOPICS).find(function (k) { return C.TOPICS[k].ids.indexOf(id) >= 0; }); }
   function rollPhrase() {
-    if (!bag.length) {
-      // сначала то, чего человек ещё не видел
-      var fresh = PH.filter(function (p) { return mem.seen.indexOf(p.id) < 0; });
-      bag = shuffle((fresh.length ? fresh : PH).slice());
+    if (!C.TOPICS[mem.topic]) mem.topic = '';
+    if (!bag.length || bagTopic !== mem.topic) {
+      var all = mem.topic ? C.TOPICS[mem.topic].ids.map(byId) : PH, fresh = all.filter(function (p) { return mem.seen.indexOf(p.id) < 0; });
+      bag = shuffle((fresh.length ? fresh : all).slice()); bagTopic = mem.topic;
       if (cur && bag.length > 1 && bag[bag.length - 1].id === cur.p.id) bag.unshift(bag.pop());
     }
+    // дважды нажал «В точку» на одну тему: каждый третий кот про неё
+    var love = {}, best; mem.wall.forEach(function (w) { var k = topicOf(w.id); love[k] = (love[k] || 0) + 1; if (!best || love[k] > love[best]) best = k; });
+    if (!mem.topic && best && love[best] > 1 && Math.random() < .33) { var i = bag.findIndex(function (p) { return topicOf(p.id) === best; }); if (i >= 0) return bag.splice(i, 1)[0]; }
     return bag.pop();
   }
   function today() {
@@ -231,9 +236,12 @@
 
   /* ---------- экран и режимы ---------- */
   var view = $('view'), room = $('room'), mode = '', cur = null, typing, tick, bye = null, keyFn = null, stayFn = null, up = '';
-  function status(l, r) { $('statL').innerHTML = l || ''; $('statR').textContent = r || ''; }
+  function status(l, r) { $('statL').innerHTML = l || ''; $('statR').textContent = r || ''; $('statR').disabled = mode !== 'cat'; }
   function path(s) { $('path').textContent = s; }
-  function seenText() { return t('seen', { n: mem.seen.length, m: PH.length }); }
+  function seenText() {
+    var k = C.TOPICS[mem.topic]; if (!k) return t('seen', { n: mem.seen.length, m: PH.length });
+    return t('topicOn', { t: L(k.name), n: k.ids.filter(function (id) { return mem.seen.indexOf(id) >= 0; }).length, m: k.ids.length });
+  }
 
   var said = '';
   function phrase(s, instant) {
@@ -454,6 +462,7 @@
     wall: { files: ['js/photos.js'], show: showWall },
     exit: { show: showExit },
     pass: { files: PASS }, exam: { files: PASS }, github: { files: PASS }, hall: { files: PASS },
+    cats: { files: ['css/play.css', 'js/cats.js'] },
     live: { files: ['css/live.css', 'js/photos.js', 'js/live.js'] },
     games: { files: ['css/play.css', 'js/play.js'] }, play: { files: ['css/play.css', 'js/play.js'] },
     tests: { files: ['css/play.css', 'css/quiz.css', 'js/quiz.js'] }, test: { files: ['css/play.css', 'css/quiz.css', 'js/quiz.js'] }
@@ -503,6 +512,7 @@
   $('kMd').addEventListener('click', function () { click(); markdown(); });
   $('kSound').addEventListener('click', function () { mem.sound = !mem.sound; save(); this.setAttribute('aria-pressed', !!mem.sound); if (mem.sound) chirp(); else purrSound(false); toast(t(mem.sound ? 'soundOn' : 'soundOff'), 1200); emit('sound', !!mem.sound); });
   $('kLang').addEventListener('click', function () { click(); lang = mem.lang = lang === 'ru' ? 'en' : 'ru'; save(); labels(); nav(navAt); emit('lang', lang); refresh('lang'); });
+  $('statR').addEventListener('click', function () { click(); go('cats'); });
   $('calendar').addEventListener('click', function () { showCat(today(), defaultCoat(today().id), { day: 1 }); });
   $('duck').addEventListener('click', function () { var d = C.DUCK[Math.floor(Math.random() * C.DUCK.length)]; noise(.09, 900, .5); toast(L(d), 3200); });
   $('screen').addEventListener('click', function () { if (room.classList.contains('off')) $('power').click(); });
@@ -533,6 +543,7 @@
     if (e.key === 'Escape' && mode !== 'cat') { e.preventDefault(); go(up); return; }
     if (field) return;
     if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && (mode === 'cat' || mode === 'live')) { e.preventDefault(); if (!e.repeat) { click(); if (e.key === 'ArrowRight') advance(); else prev(); } return; }
+    if (e.key === '/' && mode === 'cat') { e.preventDefault(); go('cats'); return; }
     if (e.key === ' ' && !el.closest('button,a,label,input')) {
       if (mode !== 'cat' && mode !== 'live' && mode !== 'exit') return;
       e.preventDefault(); if (e.repeat) return; $('kNext').classList.add('down'); click(); advance(); return;
@@ -598,7 +609,7 @@
   window.DevCats = {
     mem: mem, save: save, lang: function () { return lang; }, t: t, L: L, esc: esc, plural: plural, reduced: reduced,
     hash: hash, rng: rng, shuffle: shuffle, day: dayNo, tomorrow: tomorrow, today: today, byId: byId, text: text, prop: prop, saw: sawPhrase,
-    plain: PLAIN, defaultCoat: defaultCoat, rollCoat: rollCoat, setCat: setCat, catEl: catEl, say: say, bubble: bubble, lookAt: lookAt, buzz: buzz,
+    plain: PLAIN, defaultCoat: defaultCoat, rollCoat: rollCoat, setCat: setCat, showCat: function (id) { showCat(byId(id), defaultCoat(id)); }, next: next, catEl: catEl, say: say, bubble: bubble, lookAt: lookAt, buzz: buzz,
     sound: { on: function () { return !!mem.sound; }, audio: audio, noise: noise, tone: tone, click: click, chirp: chirp },
     view: view, room: room, setMode: setMode, setHash: setHash, path: path, status: status, phrase: phrase, message: message, bar: bar,
     mode: function () { return mode; }, define: define, go: go, load: load, on: on, emit: emit,
@@ -612,6 +623,7 @@
   var start = document.fonts ? Promise.race([document.fonts.load('32px VGA', 'Аa'), new Promise(function (r) { setTimeout(r, 1200); })]) : Promise.resolve();
   start.catch(function () {}).then(function () {
     route(); idle(); planBug();
+    if (Season.on) [['css/decor.css', 'js/decor.js'], ['css/snow.css', 'js/snow.js']].forEach(function (f) { load(f).catch(function () {}); });
     if (mem.hall && /^https?:/.test(location.protocol)) load(['js/pass.js']).then(function () { DevCats.checkDuty(); }, function () {});
   });
   addEventListener('popstate', route);

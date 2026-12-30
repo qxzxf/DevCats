@@ -1,5 +1,6 @@
-/* Для каждой фразы делает c/<id>.png и c/<id>.html (и то же в c/en/).
-   Мессенджеры не выполняют JavaScript, поэтому превью ссылок должны лежать готовыми файлами.
+/* Готовит папку c/: страницы и картинки, которые мессенджеры показывают вместо голой ссылки.
+   Они не выполняют JavaScript, поэтому превью должны лежать готовыми файлами.
+   Коты: c/<фраза>, экзамен: c/exam, игры: c/play-<id>, тесты: c/test-<id>, живые фото: c/live-<id>, и то же в c/en/.
    Запуск: npm install && npm run share */
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -9,49 +10,74 @@ const ROOT = path.join(__dirname, '..');
 const SITE = (process.env.SITE || 'https://devcats.netlify.app/').replace(/\/?$/, '/');
 const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
-function page({ id, lang, text, coat }) {
+function page({ id, lang, text, about, to, k, img, w, h }) {
   const up = lang === 'en' ? '../../' : '../', dir = lang === 'en' ? 'c/en/' : 'c/';
   return `<!DOCTYPE html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>${esc(text)} | DevCats</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="DevCats">
 <meta property="og:title" content="${esc(text)}">
-<meta property="og:description" content="${lang === 'ru' ? 'Кот, который понимает твой код' : 'A cat that gets your code'}">
+<meta property="og:description" content="${esc(about || (lang === 'ru' ? 'Кот, который понимает твой код' : 'A cat that gets your code'))}">
 <meta property="og:url" content="${SITE}${dir}${id}.html">
-<meta property="og:image" content="${SITE}${dir}${id}.png">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="${esc(img ? SITE + img : SITE + dir + id + '.png')}">
+<meta property="og:image:width" content="${w || 1200}"><meta property="og:image:height" content="${h || 630}">
 <meta name="twitter:card" content="summary_large_image">
-<script src="${up}js/go.js" data-up="${up}" data-id="${id}" data-coat="${coat}"></script></head>
-<body><a href="${up}#${id}">DevCats</a></body></html>
+<script src="${up}js/go.js" data-up="${up}" data-to="${to}" data-k="${k || ''}"></script></head>
+<body><a href="${up}#${to}">DevCats</a></body></html>
 `;
+}
+
+/* Афиша 1200×630: рисунок игры или дискета, под ним название. Выполняется на странице сайта */
+async function poster({ art, title, about, bg }) {
+  await Promise.all(['64px VGA', '32px VGA'].map(f => document.fonts.load(f, 'Аa')));
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(art); });
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1200; c.height = 630;
+  g.fillStyle = bg || '#0000a8'; g.fillRect(0, 0, 1200, 630);
+  if (bg) g.drawImage(img, 420, 24, 360, 348); else g.drawImage(img, 0, -135, 1200, 750);
+  g.fillStyle = '#211b28'; g.fillRect(0, 396, 1200, 8); g.fillStyle = '#0000a8'; g.fillRect(0, 404, 1200, 226);
+  g.strokeStyle = '#54fcfc'; g.lineWidth = 3; g.strokeRect(18, 420, 1164, 192); g.strokeRect(25, 427, 1150, 178);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fcfc54'; g.font = '64px VGA'; g.fillText(title, 600, 476);
+  g.fillStyle = '#fff'; g.font = '32px VGA'; g.fillText(about, 600, 534, 1100); g.fillStyle = '#54fcfc'; g.fillText('devcats.netlify.app', 600, 578);
+  return c.toDataURL('image/png').split(',')[1];
 }
 
 (async () => {
   const browser = await chromium.launch();
   const tab = await browser.newPage();
-  await tab.goto('file://' + path.join(ROOT, 'index.html'));
+  await tab.goto('file://' + path.join(ROOT, 'index.html') + '?ny=0');
   await tab.waitForFunction(() => window.DevCats);
-  const jobs = await tab.evaluate(() => {
-    const out = [];
-    for (const lang of ['ru', 'en']) {
-      for (const p of Content.PHRASES) out.push({ id: p.id, lang, text: p[lang], pose: p.pose, coat: DevCats.defaultCoat(p.id), prop: lang === 'ru' ? p.propRu : p.propEn });
-      out.push({ id: 'exam', lang, text: lang === 'ru' ? '50 пунктов. Сколько пережил ты?' : '50 things. How many have you survived?', pose: 'senior', coat: 'ginger' });
+  const jobs = await tab.evaluate(async () => {
+    const D = DevCats, out = [], both = f => ['ru', 'en'].forEach((lang, i) => { const o = f(i, lang); if (o) out.push({ lang, ...o }); });
+    for (const p of Content.PHRASES) both((i, lang) => ({ id: p.id, text: p[lang], pose: p.pose, coat: D.defaultCoat(p.id), prop: i ? p.propEn : p.propRu, to: p.id + '/' + D.defaultCoat(p.id), k: 'cat' }));
+    both(i => ({ id: 'exam', text: ['50 пунктов. Сколько пережил ты?', '50 things. How many have you survived?'][i], pose: 'senior', coat: 'ginger', to: 'exam', k: 'exam' }));
+    await D.load(['js/play.js', 'js/quiz.js', 'js/photos.js']);
+    const L = (v, i) => Array.isArray(v) ? v[i] : v;
+    for (const id of Play.daily.concat(Play.arcade)) {
+      try { await D.load(['js/games/' + id + '.js']); } catch { continue; }
+      const g = Play.games[id], art = g.cover().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" ');
+      both(i => ({ id: 'play-' + id, text: L(g.name, i), about: L(g.about, i), to: 'play/' + id, art }));
     }
+    for (const id of Object.keys(Content.STACKS)) {
+      try { await D.load(['js/quiz/' + id + '.js']); } catch { continue; }
+      const s = Content.STACKS[id], art = Quiz.disk(id).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="348" ');
+      both(i => ({ id: 'test-' + id, text: ['Тест: ', 'Test: '][i] + L(s.name, i), about: ['Четыре уровня, от котёнка до сеньора. Какой твой?', 'Four levels, kitten to senior. Which one is yours?'][i], to: 'test/' + id, art, bg: '#5a9a8c' }));
+    }
+    for (const p of window.Photos || []) both((i, lang) => ({ id: 'live-' + p.id, text: D.byId(p.phrases[0])[lang], about: ['Живой кот и подпись к нему', 'A live cat with a caption'][i], to: 'live/' + p.id, k: 'live', img: '.netlify/images?url=/live/' + p.id + '.webp&w=960&fm=jpg', w: 960, h: 720 }));
     return out;
   });
   fs.rmSync(path.join(ROOT, 'c'), { recursive: true, force: true });
   fs.mkdirSync(path.join(ROOT, 'c/en'), { recursive: true });
-  let bytes = 0;
+  let bytes = 0, n = 0;
   await Promise.all([0, 1, 2, 3].map(async w => {
     for (let i = w; i < jobs.length; i += 4) {
       const j = jobs[i], base = path.join(ROOT, 'c', j.lang === 'en' ? 'en' : '', j.id);
-      const b64 = await tab.evaluate(async o => (await Card.scene(o)).toDataURL('image/png').split(',')[1], j);
-      const png = await sharp(Buffer.from(b64, 'base64')).png({ palette: true, colours: 64, dither: 0, effort: 8 }).toBuffer();
-      bytes += png.length;
-      fs.writeFileSync(base + '.png', png);
       fs.writeFileSync(base + '.html', page(j));
+      if (j.img) continue;
+      const b64 = j.art ? await tab.evaluate(poster, { art: j.art, title: j.text, about: j.about, bg: j.bg }) : await tab.evaluate(async o => (await Card.scene(o)).toDataURL('image/png').split(',')[1], j);
+      const png = await sharp(Buffer.from(b64, 'base64')).png({ palette: true, colours: 64, dither: 0, effort: 8 }).toBuffer();
+      bytes += png.length; n++; fs.writeFileSync(base + '.png', png);
     }
   }));
   await browser.close();
-  console.log(`${jobs.length} картинок, ${(bytes / 1e6).toFixed(1)} МБ`);
+  console.log(`${jobs.length} страниц, ${n} картинок, ${(bytes / 1e6).toFixed(1)} МБ`);
 })();

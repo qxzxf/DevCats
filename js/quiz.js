@@ -6,7 +6,7 @@
   var GROUPS = [['qWeb', 'js ts react vue css node php'], ['qLang', 'py java kotlin cs go rust cpp swift 1c'], ['qData', 'sql algo ds'], ['qOps', 'git linux docker net qa']];
   var FACE = [['ginger', 'wide', 'bow'], ['tabby', 'closed', ''], ['british', 'half', 'phones'], ['tux', 'half', 'glasses']];
 
-  window.Quiz = { add: function (s) { B[s.id] = s; } };
+  window.Quiz = { add: function (s) { B[s.id] = s; }, disk: disk };
   function rec(id) { var r = mem.quiz[id]; if (!r || !Array.isArray(r.b)) r = mem.quiz[id] = { b: [], s: [] }; return r; }
   function best(id, lv) { var r = mem.quiz[id]; return r && r.b && r.b[lv] != null ? r.b[lv] : -1; }
   function top(id) { for (var i = 3; i >= 0; i--) if (best(id, i) >= PASS) return i; return -1; }

@@ -131,10 +131,10 @@ Quiz.add({
         code: '// store.js\nexport const user = ref(null)\n\n// called for every request\nexport async function login(token) {\n  user.value = await api.me(token)\n}',
         a: [['user один на все запросы к серверу', 'All requests share one user'], ['Гидратация путает соседние вкладки', 'Hydration mixes up open tabs'], ['ref на сервере отстаёт на один запрос', 'On the server a ref lags one request'], ['renderToString склеивает чужой HTML', 'renderToString merges other HTML']],
         why: ['В браузере у каждого своя копия модуля, а на сервере она одна. Пока рендерится один человек, другой успевает записать себя. Создавай состояние на каждый запрос: фабрикой, через provide или Pinia.', 'In the browser everyone has their own copy of the module, on the server there is just one. While one visitor renders, another writes themselves in. Create state per request: a factory, provide or Pinia.'] },
-      { q: ['fetchCat() упал с ошибкой. Что останется на экране?', 'fetchCat() fails with an error. What stays on the screen?'],
+      { q: ['В проде fetchCat() упал с ошибкой. Что увидит человек?', 'In production, fetchCat() fails with an error. What does the user see?'],
         code: '<!-- CatProfile.vue, script setup -->\nconst cat = await fetchCat()\n\n<!-- Page.vue -->\n<Suspense>\n  <CatProfile />\n  <template #fallback>\n    Loading...\n  </template>\n</Suspense>',
-        a: [['Вечное Loading...', 'Loading... forever'], ['Пустая карточка кота', 'An empty cat card'], ['Текст ошибки', 'The error text'], ['Последний удачный кот', 'The last cat that loaded']],
-        why: ['Suspense умеет ждать, но ошибки не показывает: промис отклонён, дорисовать нечего, заглушка висит. Лови ошибку в родителе через onErrorCaptured и рисуй вместо карточки что-то честное.', 'Suspense knows how to wait, not how to fail: the promise is rejected, there is nothing to render, and the fallback stays. Catch the error in a parent with onErrorCaptured and show something honest.'] }
+        a: [['Пустое место вместо карточки', 'An empty space instead of the card'], ['Вечное Loading...', 'Loading... forever'], ['Текст ошибки вместо карточки', 'The error text instead of the card'], ['Полностью белую страницу', 'A completely white page']],
+        why: ['Ошибка для Suspense тоже конец ожидания: заглушку он убирает, а рисовать нечего. Человеку никто ничего не скажет. Лови ошибку в родителе через onErrorCaptured и показывай, что случилось.', 'To Suspense an error also ends the wait: the fallback goes away and there is nothing to draw. Nobody tells the user a thing. Catch the error in a parent with onErrorCaptured and say what happened.'] }
     ]
   ]
 });
