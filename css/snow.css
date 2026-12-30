@@ -23,6 +23,7 @@
 .sn-tag::before { content: ''; position: absolute; inset: -1px -4px -12px; } .sn-tag svg { width: 15px; height: 17px; flex: none; }
 .sn-tag:hover { background: #ffe76a; } .sn-tag.pop { animation: sn-pop .4s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes sn-pop { from { transform: translateX(-50%) rotate(9deg) scale(.4); } }
+.sn-own { background: #ffe76a; transform: translateX(-50%) rotate(1deg); } .sn-own:hover { background: #fffdf4; }
 .sn-do { position: absolute; pointer-events: auto; padding: 8px 14px; background: #fffdf4; border: 3px solid var(--ink); font: 700 17px/1.1 PTN, sans-serif; white-space: nowrap; transform: translateX(-50%); }
 .sn-do:not(:focus-visible) { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; padding: 0; pointer-events: none; }
 .sn-says { z-index: 1; width: max-content; }

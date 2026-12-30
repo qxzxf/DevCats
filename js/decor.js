@@ -12,8 +12,8 @@
   function div(cls, html, tag) { var e = document.createElement(tag || 'div'); e.className = cls; if (html) e.innerHTML = html; if (tag === 'button') e.type = 'button'; return e; }
   function rect(q) { var e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && r.width ? r : null; }
   function focus() { return room.hasAttribute('data-focus'); }
-  /* на телефоне тост ложится на кнопки корпуса. Без своей кнопки он пропускает палец насквозь, а звук там включается рядом */
-  function offer(s, ms, b, fn) { if (innerWidth < 721) D.toast(s, 4200); else D.toast(s, ms, [[L(b), fn]]); }
+  /* на телефоне тост ложится на кнопки корпуса, поэтому висит недолго */
+  function offer(s, ms, b, fn) { D.toast(s, innerWidth < 721 ? Math.min(ms, 6000) : ms, [[L(b), fn]]); }
   /* реплика кота. На телефоне облачко узкое, иначе накроет ему морду */
   function speak(s, ms) { if (!D.bubble) return; room.classList.add('dc-say'); D.bubble(s, ms); later('say', function () { room.classList.remove('dc-say'); }, ms + 200); }
 
@@ -23,7 +23,8 @@
     box: ['Сменить мелодию. Сейчас {s}', 'Change the tune. Now: {s}'],
     ask: ['Тронь лампочку. Мне лень', 'Touch a bulb. I can’t be bothered'],
     on: ['Звук включён.', 'Sound is on.'], onTouch: ['Звук включён. Не слышно? Телефон на беззвучном.', 'Sound is on. Can’t hear it? Your phone is on silent.'], off: ['Выключить', 'Turn it off'],
-    mute: ['Звук выключен, гирлянда играет молча.', 'Sound is off, so the lights play in silence.'], unmute: ['Включить', 'Turn it on'], silent: ['Звук выключен, салют идёт молча.', 'Sound is off, so the fireworks are silent.'],
+    mute: ['Звук выключен, гирлянда играет молча.', 'Sound is off, so the lights play in silence.'], unmute: ['Включить', 'Turn it on'], silent: ['Звук выключен, салют идёт молча.', 'Sound is off, so the fireworks are silent.'], soon: ['Полночь со звуком?', 'Midnight with sound?'],
+    out: ['Гирлянда выключена', 'Lights off'], outTap: ['Гирлянда выключена. Включается кнопкой с нотой', 'The lights are off. The button with the note turns them on'],
     dark: ['Тут всё последовательно: сгорела одна, молчит весь кусок', 'They’re wired in series: one died, the whole section went quiet'],
     found: ['Вот она, сгоревшая. Вкрути новую', 'That’s the dead one. Screw in a new one'],
     fixed: ['Горит. Единая точка отказа устранена', 'It’s alive. Single point of failure removed'],
@@ -38,9 +39,24 @@
     setup: ['Устанавливаем {y}', 'Installing {y}'], wait: ['Не выключайте компьютер', 'Do not turn off your computer'],
     hello: ['С Новым годом. Версия {y} установлена', 'Happy New Year. Version {y} is installed'], notes: ['Что нового: мелкие исправления', 'What’s new: minor fixes'], boot: ['Перезагрузка не нужна', 'No reboot needed'],
     busy: ['С Новым годом. Салют ждёт на главном экране.', 'Happy New Year. The fireworks are waiting on the main screen.'], see: ['Смотреть', 'Watch'], title: ['{y} уже установлен', '{y} is installed'],
+    patch: ['Вышел патч', 'There’s a patch'], ver: ['Патч {v}', 'Patch {v}'], read: ['Читать: патч {v}', 'Read patch {v}'], more: ['Следующий завтра', 'Next one tomorrow'], lts: ['До 31 декабря', 'Until December 31'], replay: ['Салют', 'Fireworks'],
     boo: ['Салют не согласован', 'Nobody approved the fireworks'], pin: ['Прикалывать рано: версию {y} ещё не тестировали', 'Too early to pin it: version {y} hasn’t been tested'], tree: ['Ёлка из того, что нашлось в серверной', 'A tree made of what was lying around in the server room'],
     clean: ['Потрогал всё. Nothing to commit, working tree clean', 'You touched everything. Nothing to commit, working tree clean']
   };
+
+  /* ---------- патч дня ----------
+     С 1 по 7 января на календаре версия, по касанию открывается список изменений. Один в день, вперёд не заглянуть */
+  var PATCH = [
+    ['judge', ['Известная проблема: в подвале сайта всё ещё 2026', 'Known issue: the footer still says 2026']],
+    ['fat', ['Оливье переведён в режим «только чтение»', 'The leftover salad is now read-only']],
+    ['loaf', ['Дни недели временно отключены. Включим одиннадцатого', 'Days of the week are temporarily disabled. Back on Monday']],
+    ['sleep', ['Баг «подъём в 8:00» не воспроизводится. Закрыли', 'Bug “up at 8:00” cannot be reproduced. Closed']],
+    ['hide', ['Обещания на этот год перенесены в бэклог', 'New Year’s resolutions moved to the backlog']],
+    ['stare', ['Дедлайн «до Нового года» уточнён: до следующего', 'The “by New Year” deadline has been clarified: the next one']],
+    ['senior', ['Версия LTS. Поддержка до 31 декабря, потом только обновляться', 'LTS release. Supported until December 31, then you have to upgrade']]
+  ];
+  function patchNo() { var d = new Date(); return d.getMonth() === 0 && d.getFullYear() === YEAR && d.getDate() < 8 ? d.getDate() : 0; }
+  function version(n) { return n > 6 ? YEAR + '.1' : YEAR + '.0.' + n; }
 
   /* ---------- мелодии ----------
      Буква — нота (маленькая октавой выше, B — си-бемоль), цифра — длина в восьмых.
@@ -76,7 +92,7 @@
   }
   /* звук, который начинается сам, без пальца. Пока браузер держит его замороженным, молчим: иначе вся очередь грохнет при первом касании */
   function awake() { var a = D.sound.audio(); return !!a && a.state === 'running'; }
-  function setSound(v) { D.mem.sound = v; D.save(); $('kSound').setAttribute('aria-pressed', v); D.emit('sound', v); $('toast').classList.remove('on'); }
+  function setSound(v) { D.mem.sound = v; D.save(); if (v) D.sound.audio(); $('kSound').setAttribute('aria-pressed', v); D.emit('sound', v); $('toast').classList.remove('on'); }
   /* тронул лампочку, значит, хочет услышать. Но если звук выключали руками, спрашиваем */
   function wake() {
     if (D.sound.on() || told) return;
@@ -88,7 +104,7 @@
   /* ---------- гирлянда ---------- */
   var COLORS = ['#e4502f', '#ffd12e', '#35c13c', '#4a9fe0', '#f08a24', '#fffdf4'];
   var ALL = [65, 67, 69, 70, 72, 74, 76, 77, 79, 81, 82, 84, 86, 88, 89], CUTS = [4, 7, 11], DEAD = [72, 74, 76], BURNT = 76;
-  var gar = div('dc-gar'), wire, box, bulbs = [], gap = 40, under = false, cur = 0, pos = 0, miss = 0, next = -1, party = null, heard = [];
+  var gar = div('dc-gar'), wire, box, bulbs = [], gap = 40, under = false, cur = M.off ? TUNES.length : 0, pos = 0, miss = 0, next = -1, party = null, heard = [];
   gar.style.position = 'absolute'; gar.setAttribute('role', 'group');
   var BULB = '<i></i><svg viewBox="0 0 32 50" aria-hidden="true"><path class="ray" d="M4 47l-6 7M16 54v9M28 47l6 7"/><path class="cap" d="M10 2h12v14H10z"/><path class="glass" d="M16 48C7 41 4 32 5 24Q6 15 16 15Q26 15 27 24C28 32 25 41 16 48Z"/><path class="core" d="M11 24q-2 7 1 13"/><path class="snap" d="M10 27l5 5l2 -6l5 6"/></svg><b></b>';
 
@@ -160,7 +176,7 @@
       b.el.dataset.n = L(w); b.el.setAttribute('aria-label', put(T.bulb, { n: i + 1, k: L(w) }) + (dark ? L(b.m === BURNT ? T.burnt : T.dead) : i === next ? L(T.next) : ''));
     });
     if (wire.children[3]) wire.children[3].style.strokeDasharray = (t ? pos / t.n.length : 0) + ' 1';
-    box.lastChild.textContent = cur + 1; box.setAttribute('aria-label', put(T.box, { s: t ? L(t.name) : '—' }));
+    box.lastChild.textContent = t ? cur + 1 : 0; box.setAttribute('aria-label', t ? put(T.box, { s: L(t.name) }) : L(T.out)); gar.classList.toggle('off', !t);
   }
 
   function flash(b, big) {
@@ -174,6 +190,7 @@
 
   function strike(i, tap, at) {
     var b = bulbs[i], t = TUNES[cur];
+    if (M.off && !party) { if (tap) D.toast(L(T.outTap), 3000); return; }
     if (party) party();
     if (b.dead && !M.fixed) { dud(b, tap); return; }
     flash(b); bell(b.m, tap ? .2 : .14, at); D.buzz(8); look(b);
@@ -205,7 +222,7 @@
   /* ---------- кот ---------- */
   /* кот, который сейчас должен лежать на мониторе: по адресу или кот дня */
   function real() {
-    if (eve) return shown ? ['box', coat, String(YEAR)] : ['stare', coat];
+    if (eve) return eve === 'patch' ? [PATCH[patchNo() - 1][0], coat] : shown ? ['box', coat, String(YEAR)] : ['stare', coat];
     var h = location.hash.slice(1).split('/'), p = D.byId(h[0]), q = p || D.today();
     return [q.pose, p && Cat.COATS[h[1]] ? h[1] : D.defaultCoat(q.id), D.prop(q)];
   }
@@ -292,7 +309,8 @@
   /* коробочка на проводе: одна кнопка, как у всех гирлянд */
   function pick() {
     D.sound.click(); if (party) { party(); return; }
-    cur = (cur + 1) % TUNES.length; pos = miss = 0; hint(); D.toast(put(T.go, { s: L(TUNES[cur].name) }), 2400);
+    cur = (cur + 1) % (TUNES.length + 1); pos = miss = 0; if (cur < TUNES.length) delete M.off; else M.off = 1; D.save(); hint(); // после последней мелодии «выкл»
+    D.toast(M.off ? L(T.out) : put(T.go, { s: L(TUNES[cur].name) }), 2400);
   }
 
   /* ---------- ёлка ----------
@@ -354,14 +372,15 @@
     return ms <= 864e5 ? put(T.hours, { n: Math.ceil(ms / 36e5) }) : put(T.days, { n: n, d: D.plural(n, T.dayRu, T.dayEn) });
   }
   function paint() {
-    var d = new Date(), ms = NY - d, on = ms > 0 && ms < 18 * 864e5, s = remain(ms), c = calEl.classList;
+    var d = new Date(), ms = NY - d, on = ms > 0 && ms < 18 * 864e5, n = patchNo(), s = n ? version(n) : remain(ms), c = calEl.classList;
     if (+$('calDay').textContent !== d.getDate()) page(d);
-    c.toggle('dc-cal', on); c.toggle('dc-tick', on && ms <= EVE); c.toggle('dc-last', on && ms <= 6e4);
+    c.toggle('dc-cal', on || n > 0); c.toggle('dc-ver', n > 0); c.toggle('dc-new', unread()); c.toggle('dc-tick', on && ms <= EVE); c.toggle('dc-last', on && ms <= 6e4);
     if (d.getMonth() === 0 && d.getDate() <= (D.lang() === 'ru' ? 8 : 1)) c.add('red');
-    if (!on) { row.remove(); return; }
+    if (!on && !n) { row.remove(); return; }
     if (!row.parentNode) calEl.appendChild(row);
+    if (n) calEl.setAttribute('aria-label', dayLabel(d) + '. ' + put(T.read, { v: s }));
     if (row.textContent === s) return;
-    row.textContent = s; row.dataset.u = ms <= 6e4 ? D.plural(+s, T.secRu, T.secEn) : ''; if (ms > EVE) calEl.setAttribute('aria-label', dayLabel(d) + '. ' + L(T.till) + s);
+    row.textContent = s; row.dataset.u = on && ms <= 6e4 ? D.plural(+s, T.secRu, T.secEn) : ''; if (on && ms > EVE) calEl.setAttribute('aria-label', dayLabel(d) + '. ' + L(T.till) + s);
   }
   function fmt(d, o) { return d.toLocaleDateString(D.lang() === 'ru' ? 'ru' : 'en-GB', o); }
   function dayLabel(d) { return D.t('calendar') + ', ' + fmt(d, { day: 'numeric', month: 'long' }); }
@@ -389,7 +408,7 @@
   /* ---------- полночь ---------- */
   function busy() { return focus() || !!document.querySelector('dialog[open]'); }
   function due() { var late = Date.now() - NY; return waited && !shown && late >= 0 && late < 864e5; }
-  var dimmed = false, byMe = false, told2 = 0, sky = null, eve = false;
+  var dimmed = false, byMe = false, told2 = 0, sky = null, eve = false, inst = false, asked = false, past = false;
   /* перед салютом свет гаснет сам, потом возвращается. Кто щёлкнул выключателем, тот и прав */
   function dim(v) {
     var c = room.classList; if (v === dimmed || v === c.contains('night')) { if (!v) dimmed = false; return; }
@@ -398,44 +417,72 @@
   /* режим остаётся cat, иначе модуль снега уберёт окно и кота, которого человек слепил */
   function setup(l, r) { D.setMode('cat', { path: 'SETUP.EXE', nav: 'cat' }); eve = true; line(l, r); }
   function line(l, r) { D.status(L(l), r && innerWidth > 560 ? L(r) : ''); $('statR').disabled = true; }
-  /* «Поделиться» на этом экране даёт новогоднюю открытку, а не прошлого кота */
+  /* на праздничном экране «Поделиться» даёт новогоднюю открытку, а не прошлого кота, «Следующий кот» ведёт к коту дня */
   function eveKeys(e) {
-    var b = eve && e.target.closest && e.target.closest('#kShare, #kHit'), s = put(shown ? T.hello : T.setup, { y: YEAR }); if (!b) return;
-    e.stopPropagation(); D.sound.click(); if (b.id === 'kHit') { D.toast(put(T.pin, { y: YEAR }), 3600); return; }
-    Card.scene({ pose: 'box', coat: coat, text: s, prop: String(YEAR), acc: 'santa' }).then(Card.blob).then(function (f) { return D.sendFile(f, 'devcats-' + YEAR + '.png', s + '.', D.base()); }).catch(function () { D.copy(s + '. ' + D.base(), D.t('copied')); });
+    var b = !past && e.target.closest && e.target.closest('#kShare, #kHit, #kNext, #statR, #calendar'), k = b && b.id, n = patchNo(), s, r; if (!b) return;
+    if (k === 'calendar' ? !n || eve === 'patch' : !eve) return;
+    e.stopPropagation(); D.sound.click();
+    if (k === 'calendar') { patch(n); return; }
+    if (k === 'kNext') { past = true; calEl.click(); past = false; return; }
+    if (k === 'statR') { unshow(); midnight(); return; }
+    if (k === 'kHit') { D.toast(put(T.pin, { y: YEAR }), 3600); return; }
+    r = real(); s = eve === 'patch' ? put(T.ver, { v: version(n) }) + '. ' + L(PATCH[n - 1][1]) : put(shown ? T.hello : T.setup, { y: YEAR });
+    Card.scene({ pose: shown || eve === 'patch' ? r[0] : 'box', coat: coat, text: s, prop: r[2] || String(YEAR), acc: 'santa' }).then(Card.blob).then(function (f) { return D.sendFile(f, 'devcats-' + YEAR + '.png', s + '.', D.base()); }).catch(function () { D.copy(s + '. ' + D.base(), D.t('copied')); });
+  }
+  function unread() { var n = patchNo(); return n > 0 && M.patch !== n; }
+  function patch(n) {
+    var q = PATCH[n - 1]; unshow(); acting = false; M.patch = n; D.save();
+    D.setMode('cat', { path: put(T.ver, { v: version(n) }), nav: 'cat' }); eve = 'patch';
+    function words(quick) { D.path(put(T.ver, { v: version(n) })); D.status(L(n > 6 ? T.lts : T.more), L(T.replay)); D.phrase(L(q[1]), quick); }
+    words(); D.stay(function () { words(true); return true; }); pose(q[0], coat); paint();
+  }
+  /* табло установки. На нём либо секунды до полуночи, либо проценты */
+  function gauge(big, n) {
+    var v = D.view.querySelector('.dc-setup'), h = D.view.clientHeight; if (!v) return false; // ушёл к другому коту, не держим
+    v.className = 'dc-setup s' + (h > 225 ? 0 : h > 130 ? 1 : h > 96 ? 2 : h > 70 ? 3 : 4);
+    v.children[1].textContent = big; [].forEach.call(v.children[2].children, function (e, i) { e.className = i < n ? 'on' : ''; }); return true;
+  }
+  function board() { D.view.innerHTML = '<div class="dc-setup"><p>' + put(T.setup, { y: YEAR }) + '</p><b></b><div aria-hidden="true">' + new Array(11).join('<i></i>') + '</div></div>'; }
+  /* полночь проспал: при первом заходе в новом году обновление ставится при нём. На 99% висит, как положено */
+  function install() {
+    if (shown || D.mode() !== 'cat' || location.hash) return;
+    if (document.hidden || busy()) { later('ny', install, 700); return; }
+    var at = 0; acting = false; dim(true); setup(T.wait); inst = true; pose('stare', coat);
+    function show() { line(T.wait); board(); gauge(at + '%', Math.floor(at / 10)); return true; }
+    show(); D.stay(show);
+    [[450, 12], [850, 37], [1200, 64], [1550, 99], [3300, 100]].forEach(function (q) { later('in' + q[1], function () { if (!inst) return; at = q[1]; gauge(at + '%', Math.floor(at / 10)); if (awake()) D.sound.tone(500 + at * 3, .04, { vol: .04 }); }, q[0]); });
+    later('ny', function () { if (inst) midnight(); }, 3700);
   }
   function countdown(s) {
     if (document.hidden || busy()) return;
     if (!counting) {
       counting = true; if (party) party(); acting = false; dim(true);
       setup(T.wait); D.stay(function () { counting = false; countdown(Math.max(1, Math.ceil((NY - Date.now()) / 1000))); return true; });
-      D.view.innerHTML = '<div class="dc-setup"><p>' + put(T.setup, { y: YEAR }) + '</p><b></b><div aria-hidden="true">' + new Array(11).join('<i></i>') + '</div></div>';
+      board(); if (!D.sound.on() && !asked) { asked = true; offer(L(T.soon), 9000, T.unmute, function () { setSound(true); }); }
       pose('stare', coat); next = -1; mark(); bulbs.forEach(function (b) { b.el.classList.add('wait'); });
     }
-    var v = D.view.querySelector('.dc-setup'), lit = bulbs.filter(function (b) { return !b.dead || M.fixed; }), n = Math.round((11 - s) / 10 * lit.length);
-    if (!v) return; // ушёл к другому коту, не держим
-    var h = D.view.clientHeight; v.className = 'dc-setup s' + (h > 225 ? 0 : h > 130 ? 1 : h > 96 ? 2 : h > 70 ? 3 : 4);
-    v.children[1].textContent = s; [].forEach.call(v.children[2].children, function (e, i) { e.className = i < 10 - s + 1 ? 'on' : ''; });
+    var lit = bulbs.filter(function (b) { return !b.dead || M.fixed; }), n = Math.round((11 - s) / 10 * lit.length);
+    if (!gauge(s, 11 - s)) return;
     lit.slice(0, n).forEach(function (b, i) { if (b.el.classList.contains('wait')) { b.el.classList.remove('wait'); flash(b); if (i === n - 1) { if (awake()) bell(b.m, .16); look(b); } } });
   }
   function midnight() {
     if (document.hidden) { document.title = put(T.title, { y: YEAR }); return; } // вернётся на вкладку и всё увидит
     if (!focus() && busy()) { later('ny', function () { if (due()) midnight(); }, 700); return; } // открыт паспорт или снимок, подождём
     if (busy()) { if (!told2) { told2 = 1; offer(L(T.busy), 9000, T.see, function () { D.go('cat'); }); D.buzz(60); } return; }
-    shown = true; counting = false; dim(true); acting = false; $('toast').classList.remove('on');
+    shown = true; counting = inst = false; M.seen = 1; D.save(); dim(true); acting = false; $('toast').classList.remove('on');
     function words(quick) { line(T.notes, T.boot); D.phrase(put(T.hello, { y: YEAR }), quick); }
     setup(T.notes, T.boot); words(); D.stay(function () { words(true); return true; });
     bulbs.forEach(function (b) { b.el.classList.remove('wait'); });
     pose('panic', coat); D.buzz([80, 60, 80, 60, 160]);
     later('box', function () { pose('box', coat, String(YEAR)); later('box', function () { if (eve && innerWidth > 560) speak(L(T.boo), 3000); }, 700); }, 1900);
-    if (!D.sound.on()) later('hush', function () { if (eve && !D.sound.on()) offer(L(T.silent), 7000, T.unmute, function () { setSound(true); }); }, 3400);
+    if (!D.sound.on() && !asked) later('hush', function () { asked = true; if (eve && !D.sound.on()) offer(L(T.silent), 7000, T.unmute, function () { setSound(true); }); }, 3400);
     fireworks(); play(TUNES[D.lang() === 'ru' ? 1 : 2], hint); later('light', function () { dim(false); }, 17500);
   }
 
   /* ушёл в игру посреди отсчёта или салюта: свет вернуть, лишнего не крутить */
   function unshow() {
-    if (party) party(); if (sky) sky.remove(); sky = null; clearTimeout(timers.light); clearTimeout(timers.box); dim(false);
-    counting = false; bulbs.forEach(function (b) { b.el.classList.remove('wait'); });
+    if (party) party(); if (sky) sky.remove(); sky = null; clearTimeout(timers.light); clearTimeout(timers.box); clearTimeout(timers.hush); if ($('toast').textContent.indexOf(L(T.silent)) === 0) $('toast').classList.remove('on'); dim(false);
+    counting = inst = false; bulbs.forEach(function (b) { b.el.classList.remove('wait'); });
   }
 
   /* салют плоский, с чернильным контуром, как всё остальное. Последним по стене проходит кот */
@@ -492,16 +539,17 @@
     box = div('dc-box', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10 -2v12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="6.5" cy="18.5" rx="3.6" ry="2.8" fill="currentColor"/><ellipse cx="16.5" cy="15.5" rx="3.6" ry="2.8" fill="currentColor"/></svg><b></b>', 'button'); gar.appendChild(box);
     room.insertBefore(gar, $('pins')); room.classList.add('dc'); room.classList.toggle('dc-lamp', !!M.fixed);
     label(); build();
-    on('mode', function () { eve = false; if (focus()) unshow(); acting = false; build(); if (due()) later('ny', midnight, 60); });
+    on('mode', function () { eve = false; if (focus() || inst) unshow(); acting = false; build(); if (due()) later('ny', midnight, 60); });
     on('resize', build); on('lang', function () { label(); mark(); paint(); });
     on('cat', function (c) { if (mine) return; acting = false; clearTimeout(timers.box); if (c && c.coat) coat = c.coat; });
     on('night', function () { if (!byMe) dimmed = false; });
     document.addEventListener('visibilitychange', seen); undo.push(function () { document.removeEventListener('visibilitychange', seen); });
     document.addEventListener('click', eveKeys, true); undo.push(function () { document.removeEventListener('click', eveKeys, true); });
-    coat = real()[1]; tick();
-    if (!M.ask) later('ask', function ask() { // пока открыта форточка и лепят снежного, кот про лампочки молчит
+    coat = real()[1]; tick(); if (!waited && !M.seen && patchNo()) later('ny', install, 1300);
+    if (!M.ask || unread()) later('ask', function ask() { // пока открыта форточка и лепят снежного, кот про лампочки молчит
       var s = D.snow && D.snow.state(); if (s && (s.open || s.me && !s.named)) { later('ask', ask, 6000); return; }
-      if (free() && !eve && !M.ask && !document.hidden && Math.abs(NY - Date.now()) > 6e4) { speak(L(T.ask), 4200); if (next >= 0) look(bulbs[next]); }
+      if (!free() || eve || document.hidden || Math.abs(NY - Date.now()) < 6e4) return;
+      if (unread()) { var r = calEl.getBoundingClientRect(); speak(L(T.patch), 4200); D.lookAt(r.left + r.width / 2, r.top + r.height / 2); } else if (!M.ask && !M.off) { speak(L(T.ask), 4200); if (next >= 0) look(bulbs[next]); }
     }, 9000);
   }
   function seen() { if (document.hidden) return; if (Season.over()) { if (D.snow) D.snow.stop(); stop(); } else tick(); }
@@ -509,10 +557,10 @@
   function stop() {
     unshow();
     undo.splice(0).forEach(function (f) { f(); }); Object.keys(timers).forEach(function (k) { clearTimeout(timers[k]); });
-    gar.remove(); row.remove(); if (tree) tree.remove(); tree = null; calEl.classList.remove('dc-cal', 'dc-tick', 'dc-last'); page(new Date()); room.classList.remove('dc', 'dc-lamp', 'dc-say');
+    gar.remove(); row.remove(); if (tree) tree.remove(); tree = null; calEl.classList.remove('dc-cal', 'dc-tick', 'dc-last', 'dc-ver', 'dc-new'); page(new Date()); room.classList.remove('dc', 'dc-lamp', 'dc-say');
     if (Season.on) { Season.on = false; if (D.mode() === 'cat') { var r = real(); D.setCat(r[0], r[1], r[2]); } }
   }
 
-  D.decor = { stop: stop, tunes: TUNES, hz: hz };
+  D.decor = { stop: stop, tunes: TUNES, hz: hz, busy: function () { return !!eve && (inst || counting || !!sky && !!sky.parentNode); } };
   start();
 })();

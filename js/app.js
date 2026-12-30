@@ -151,7 +151,8 @@
     var b = $('bubble'), h = catEl.querySelector('.head') || catEl.firstChild, q = h.getBoundingClientRect();
     if (!b) { b = document.createElement('div'); b.id = 'bubble'; b.className = 'bubble'; b.setAttribute('role', 'status'); room.appendChild(b); }
     b.textContent = s; b.classList.remove('on', 'left'); void b.offsetWidth;
-    var w = b.offsetWidth, right = q.right + w < innerWidth - 6; // справа не влезло, ставим слева
+    var w = b.offsetWidth, z = window.DevCats.snow && window.DevCats.snow.rect(), right = q.right + w < innerWidth - 6; // справа не влезло, ставим слева
+    if (z && right && q.right + w > z.left && q.left - w > 0) right = false; // справа стоит снежный кот, его не закрываем
     b.classList.toggle('left', !right);
     b.style.left = Math.max(6, right ? q.right - 6 : q.left - w + 6) + 'px'; b.style.top = Math.max(6, q.top - b.offsetHeight * .4) + 'px';
     b.classList.add('on'); clearTimeout(bubT); bubT = setTimeout(function () { b.classList.remove('on'); }, ms || 2200);

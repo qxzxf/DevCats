@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var D = window.DevCats, mem = D.mem, L = D.L, room = D.room, catEl = D.catEl, still = D.reduced, snd = D.sound;
-  var NS = 'http://www.w3.org/2000/svg', INK = Cat.INK, SHADE = '#b7cfe6', CELL = 6, PI = Math.PI, RB = 64, RH = 52, BIG = 36;
+  var NS = 'http://www.w3.org/2000/svg', INK = Cat.INK, SHADE = '#b7cfe6', CELL = 6, PI = Math.PI, RB = 64, RH = 52, NECK = 32;
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function lim(x, a, b) { return x < a ? a : x > b ? b : x; }
@@ -16,8 +16,8 @@
   /* ---------- слова ---------- */
   var W = {
     open: ['Открыть форточку', 'Open the window'], shut: ['Закрыть форточку', 'Close the window'],
-    cold: [['Дует', 'Draughty in here'], ['Не май месяц', 'Born in a barn?'], ['Закрой', 'Close it']],
-    roll: ['Катай', 'Roll it'],
+    cold: [['Дует', 'Draughty in here'], ['Не май месяц', 'Chilly, isn’t it'], ['О, снег', 'Oh, snow']],
+    roll: ['Катай', 'Roll it'], next: ['Теперь голову', 'Now the head'], top: ['Эту сверху', 'This one on top'],
     hit: [['Я запомнил', 'Noted'], ['Это было лишнее', 'Uncalled for'], ['Ну всё', 'Right, that’s it']],
     usb: [['Не той стороной', 'Wrong way up'], ['Теперь обратно', 'Now flip it back']],
     who: [['Это кто?', 'Who’s that?'], ['Он тут надолго?', 'Is he staying?'], ['Место занято', 'That’s my spot']],
@@ -208,11 +208,11 @@
   }
 
   /* ---------- место: всё пересчитывается от живых размеров ---------- */
-  var root, back, bed, pad, vent, tag, doer, cv, ctx, ck, g = {}, probe;
-  var RW, u, lx, ly, LU, lid, hull, desk, cal, sw, win, V, spot, minX, maxX, deskY;
+  var root, back, bed, pad, vent, tag, own, doer, cv, ctx, ck, g = {}, probe;
+  var RW, u, lx, ly, LU, lid, hull, desk, cal, sw, win, scr, V, spot, minX, maxX, deskY;
   function box(s) { var r = room.getBoundingClientRect(), b = room.querySelector(s).getBoundingClientRect(); return { l: b.left - r.left, t: b.top - r.top, r: b.right - r.left, b: b.bottom - r.top, w: b.width, h: b.height }; }
   function measure() {
-    var ln = parseFloat(getComputedStyle(room).getPropertyValue('--line')) || 4, old = LU, over, ft, cw, vh, x0, x1, top, i;
+    var ln = parseFloat(getComputedStyle(room).getPropertyValue('--line')) || 4, was = spot, over, ft, cw, vh, x0, x1, top, i;
     lid = box('.lid'); hull = box('.hull'); desk = box('.desk'); cal = box('#calendar'); sw = box('#light');
     RW = room.clientWidth; u = probe.getBoundingClientRect().width / 480; lx = lid.l; ly = lid.t + 1; LU = lid.w / u; deskY = (desk.t - ly) / u;
     // окно встаёт между календарём и выключателем, если они на одной высоте с котом
@@ -226,15 +226,15 @@
     maxX = (Math.min(lid.r - RB * u - 5, over(sw) && sw.l < lid.r ? sw.l - 4 - RH * u : 1e9) - lx) / u;
     i = ((over(cal) && cal.r > lid.l ? cal.r + 4 : lid.l) - lx) / u; minX = Math.min(maxX, i + 424 * lim((maxX - RB - 8 - i) / 424, .74, 1) + RB + 8);
     spot = Math.min(maxX, LU / 2 + 306);
-    if (old && Math.abs(old - LU) > 1) { balls.forEach(function (b) { b.x = lim(b.x + LU - old, b.r, LU - b.r); }); }
+    was = was == null ? 0 : spot - was; if (was) balls.forEach(function (b) { b.x = lim(b.x + was, b.r, LU - b.r); }); // повернули телефон: всё едет вместе с кошачьим местом
     drawWindow(ft, cw, vh, ln);
     root.style.setProperty('--u', u);
     var H = Math.min(room.clientHeight, hull.l > 60 ? desk.t + 8 : hull.t + 60); // на телефоне сбоку падать некуда, холст короче
     ck = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1.5e6 / (RW * H))); cv.width = Math.round(RW * ck); cv.height = Math.round(H * ck); cv.style.width = RW + 'px'; cv.style.height = H + 'px';
     g.svg.setAttribute('width', RW); g.svg.setAttribute('height', H); g.u.setAttribute('transform', 'translate(' + f1(lx) + ' ' + f1(ly) + ') scale(' + u + ')'); i = box('.monitor'); g.s.setAttribute('transform', 'translate(' + f1(lx - i.l) + ' ' + f1(ly - i.t) + ') scale(' + u + ')');
     pad.style.cssText = 'left:' + (lid.l - 6) + 'px;width:' + (lid.w + 12) + 'px;top:' + (ly - 40 * u - 6) + 'px;height:' + (hull.t + lim(20 * u, 10, 16) - ly + 40 * u + 6) + 'px'; notch();
-    tag.style.top = Math.min(lid.t + (lid.t < 160 ? 5 : 8), box('.screen').t - 24) + 'px';
-    terrain(); if (me) fx = goalX = lim(fx || spot, minX, maxX);
+    scr = box('.screen'); own.style.top = tag.style.top = Math.min(lid.t + (lid.t < 160 ? 5 : 8), scr.t - 24) + 'px';
+    terrain(); if (me) fx = goalX = lim(fx ? fx + was : spot, minX, maxX);
   }
   function notch() { // над котом в полосе касания вырез: гладят кота, а не сугроб под ним
     var s = catSpan(), a = s ? f1(s[0] * u + 6) + 'px ' : 0, b = s ? f1(s[1] * u + 6) + 'px ' : 0, y = f1(40 * u + 2) + 'px';
@@ -248,7 +248,7 @@
     // подоконники поменьше: плечи монитора, стол по бокам, календарь, выключатель, если они ниже форточки
     function ledge(l, r, t, h) { var k = Math.floor((r - l) / u / CELL); if (k > 1 && t > win.t + (V.h * u)) { var q = field(k); q.ox = (l - lx) / u; q.oy = (t - ly) / u; q.cap.fill(h); for (var j = 0; j < k; j++) q.cap[j] = Math.min(h, 5 + Math.min(j, k - 1 - j) * 3.5); q.w = k; ledges.push(q); } }
     ledge(hull.l + 14, lid.l - 1, hull.t + 1, 13); ledge(lid.r + 1, hull.r - 14, hull.t + 1, 13);
-    if (hull.l > 60) { ledge(0, hull.l + 10, desk.t + 1, 20); ledge(hull.r - 10, RW, desk.t + 1, 20); if (cal.r < hull.l) ledge(cal.l + 3, cal.r - 3, cal.t + 1, 16); if (sw.l > hull.r) ledge(sw.l + 5, sw.r - 5, sw.t + 1, 12); }
+    if (hull.l > 60) { i = box('#sticker'); ledge(0, i.w && i.b > desk.t - 24 ? i.l + 4 : hull.l + 10, desk.t + 1, 20); ledge(hull.r - 10, RW, desk.t + 1, 20); if (cal.r < hull.l) ledge(cal.l + 3, cal.r - 3, cal.t + 1, 16); if (sw.l > hull.r) ledge(sw.l + 5, sw.r - 5, sw.t + 1, 12); }
     for (i = 0; i < n; i++) F.cap[i] = Math.min(26, 4 + Math.min(i + .5, n - i - .5) * CELL * .55);
   }
 
@@ -385,12 +385,14 @@
     var n = fl.length + cr.length, i, k, all = fl.concat(cr);
     if (!n && !hadDots) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); hadDots = n > 0; if (!n) return;
+    ctx.save(); ctx.scale(ck, ck); ctx.beginPath(); ctx.rect(0, 0, RW, cv.height / ck); ctx.rect(scr.l, scr.t, scr.w, scr.h); ctx.clip('evenodd'); // на экране читают, снег его облетает
     ctx.setTransform(ck * u, 0, 0, ck * u, ck * lx, ck * ly); ctx.lineCap = 'round';
     for (k = 0; k < 2; k++) [[0, 3.1], [3.6, 4.3], [4.8, 5.6]].forEach(function (c, j, a) {
       ctx.strokeStyle = k ? '#fff' : '#6f8db4'; ctx.lineWidth = c[1] * 2 + (k ? 0 : 2.6 / Math.max(u, .4) * .8); ctx.beginPath();
       for (i = 0; i < n; i++) { var q = all[i]; if (q.r >= c[0] && (j === 2 || q.r < a[j + 1][0])) { ctx.moveTo(q.px, q.py); ctx.lineTo(q.x + .02, q.y); } }
       ctx.stroke();
     });
+    ctx.restore();
   }
 
   /* ---------- комья ---------- */
@@ -437,13 +439,15 @@
       else if (b.st === 'lift') { b.x += (ptr.x - b.x) * Math.min(1, dt * 22); b.y += (ptr.y - b.r * .5 - (ptr.touch ? 26 / u : 0) - b.y) * Math.min(1, dt * 22); }
       else if (b.st === 'air') { b.vy += 1900 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.vx * dt / b.r * .6; land(b); }
       else if (b.st === 'hop') {
-        b.t = Math.min(1, b.t + dt / .34); k = b.t; q = b.on; b.x = b.x0 + (q.x + b.off - b.x0) * k; b.y = b.y0 + (q.y - q.r * .96 - b.r * .74 - b.y0) * k - Math.sin(k * PI) * 58; b.a += b.dir * dt * 3;
+        b.t = Math.min(1, b.t + dt / .34); k = b.t; q = b.on; b.r = b.r0 + (b.r1 - b.r0) * k; b.d = 1; b.x = b.x0 + (q.x + b.off - b.x0) * k; b.y = b.y0 + (q.y - q.r * .96 - b.r * .74 - b.y0) * k - Math.sin(k * PI) * 58; b.a += b.dir * dt * 3;
         if (k === 1) return stack(q, b);
       }
       d = -b.sq * 420 - b.sv * 16; b.sv += d * dt; b.sq = lim(b.sq + b.sv * dt, -.2, .32);
     });
     meet();
   }
+  /* голова получается из любого второго комка: мелкий по дороге наверх подрастает */
+  function headR(b, body) { return lim(b.r, Math.max(24, body.r * .6), RH); }
   function meet() {
     var i, j, a, b, s, big;
     for (i = 0; i < balls.length; i++) {
@@ -452,7 +456,7 @@
       for (j = i + 1; j < balls.length; j++) {
         b = balls[j]; if (b.st !== 'hold' && b.st !== 'free' || Math.abs(a.x - b.x) > (a.r + b.r) * .86) continue;
         s = a.r < b.r ? a : b; big = s === a ? b : a;
-        if (big.r >= 32 && s.r >= 23 && !me) { drop(); s.st = 'hop'; s.t = 0; s.x0 = s.x; s.y0 = s.y; s.on = big; s.dir = Math.sign(big.x - s.x) || 1; s.off = s.dir * rnd(-.04, .22) * big.r; s.r = Math.min(s.r, RH); big.v = 0; big.goal = null; big.st = 'free'; buzz(12); }
+        if (big.r >= NECK && !me) { drop(); s.st = 'hop'; s.t = 0; s.x0 = s.x; s.y0 = s.y; s.on = big; s.dir = Math.sign(big.x - s.x) || 1; s.off = s.dir * rnd(-.04, .22) * big.r; s.r0 = s.r; s.r1 = headR(s, big); big.v = 0; big.goal = null; big.st = 'free'; buzz(12); }
         else { big.A = Math.min(big.A + s.A, PI * RB * RB); big.r = Math.sqrt(big.A / PI); big.n = Math.min(8, big.n + s.n); big.p[((Math.round((s.x > big.x ? 0 : PI) / (PI / 6) - big.a / (PI / 6)) % 12) + 12) % 12] += 6; big.d = 1; if (ptr && ptr.ball === s) { ptr.ball = big; big.st = 'hold'; } burst((s.x + big.x) / 2, -s.r, 6); kill(s); crunch(.25); }
         return;
       }
@@ -461,7 +465,7 @@
   function land(b) {
     var q, d, i, s = catSpan(), z;
     if (C && s && b.x > s[0] && b.x < s[1]) { i = lim(Math.floor((b.x - C.ox) / C.s / CELL), 0, 79); z = C.oy - (C.b[i] + C.h[i]) * C.s; if (b.y > z + 8 && b.y < -8 && (b.y - b.vy * .02 < z || Math.abs(b.vx) > 200 || b.over)) return splat(b, i); }
-    for (i = 0; i < balls.length; i++) { q = balls[i]; if (q !== b && q.st === 'free' && !me) { d = b.x - q.x; if (Math.abs(d) < q.r * .8 && b.y > q.y - q.r * .9 - b.r * .7 && b.y < q.y && b.vy > 0) { if (q.r >= 32 && b.r >= 23) { b.off = lim(d, -q.r * .5, q.r * .5); b.r = Math.min(b.r, RH); return stack(q, b); } } } }
+    for (i = 0; i < balls.length; i++) { q = balls[i]; if (q !== b && q.st === 'free' && !me) { d = b.x - q.x; if (Math.abs(d) < q.r * .8 && b.y > q.y - q.r * .9 - b.r * .7 && b.y < q.y && b.vy > 0) { if (q.r >= NECK) { b.off = lim(d, -q.r * .5, q.r * .5); b.r = headR(b, q); return stack(q, b); } } } }
     if (b.x < -b.r || b.x > LU + b.r) { if (b.y > deskY - b.r || b.x < -lx / u - 90 || b.x > (RW - lx) / u + 90) { burst(b.x, Math.min(b.y, deskY - 10), 12); kill(b); crunch(.3); } return; }
     if (b.y > -b.r + 1 && b.vy > 0) {
       if (b.x < b.r * .3 || b.x > LU - b.r * .3) { burst(b.x, -8, 10); kill(b); return; }
@@ -494,16 +498,19 @@
     me = { br: r, ba: deg(b.a), bp: quant(b.p), hr: hr, ha: deg(h.a), hp: quant(h.p), dx: lim(h.off || 0, -r * .5, r * .5), tl: lim((h.off || 0) / r * 22 + rnd(-3, 3), -14, 14), ear: [-rnd(66, 84), -rnd(138, 150) - v * 14, rnd(66, 84), -rnd(138, 150) - v * 14].map(Math.round), it: {}, nb: b.n, nh: h.n, sb: b.sd, sh: h.sd, coat: coatNo(), tm: 0 };
     melt = 0; guest = false; named = false; fx = b.x; goalX = lim(fx, minX, maxX); kill(b); kill(h); jq = .2; jv = 1.4; ear = -.9; ev = 0;
     burst(fx + me.dx, -r * 1.8, 16); thump(.9); buzz([18, 40, 10]); if (snd.on()) later(140, function () { snd.tone(430, .09, { type: 'triangle', to: 820, vol: .07 }); });
-    seat(); paintMe(); later(1000, offer); wake();
+    told = false; seat(); paintMe(); later(1000, offer); wake();
   }
   function paintMe() {
     if (!root) return; var p = me && post(me), n = me && mem.snow && mem.snow.d ? D.day() - mem.snow.d + 1 : 1, z = me && geo(me, melt);
     g.f.firstChild.setAttribute('d', !me || melt >= 1 ? '' : 'M' + -z.B + ' 0V' + -z.bh + 'H' + (z.hx - z.K) + 'V' + (z.hy - z.K * 1.7) + 'h' + 2 * z.K + 'V' + -z.bh + 'H' + z.B + 'V0z');
     g.f.lastChild.innerHTML = me ? figure(me, melt) : ''; poseMe();
-    tag.hidden = !named; if (named) { tag.lastChild.textContent = guest ? w('visit', { n: p.t }) : melt >= 1 ? w('was', { n: p.t }) : p.t + (n > 1 ? ', ' + w('nth', { n: n }) : ''); placeTag(); }
+    tag.hidden = !named; own.hidden = !guest; own.textContent = w(mem.snow ? 'back' : 'mine'); if (named) { tag.lastChild.textContent = guest ? RW < 375 ? p.t : w('visit', { n: p.t }) : melt >= 1 ? w('was', { n: p.t }) : p.t + (n > 1 ? ', ' + w('nth', { n: n }) : ''); placeTag(); }
     label();
   }
-  function placeTag() { var q = tag.offsetWidth / 2; tag.style.left = lim(lx + fx * u, q + 6, Math.min(RW - q - 6, hull.r - q - 8)) + 'px'; }
+  function placeTag() {
+    var q = tag.offsetWidth / 2, x = lim(lx + fx * u, q + 6, Math.min(RW - q - 6, hull.r - q - 8)); tag.style.left = x + 'px';
+    if (!own.hidden) own.style.left = Math.max(own.offsetWidth / 2 + 4, x - q - own.offsetWidth / 2 - 6) + 'px';
+  }
   function poseMe() {
     if (!me) return; g.f.setAttribute('transform', 'translate(' + f1(fx) + ' 0) scale(' + f1((1 + jq * .5) * 100) / 100 + ' ' + f1((1 - jq) * 100) / 100 + ')');
     if (ear) { var e = g.f.querySelectorAll('.hd > path'), z = geo(me, melt), k = 1 + ear, a = me.ear, y = [-100 + (a[1] + 100) * k, -100 + (a[3] + 100) * k]; e[0].setAttribute('d', earD(z.K, -1, a[0], y[0]) + earD(z.K, 1, a[2], y[1]) + spline(ring(z.K, me.hp, me.ha * PI / 180))); e[1].setAttribute('d', earD(z.K, -1, a[0], y[0], 2.4) + earD(z.K, 1, a[2], y[1], 2.4)); }
@@ -550,7 +557,7 @@
   }
   function set(k) {
     crunch(.3); buzz(12); jig(.06); if (k === 'eyeA' && me.it.eyeA[0] === 4 || k === 'eyeB') later(5000, crawl);
-    if (!named && me.it.eyeA && me.it.eyeB && me.it.nose) { me.tm = Math.round(now() - t0); named = true; t0 = 0; tag.classList.remove('pop'); if (!still) tag.classList.add('pop'); if (mem.snow) delete mem.snow.d; later(900, function () { D.bubble(L(pick(W.who))); }); later(26000, jealous); }
+    if (!named && me.it.eyeA && me.it.eyeB && me.it.nose) { me.tm = Math.round(now() - t0); named = true; t0 = 0; mem.built = 1; delete mem.snowed; tag.classList.remove('pop'); if (!still) tag.classList.add('pop'); if (mem.snow) delete mem.snow.d; later(900, function () { D.bubble(L(pick(W.who))); }); later(26000, jealous); }
     paintMe(); store(); later(named && !me.it.wh ? 1900 : 650, offer); wake();
   }
   function usb(n) {
@@ -617,7 +624,7 @@
   var took = false;
 
   /* ---------- руки человека ---------- */
-  var ptr = null, touchAt = 0, hinted = false;
+  var ptr = null, touchAt = 0, hinted = false, told = false;
   function at(e) { var r = room.getBoundingClientRect(); return { x: (e.clientX - r.left - lx) / u, y: (e.clientY - r.top - ly) / u }; }
   function down(e) {
     if (ptr || e.button || paused || e.target.closest('button')) return;
@@ -628,11 +635,10 @@
     if (b) { q.ball = b; b.st = 'hold'; b.goal = null; q.off = b.x - q.x; }
     else if (!q.junk && me && melt < 1 && e.target.closest('.hot')) grab(q);
     else if (!q.junk && q.y > top(q.x) - 16 / u) { press(q.x, 20, .55); crunch(.14); q.snow = 1; q.acc = 0; }
-    if (!q.junk && !q.ball && !q.snow && !q.me) return; knows();
+    if (!q.junk && !q.ball && !q.snow && !q.me) return;
     if (q.junk) q.junk.st = 'hold';
     ptr = q; e.preventDefault(); root.setPointerCapture(e.pointerId); root.classList.add('grab'); wake();
   }
-  function knows() { hinted = true; if (mem.snowed !== -1) { mem.snowed = -1; D.save(); } }
   function grab(q) { // взяться за снежного кота: ближайшая вещь или просто погладить
     var p = toHead(q.x, q.y), best = 30, k, a, d; q.me = 1;
     ['eyeA', 'eyeB', 'nose'].forEach(function (n) { a = me.it[n]; if (a) { d = Math.hypot(p[0] - a[1], p[1] - a[2]); if (d < best) { best = d; k = n; } } }); q.part = k;
@@ -659,7 +665,12 @@
     if (!ptr || e.pointerId !== ptr.id) return; var p = ptr, b = p.ball, z, q, s; drop(); touchAt = now(); upAt = e.timeStamp; if (now() - p.t > .09) p.vx = p.vy = 0;
     if (b) {
       if (b.st === 'lift') { b.st = 'air'; b.vx = lim(p.vx, -1100, 1100); b.vy = lim(p.vy, -1200, 500); s = catSpan(); b.over = s && b.x > s[0] && b.x < s[1]; }
-      else if (b.st === 'hold') { b.st = 'free'; b.v = lim(b.v, -900, 900); later(900, tidy); later(7000, nudge); }
+      else if (b.st === 'hold') {
+        b.st = 'free'; b.v = lim(b.v, -900, 900); later(900, tidy);
+        if (!p.far) { b.v = b.x < LU / 2 ? 300 : -300; cue('roll', b); } // ткнули пальцем: ком откатывается, его надо вести
+        else if (b.r >= NECK && !told) { told = true; later(b.x < minX - 4 || b.x > maxX + 4 ? 1900 : 200, function () { if (balls.indexOf(b) >= 0 && b.st === 'free') cue('next', b); }); }
+      }
+      later(7000, nudge);
     } else if (p.junk) {
       if (!p.far) auto(p.junk);
       else if (e.type === 'pointercancel') { p.junk.st = 'lid'; p.junk.y = 0; drawJunk(p.junk); }
@@ -669,7 +680,8 @@
         else if (s && q[0] < s[1] - 12 && !p.junk.old) { junk.splice(junk.indexOf(p.junk), 1); p.junk.el.remove(); later(250, offer); } // не понравилось: кот достанет другое
         else { p.junk.st = 'lid'; p.junk.x = lim(p.junk.x, 14, LU - 14); p.junk.y = 0; drawJunk(p.junk); crunch(.1); }
       }
-    } else if (p.me) { if (p.ear != null && p.far) { store(); jig(.05); } else { jig(.1); crunch(.12); says(L(guest ? W.guest : pick(melt > .35 ? W.wet : W.tap))); } }
+    } else if (p.snow && !p.far) says(w('roll'), p.x, top(p.x) - 14, 1800);
+    else if (p.me) { if (p.ear != null && p.far) { store(); jig(.05); } else { jig(.1); crunch(.12); says(L(guest ? W.guest : pick(melt > .35 ? W.wet : W.tap))); } }
     wake();
   }
   /* телефон после касания ищет рядом кнопку и жмёт её за человека. Касание снега уже отработало, второе лишнее */
@@ -677,13 +689,15 @@
   function swallow(e) { if (e.detail && e.timeStamp - upAt < 150) { upAt = -1e9; e.stopPropagation(); e.preventDefault(); } }
   function drop() { ptr = null; if (root) root.classList.remove('grab'); }
   function says(s, x, y, ms) { // своё облачко: говорит снежный или подписан комок
-    var e = root.querySelector('.sn-says'), z = me && geo(me, melt); if (z && x == null) { x = fx; y = z.hy - z.K * 1.5; } if (!e) { e = el('div', 'bubble sn-says', root); e.setAttribute('role', 'status'); }
-    e.textContent = s; e.classList.remove('on'); void e.offsetWidth; e.style.left = lim(lx + x * u - e.offsetWidth / 2, 6, RW - e.offsetWidth - 6) + 'px'; e.style.top = Math.max(4, ly + y * u - e.offsetHeight) + 'px'; e.classList.add('on'); clearTimeout(says.t); says.t = setTimeout(function () { e.classList.remove('on'); }, ms || 2000);
+    var e = root.querySelector('.sn-says'), z = me && geo(me, melt), side = z && x == null, q; if (!e) { e = el('div', 'bubble sn-says', root); e.setAttribute('role', 'status'); }
+    e.textContent = s; e.classList.remove('on'); e.classList.toggle('left', !!side); void e.offsetWidth; q = e.offsetWidth;
+    if (side) { x = lx + (fx + z.hx - z.K * 1.2) * u - q; y = z.hy + z.K * .2; } else x = lx + x * u - q / 2;
+    e.style.left = lim(x, 6, RW - q - 6) + 'px'; e.style.top = Math.max(4, ly + y * u - e.offsetHeight) + 'px'; e.classList.add('on'); clearTimeout(says.t); says.t = setTimeout(function () { e.classList.remove('on'); }, ms || 2000);
   }
 
   /* одна подсказка: кот сам катает маленький комок */
   function hint() {
-    if (hinted || !open || !root || balls.length || me && melt < 1) return; if (paused || amount() < 5) return later(900, hint);
+    if (hinted || !open || !root || balls.length || me && melt < 1) return; if (paused || ptr || amount() < 5) return later(900, hint);
     hinted = true; var s = catSpan(), x = s ? s[1] + 26 : LU / 2, b;
     reach({ x: x, y: -10, hit: function () { press(x, 18, .6); b = ball(still ? spot : x + 10, still ? 3600 : 900); says(w('roll'), spot + 20, -78, 3400); if (still) return; b.v = 420; later(1000, function () { if (balls[0] === b && b.st === 'free') shove(b, spot); }); later(7500, again); } });
   }
@@ -691,10 +705,16 @@
     var b = balls[0]; if (balls.length !== 1 || ptr || me || b.st !== 'free' || touchAt > t0) return;
     if (b.x > spot + 20) shove(b, spot); else { shove(b, Math.min(LU - b.r, spot + 70)); later(1300, again); }
   }
-  function nudge() { // первый ком лежит, второго нет: кот молча подкатывает ещё один
-    if (me || !open || !root || ptr || balls.length !== 1 || balls[0].r < BIG || now() - touchAt < 6) return;
-    var s = catSpan(), x = s ? s[1] + 8 : balls[0].x - 120; reach({ x: x, y: -10, hit: function () { if (balls.length === 1 && !me) ball(Math.min(x + 6, balls[0].x - balls[0].r - 24), 520).v = 60; } });
+  /* человек замер на полпути: кот подсказывает следующий шаг делом. Мелкий ком подкатит, к большому выдаст второй, а если и его не берут, поставит сам */
+  function nudge() {
+    if (me || !open || !root || ptr || !balls.length || now() - touchAt < 6) return;
+    var a = balls.slice().sort(function (p, q) { return q.r - p.r; }), big = a[0], q = a[1], s = catSpan(), x = s ? s[1] + 8 : big.x - 120;
+    if (big.st !== 'free') return;
+    if (q) { if (big.r >= NECK && q.st === 'free') shove(q, big.x); return; }
+    if (big.r < NECK) { cue('roll', big); shove(big, lim(big.x + (big.x > spot ? -90 : 90), big.r, LU - big.r)); return; }
+    reach({ x: x, y: -10, hit: function () { if (balls.length !== 1 || me) return; q = ball(Math.min(x + 6, big.x - big.r - 24), 520); q.v = 60; cue('top', q); later(9000, nudge); } });
   }
+  function cue(k, b) { says(w(k), b.x, -b.r * 2 - 12, 2800); }
 
   /* ---------- кнопка для клавиатуры: то же самое по шагам ---------- */
   function label() {
@@ -703,8 +723,8 @@
     vent.setAttribute('aria-pressed', open); vent.setAttribute('aria-label', w(open ? 'shut' : 'open'));
   }
   function step() {
-    snd.click(); touchAt = now(); knows(); var b, big = balls.find(function (q) { return q.r >= 32; });
-    if (!open && (!me || melt >= 1)) return setOpen(true);
+    snd.click(); touchAt = now(); var b, big = balls.find(function (q) { return q.r >= 32; });
+    if (!open && (!me || melt >= 1)) return byHand(true);
     if (me && melt < 1) { if (junk[0]) junk.slice().forEach(function (j) { if (j.st === 'lid') auto(j); }); else if (named) card(); else offer(); return; }
     if (melt >= 1 && me) { me = null; melt = 0; paintMe(); }
     b = ball(big ? big.x - 150 : spot - 120, PI * (big ? 44 * 44 : 30 * 30)); b.p = b.p.map(function () { return rnd(12, 24); }); b.n = Math.floor(rnd(1, 6)); if (!big) { b.A = PI * rnd(50, 62) * rnd(50, 62); b.r = Math.sqrt(b.A / PI); } b.goal = big ? big.x : spot; seat(); label(); wake();
@@ -721,7 +741,8 @@
     } else { if (snd.on()) snd.noise(.09, 300, .5); C && later(500, function () { dropCat(.4); maskN++; C = null; g.c.innerHTML = ''; }); later(1500, thaw); if (who && !shut) { shut = true; D.toast(w('closed'), 3600); } }
     blow(v); label(); wake();
   }
-  var shut = false;
+  function byHand(v) { if (v) delete mem.shut; else mem.shut = 1; D.save(); setOpen(v); } // закрыли сами, значит, сама больше не распахнётся
+  var shut = false, came = false, left = false;
   function shakes() { if (open) { shake(); later(rnd(13000, 19000), shakes); } }
   function idleShut() { if (!open) return; if (!ptr && now() - touchAt > (me && named ? 22 : 100)) setOpen(false, 1); else later(6000, idleShut); }
   function thaw() { // монитор тёплый: без форточки снег на крышке сходит за минуту
@@ -776,7 +797,7 @@
     var i, own = !guest; for (i = 0; i < 12; i++) put(F, (fx + rnd(-50, 50)) / CELL, 420); for (i = 0; i < 40; i++) crumb(fx + rnd(-50, 50), -rnd(20, 200), rnd(-240, 240), -rnd(0, 200), rnd(3, 7));
     junk.slice().forEach(function (j) { j.el.remove(); }); junk = []; me = null; named = guest = false; melt = 0;
     if (own) { delete mem.snow; D.save(); } else { history.replaceState(history.state, '', location.href.replace(/([?&])snow=1[0-9a-z]*&?/, '$1').replace(/[?&](?=#|$)/, '')); restore(); }
-    paintMe(); seat(); thump(.6); if (!open && !me) setOpen(true); wake();
+    hinted = told = false; paintMe(); seat(); thump(.6); if (!me) { if (open) later(1500, hint); else setOpen(true); } wake();
   }
 
   /* ---------- такт ---------- */
@@ -797,20 +818,22 @@
   function mount() {
     if (root) return; var s;
     back = el('div', 'sn-win'); back.innerHTML = '<div class="sn-out"></div><svg class="sn-frame" aria-hidden="true"></svg><button class="sn-vent" type="button" aria-pressed="false"><b><s></s></b></button>'; room.insertBefore(back, room.firstChild);
-    root = el('div', 'sn' + (still ? ' still' : '')); root.innerHTML = '<i style="position:absolute;width:var(--cw)"></i><div class="sn-pad"></div><svg class="sn-v" aria-hidden="true"><g><g></g><g></g><g></g><g></g><g></g><g></g></g></svg><canvas></canvas><button class="sn-do" type="button"></button><button class="sn-tag" type="button" hidden><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 11V2M4.500 5L8 1.600 11.500 5M4 8H2v8h12V8h-2" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button>';
+    root = el('div', 'sn' + (still ? ' still' : '')); root.innerHTML = '<i style="position:absolute;width:var(--cw)"></i><div class="sn-pad"></div><svg class="sn-v" aria-hidden="true"><g><g></g><g></g><g></g><g></g><g></g><g></g></g></svg><canvas></canvas><button class="sn-do" type="button"></button><button class="sn-tag" type="button" hidden><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 11V2M4.500 5L8 1.600 11.500 5M4 8H2v8h12V8h-2" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button><button class="sn-tag sn-own" type="button" hidden></button>';
     room.insertBefore(root, room.querySelector('.stage').nextSibling);
-    probe = root.firstChild; pad = root.querySelector('.sn-pad'); tag = root.querySelector('.sn-tag'); doer = root.querySelector('.sn-do'); vent = back.querySelector('.sn-vent'); cv = root.querySelector('canvas'); ctx = cv.getContext('2d');
+    probe = root.firstChild; pad = root.querySelector('.sn-pad'); tag = root.querySelector('.sn-tag'); own = root.querySelector('.sn-own'); doer = root.querySelector('.sn-do'); vent = back.querySelector('.sn-vent'); cv = root.querySelector('canvas'); ctx = cv.getContext('2d');
     g.svg = root.querySelector('.sn-v'); g.u = g.svg.firstChild; s = g.u.childNodes; g.l = s[0]; g.c = s[1]; g.f = s[2]; g.b = s[3]; g.j = s[4]; g.p = s[5]; g.f.innerHTML = '<path class="hot" fill="none"/><g></g>'; bed = document.createElementNS(NS, 'svg'); bed.setAttribute('class', 'sn-bed'); g.s = document.createElementNS(NS, 'g'); bed.appendChild(g.s); room.querySelector('.monitor').appendChild(bed); g.fe = strips(g.s);
     paused = false; measure(); balls.forEach(function (b) { b.st = 'free'; b.v = 0; dress(b); }); junk.forEach(function (j) { g.j.appendChild(j.el); drawJunk(j); }); F.d = 1; root.classList.toggle('live', !!me || balls.length > 0 || amount() > 1);
     root.addEventListener('pointerdown', down); root.addEventListener('pointermove', move); root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up); room.addEventListener('click', swallow, true); [pad, g.svg].forEach(function (e) { e.addEventListener('click', swallow); }); // со своим click снег для телефона тоже «кнопка», и палец не уводит к соседней
-    vent.addEventListener('click', function () { snd.click(); setOpen(!open); }); doer.addEventListener('click', step); tag.addEventListener('click', function () { snd.click(); card(); });
+    vent.addEventListener('click', function () { snd.click(); byHand(!open); }); doer.addEventListener('click', step); tag.addEventListener('click', function () { snd.click(); card(); }); own.addEventListener('click', function () { snd.click(); crash(); });
     catEl.addEventListener('pointermove', brush); document.addEventListener('visibilitychange', hidden); document.addEventListener('focusin', hidden); document.addEventListener('close', hidden, true);
     paintMe(); seat(true); wake();
+    // пока своего кота нет, форточку распахивает ветром: при каждом заходе на сайт и если ушли в игру, не долепив
+    if (!mem.shut && (guest || !mem.built && !me) && (!came || left)) later(guest ? 3800 : 2600, function gale() { if (D.decor && D.decor.busy()) return later(3000, gale); if (!open) { if (snd.on()) snd.noise(.4, 300, .4); setOpen(true); } }); // во время салюта не до сквозняка
+    came = true; left = false;
     if (me) { later(1200, function () { if (melt >= 1) D.bubble(w('pool'), 2600); else if (guest) says(w('guest')); else if (melt > .08) says(L(W.wet[0])); }); later(rnd(14000, 24000), jealous); if (IT.some(function (k) { return !me.it[k]; })) later(3000, offer); if (me.it.eyeA && me.it.eyeA[0] === 4) later(4000, crawl); }
-    else if (mem.snowed !== -1 && mem.snowed !== D.day()) later(2600, function () { if (!open) { mem.snowed = D.day(); D.save(); if (snd.on()) snd.noise(.4, 300, .4); setOpen(true); } }); // раз в день, пока человек сам не взялся за снег, форточку распахивает ветром
   }
   function unmount() {
-    if (!root) return; cancelAnimationFrame(raf); raf = 0; room.removeEventListener('click', swallow, true); Object.keys(timers).forEach(function (k) { clearTimeout(timers[k]); }); timers = {}; clearTimeout(says.t); blow(false); open = false; ptr = pw = null; pq = []; C = null; maskN++; seatTo = null; fl = []; cr = []; hadDots = false;
+    if (!root) return; cancelAnimationFrame(raf); raf = 0; room.removeEventListener('click', swallow, true); Object.keys(timers).forEach(function (k) { clearTimeout(timers[k]); }); timers = {}; clearTimeout(says.t); blow(false); left = open; open = false; hinted = false; ptr = pw = null; pq = []; C = null; maskN++; seatTo = null; fl = []; cr = []; hadDots = false;
     catEl.removeEventListener('pointermove', brush); document.removeEventListener('visibilitychange', hidden); document.removeEventListener('focusin', hidden); document.removeEventListener('close', hidden, true); catEl.classList.remove('seated', 'moving', 'brr', 'shk'); root.remove(); back.remove(); bed.remove(); root = back = bed = null; ledges = [];
   }
 
@@ -818,7 +841,7 @@
   function restore() {
     var q = /[?&]snow=(1[0-9a-z]{122})(?:&|$)/.exec(location.search), s = mem.snow, h;
     me = q && unpack(q[1]); if (me) { guest = named = true; return; }
-    me = s && unpack(s.c); if (!me) return; named = true;
+    me = s && unpack(s.c); if (!me) return; named = true; mem.built = 1;
     h = Math.max(0, Date.now() / 36e5 - s.t / 60); melt = lim((s.m || 0) / 100 + h / 168 * (me.it.hat && me.it.hat[0] === 0 ? .5 : 1), 0, 1); s.m = Math.round(melt * 100); s.t = Math.round(Date.now() / 6e4); D.save();
   }
   restore();
@@ -828,6 +851,6 @@
   D.on('resize', function () { if (root) { measure(); seat(true); paintMe(); if (open) later(300, mask); wake(); } });
   D.on('lang', function () { if (root) paintMe(); });
   D.on('sound', function () { if (root) blow(open && !paused); });
-  D.snow = { open: function (v) { setOpen(v !== false); }, state: function () { return { open: open, me: me, melt: melt, named: named, balls: balls.map(function (b) { return { x: b.x, y: b.y, r: b.r, st: b.st }; }), junk: junk.map(function (j) { return { k: j.k, v: j.v, x: j.x, y: j.y, st: j.st }; }), snow: F && amount(), u: u, lx: lx, ly: ly, LU: LU, fx: fx, spot: spot, raf: !!raf, fl: fl.length }; }, portrait: portrait, unpack: unpack, pack: pack, stop: unmount };
+  D.snow = { open: function (v) { setOpen(v !== false); }, state: function () { return { open: open, me: me, melt: melt, named: named, balls: balls.map(function (b) { return { x: b.x, y: b.y, r: b.r, st: b.st }; }), junk: junk.map(function (j) { return { k: j.k, v: j.v, x: j.x, y: j.y, st: j.st }; }), snow: F && amount(), u: u, lx: lx, ly: ly, LU: LU, fx: fx, spot: spot, raf: !!raf, fl: fl.length }; }, portrait: portrait, unpack: unpack, pack: pack, stop: unmount, rect: function () { var e = root && me && melt < 1 && g.f.lastChild; return e ? e.getBoundingClientRect() : null; } };
   if (D.mode() === 'cat') mount();
 })();
