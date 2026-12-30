@@ -1,0 +1,16 @@
+/* Кот погрыз провода */
+.g-wires { background: #00001c; } .g-wires canvas:focus-visible { outline: none; }
+.wr-side { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; pointer-events: none; padding: 12px 8px 2px; }
+.wr-side h2, .wr-help { display: none; }
+.wr-log { flex: 1; min-height: 0; overflow: hidden; margin: 0; padding: 0; list-style: none; line-height: 17px; display: flex; flex-direction: column; justify-content: flex-end; }
+.wr-log li { flex: none; color: var(--vga-aqua); padding-left: 40px; text-indent: -40px; } .wr-log li:last-child { color: #fff; } .wr-log b { font: inherit; color: var(--vga-cyan); display: inline-block; width: 40px; text-indent: 0; }
+.wr-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.wr-wide .wr-side { padding: 28px 16px 20px 24px; }
+.wr-wide .wr-side h2 { display: block; font: inherit; font-size: 32px; line-height: 32px; margin: 0 0 14px; color: var(--vga-yellow); text-wrap: balance; }
+.wr-wide .wr-log { justify-content: flex-start; line-height: 20px; }
+.wr-wide .wr-help { display: block; flex: none; margin: 12px 0 0; line-height: 19px; color: var(--vga-aqua); }
+.wr-map { margin: 0; } .wr-map svg { display: block; width: min(100%, 340px, max(32dvh, 240px)); height: auto; } .wr-map figcaption { margin-top: 8px; color: var(--vga-aqua); line-height: 18px; }
+@media (max-width: 720px) { .wr-map svg { width: min(100%, 340px); } }
+@media (max-height: 480px) and (min-width: 481px) {
+  .wr-wide .wr-side { padding: 12px 10px 8px 12px; } .wr-wide .wr-side h2 { font-size: 16px; line-height: 16px; margin-bottom: 8px; } .wr-wide .wr-log { line-height: 17px; } .wr-wide .wr-help { display: none; }
+}
