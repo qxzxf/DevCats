@@ -358,8 +358,8 @@
   var STACKS = {
     js: { name: 'JavaScript', mark: 'JS', color: '#f0d13c' }, ts: { name: 'TypeScript', mark: 'TS', color: '#3f7fd0' }, react: { name: 'React', mark: 'React', color: '#5fc8dd' }, vue: { name: 'Vue', mark: 'Vue', color: '#45b483' },
     css: { name: 'HTML / CSS', mark: 'CSS', color: '#e4502f' }, node: { name: 'Node.js', mark: 'Node', color: '#6ba44c' }, php: { name: 'PHP', mark: 'PHP', color: '#7d84b8' }, py: { name: 'Python', mark: 'Py', color: '#4b86b8' },
-    java: { name: 'Java', mark: 'Java', color: '#d9762b' }, kotlin: { name: 'Kotlin', mark: 'Kt', color: '#9a6be0' }, cs: { off: 1, name: 'C#', mark: 'C#', color: '#8a4fb0' }, go: { name: 'Go', mark: 'Go', color: '#58c0d8' },
-    rust: { off: 1, name: 'Rust', mark: 'Rust', color: '#b5663a' }, cpp: { off: 1, name: 'C / C++', mark: 'C++', color: '#5674a8' }, swift: { off: 1, name: 'Swift / iOS', mark: 'Swift', color: '#f0733a' }, '1c': { off: 1, name: ['1С', '1C'], mark: ['1С', '1C'], color: '#f2c230' },
+    java: { name: 'Java', mark: 'Java', color: '#d9762b' }, kotlin: { name: 'Kotlin', mark: 'Kt', color: '#9a6be0' }, cs: { name: 'C#', mark: 'C#', color: '#8a4fb0' }, go: { name: 'Go', mark: 'Go', color: '#58c0d8' },
+    rust: { off: 1, name: 'Rust', mark: 'Rust', color: '#b5663a' }, cpp: { off: 1, name: 'C / C++', mark: 'C++', color: '#5674a8' }, swift: { off: 1, name: 'Swift / iOS', mark: 'Swift', color: '#f0733a' }, '1c': { name: ['1С', '1C'], mark: ['1С', '1C'], color: '#f2c230' },
     sql: { name: 'SQL', mark: 'SQL', color: '#c9a24b' }, algo: { off: 1, name: ['Алгоритмы', 'Algorithms'], mark: 'O(n)', color: '#c86a8a' }, ds: { off: 1, name: ['Данные и ML', 'Data & ML'], mark: 'ML', color: '#4aa0a0' },
     git: { name: 'Git', mark: 'Git', color: '#e0593a' }, linux: { name: 'Linux', mark: '$ _', color: '#4c5563' }, docker: { off: 1, name: 'Docker / K8s', mark: 'K8s', color: '#4a9fe0' }, net: { off: 1, name: ['Сеть и защита', 'Web security'], mark: 'NET', color: '#5a9a8c' }, qa: { off: 1, name: ['Тестирование', 'QA'], mark: 'QA', color: '#8cb84a' }
   };
