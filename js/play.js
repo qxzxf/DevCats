@@ -141,7 +141,7 @@
       if (real && (e.key === 'p' || e.key === 'P' || e.key === 'з' || e.key === 'З')) { pause(); return true; }
       return ctl.key ? ctl.key(e) : false;
     });
-    ctl = g.start(a) || {}; size();
+    ctl = self.ctl = g.start(a) || {}; size();
   }
 
   var SFX = {

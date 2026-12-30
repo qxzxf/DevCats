@@ -1,0 +1,4 @@
+/* Длиннокот */
+.g-snake { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; } .g-snake canvas { display: block; width: 100%; height: 100%; }
+.sn-hint { position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%); margin: 0; width: max-content; max-width: 90%; background: var(--vga-yellow); color: #000; border: 3px solid #211b28; padding: 7px 14px; pointer-events: none; animation: snh 1s ease-in-out infinite; } @keyframes snh { 50% { transform: translateX(-50%) translateY(-7px); } }
+@media (prefers-reduced-motion: reduce) { .sn-hint { animation: none; } }
