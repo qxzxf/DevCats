@@ -7,7 +7,7 @@
 .sn-out i + i { animation-duration: 6.5s; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='240'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='31' cy='40' r='3.9'/%3E%3Ccircle cx='128' cy='16' r='3.4'/%3E%3Ccircle cx='201' cy='92' r='4.2'/%3E%3Ccircle cx='76' cy='121' r='3.6'/%3E%3Ccircle cx='160' cy='168' r='4'/%3E%3Ccircle cx='17' cy='196' r='3.3'/%3E%3Ccircle cx='107' cy='221' r='3.8'/%3E%3C/g%3E%3C/svg%3E"); }
 @keyframes sn-fall { to { transform: translateY(240px); } }
 .sn-vent { position: absolute; pointer-events: auto; touch-action: manipulation; }
-.sn-vent b { position: absolute; inset: 0; display: block; padding: var(--ft); background: var(--fr); border: var(--line) solid var(--ink); transform-origin: 0 50%; transition: transform .38s cubic-bezier(.3, 1.35, .5, 1); animation: sn-knock 6.5s 2.5s infinite; }
+.sn-vent b { position: absolute; inset: 0; display: block; padding: var(--ft); background: var(--fr); border: var(--line) solid var(--ink); transform-origin: 0 50%; transition: transform .38s cubic-bezier(.3, 1.35, .5, 1); animation: sn-knock 6.5s -4.4s 4; }
 .sn-vent s { display: block; width: 100%; height: 100%; border: 2.5px solid var(--ink); background: linear-gradient(118deg, #fff0 0 18%, #ffffffa0 18.4% 34%, #fff0 34.4% 42%, #ffffff70 42.4% 50%, #fff0 50.4%), #bcd3e866; }
 .sn-vent b::after { content: ''; position: absolute; right: 1px; top: calc(50% - 8px); width: 7px; height: 16px; border-radius: 3px; background: #e4b84a; border: 2px solid var(--ink); }
 .sn-vent:hover b { transform: perspective(300px) rotateY(-11deg); animation: none; }
@@ -16,18 +16,19 @@
 
 .sn { position: absolute; inset: 0; z-index: 2; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .sn canvas, .sn-v { position: absolute; left: 0; top: 0; pointer-events: none; }
-.sn-v { overflow: visible; } .sn-v .hot { pointer-events: all; cursor: grab; } .sn.grab, .sn.grab * { cursor: grabbing; }
-.sn-pad { position: absolute; cursor: grab; } .sn.live .sn-pad { pointer-events: auto; }
-.sn-tag { position: absolute; pointer-events: auto; transform: translateX(-50%) rotate(-1.2deg); display: flex; align-items: center; gap: 7px; padding: 3px 9px 4px; background: #fffdf4; border: 3px solid var(--ink); font: 700 17px/1.05 PTN, sans-serif; white-space: nowrap; }
-.sn-tag::before { content: ''; position: absolute; inset: -9px -4px; } .sn-tag svg { width: 15px; height: 17px; flex: none; }
+.sn-v { overflow: visible; } .sn-bed { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; z-index: 3; pointer-events: none; } .sn-v .hot { pointer-events: all; cursor: grab; } .sn.grab, .sn.grab * { cursor: grabbing; }
+/* вещь на крышке важнее таблички: палец сначала попадает в неё */
+.sn-pad { position: absolute; z-index: -2; cursor: grab; } .sn.live .sn-pad { pointer-events: auto; }
+.sn-tag { position: absolute; z-index: -1; pointer-events: auto; transform: translateX(-50%) rotate(-1.2deg); display: flex; align-items: center; gap: 7px; padding: 3px 9px 4px; background: #fffdf4; border: 3px solid var(--ink); font: 700 17px/1.05 PTN, sans-serif; white-space: nowrap; }
+.sn-tag::before { content: ''; position: absolute; inset: -1px -4px -12px; } .sn-tag svg { width: 15px; height: 17px; flex: none; }
 .sn-tag:hover { background: #ffe76a; } .sn-tag.pop { animation: sn-pop .4s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes sn-pop { from { transform: translateX(-50%) rotate(9deg) scale(.4); } }
 .sn-do { position: absolute; pointer-events: auto; padding: 8px 14px; background: #fffdf4; border: 3px solid var(--ink); font: 700 17px/1.1 PTN, sans-serif; white-space: nowrap; transform: translateX(-50%); }
 .sn-do:not(:focus-visible) { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; padding: 0; pointer-events: none; }
-.sn-says { position: absolute; z-index: 1; transform: translateX(-50%) scale(.6); }
+.sn-says { z-index: 1; width: max-content; }
 .sn .hdd { animation: sn-hdd 1.7s steps(1) infinite; } @keyframes sn-hdd { 0%, 30%, 44%, 71% { opacity: 1; } 22%, 38%, 60% { opacity: .35; } }
 .sn .fan { transform-box: fill-box; transform-origin: 50% 50%; animation: sn-fan 1.1s steps(9) infinite; } @keyframes sn-fan { to { transform: rotate(360deg); } }
-.sn.still .fan, .sn.still .hdd, .sn.idle .fan { animation: none; }
+.sn.still .fan, .sn.still .hdd { animation: none; }
 
 /* живой кот подвигается, ёжится и отряхивается */
 .cat.seated { left: calc(50% + var(--sx, 0px)); width: calc(var(--cw) * var(--ss, 1)); }

@@ -499,7 +499,10 @@
     document.addEventListener('visibilitychange', seen); undo.push(function () { document.removeEventListener('visibilitychange', seen); });
     document.addEventListener('click', eveKeys, true); undo.push(function () { document.removeEventListener('click', eveKeys, true); });
     coat = real()[1]; tick();
-    if (!M.ask) later('ask', function () { if (free() && !eve && !M.ask && !document.hidden && Math.abs(NY - Date.now()) > 6e4) { speak(L(T.ask), 4200); if (next >= 0) look(bulbs[next]); } }, 9000);
+    if (!M.ask) later('ask', function ask() { // пока открыта форточка и лепят снежного, кот про лампочки молчит
+      var s = D.snow && D.snow.state(); if (s && (s.open || s.me && !s.named)) { later('ask', ask, 6000); return; }
+      if (free() && !eve && !M.ask && !document.hidden && Math.abs(NY - Date.now()) > 6e4) { speak(L(T.ask), 4200); if (next >= 0) look(bulbs[next]); }
+    }, 9000);
   }
   function seen() { if (!document.hidden) tick(); }
   function label() { gar.setAttribute('aria-label', L(T.group)); names(); }
