@@ -504,7 +504,7 @@
       if (free() && !eve && !M.ask && !document.hidden && Math.abs(NY - Date.now()) > 6e4) { speak(L(T.ask), 4200); if (next >= 0) look(bulbs[next]); }
     }, 9000);
   }
-  function seen() { if (!document.hidden) tick(); }
+  function seen() { if (document.hidden) return; if (Season.over()) { if (D.snow) D.snow.stop(); stop(); } else tick(); }
   function label() { gar.setAttribute('aria-label', L(T.group)); names(); }
   function stop() {
     unshow();

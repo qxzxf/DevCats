@@ -822,12 +822,12 @@
     h = Math.max(0, Date.now() / 36e5 - s.t / 60); melt = lim((s.m || 0) / 100 + h / 168 * (me.it.hat && me.it.hat[0] === 0 ? .5 : 1), 0, 1); s.m = Math.round(melt * 100); s.t = Math.round(Date.now() / 6e4); D.save();
   }
   restore();
-  D.on('mode', function (m) { if (m === 'cat') { if (root) hidden(); else mount(); } else unmount(); });
+  D.on('mode', function (m) { if (m === 'cat' && Season.on) { if (root) hidden(); else mount(); } else unmount(); });
   D.on('off', function () { pause(true); });
   D.on('cat', function (s) { shown = s; if (!root || D.mode() !== 'cat') return; hidden(); if (C) dropCat(.6); maskN++; C = null; g.c.innerHTML = ''; seat(true); if (open) later(520, mask); });
   D.on('resize', function () { if (root) { measure(); seat(true); paintMe(); if (open) later(300, mask); wake(); } });
   D.on('lang', function () { if (root) paintMe(); });
   D.on('sound', function () { if (root) blow(open && !paused); });
-  D.snow = { open: function (v) { setOpen(v !== false); }, state: function () { return { open: open, me: me, melt: melt, named: named, balls: balls.map(function (b) { return { x: b.x, y: b.y, r: b.r, st: b.st }; }), junk: junk.map(function (j) { return { k: j.k, v: j.v, x: j.x, y: j.y, st: j.st }; }), snow: F && amount(), u: u, lx: lx, ly: ly, LU: LU, fx: fx, spot: spot, raf: !!raf, fl: fl.length }; }, portrait: portrait, unpack: unpack, pack: pack };
+  D.snow = { open: function (v) { setOpen(v !== false); }, state: function () { return { open: open, me: me, melt: melt, named: named, balls: balls.map(function (b) { return { x: b.x, y: b.y, r: b.r, st: b.st }; }), junk: junk.map(function (j) { return { k: j.k, v: j.v, x: j.x, y: j.y, st: j.st }; }), snow: F && amount(), u: u, lx: lx, ly: ly, LU: LU, fx: fx, spot: spot, raf: !!raf, fl: fl.length }; }, portrait: portrait, unpack: unpack, pack: pack, stop: unmount };
   if (D.mode() === 'cat') mount();
 })();
