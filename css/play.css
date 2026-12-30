@@ -51,6 +51,7 @@
   .gpause .dos { min-height: 44px; }
 }
 @media (max-height: 480px) and (min-width: 481px) {
+  .games h2 { font-size: 24px; line-height: 24px; }
   .gintro { padding: 12px 16px 8px; align-items: flex-start; } .gintro .gpic { width: 30%; } .gintro h2 { font-size: 24px; line-height: 24px; margin-bottom: 4px; } .gintro p { margin-bottom: 6px; } .grules { margin-bottom: 8px; } .grules li { padding-block: 2px; } .grules li::before { top: 1px; }
   .dos.big { font-size: 16px; line-height: 16px; padding: 12px 24px; } .gfoot { padding: 6px 10px; }
 }
