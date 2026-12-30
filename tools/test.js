@@ -154,6 +154,12 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       assert.ok(await p.evaluate(() => DevCats.mem.play.today.n === 1)); await p.reload(); await p.waitForSelector('.gres'); // второй раз не начинается
       await p.click('[data-a=list]'); await p.waitForSelector('.glist'); assert.equal(await p.locator('.gcard em:not(.new)').first().count(), 1); assert.equal(await p.locator('.gcard em.ok').count(), 1);
     },
+    async 'игры: дежурство доходит до конца, есть журнал и рекорд'() {
+      const p = await open('play/oncall', { w: 390, h: 664 }); await p.click('.big'); await p.waitForSelector('.oc-card.in');
+      for (let i = 0; i < 90 && !await p.locator('.gres').count(); i++) { const n = i % 3 ? 0 : 1; if (i % 2) await p.keyboard.press(n ? 'ArrowRight' : 'ArrowLeft'); else await p.locator('.oc-btns button').nth(n).click({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(340); }
+      await p.waitForSelector('.gres'); assert.ok(await p.locator('.oc-log').count() >= 1, 'нет журнала'); assert.match(await p.textContent('.gres'), /Решений принято/);
+      assert.match(await p.textContent('#statL'), /Рекорд: \d+ час/); await p.click('[data-a=list]'); await p.waitForSelector('.glist'); assert.equal(await p.locator('.gcard em', { hasText: /\d+ час/ }).count(), 1);
+    },
     async 'тесты: у каждого стека все уровни проходятся'() {
       const all = ids('js/quiz');
       await Promise.all([0, 1, 2, 3].map(async w => {
