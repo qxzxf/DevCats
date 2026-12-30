@@ -328,32 +328,15 @@
       ['O’Segfault', 'McHotfix', 'von Deploy', 'Backupson', 'Cronwell', 'Mergerton', 'Nullman', 'Timeout', 'Rebaseman', 'Dockerty', 'Logsworth', 'Cacheman', 'Recursio', 'Legacy', 'Regexford', 'Deadline', 'Bracketts', 'Byteman', 'Patchett', 'Portman', 'Releaseman', 'Dumpster', 'Semicolon', 'Overflow']]
   };
 
-  /* Дело дня */
-  var CASES = [
-    ['Кто запушил прямо в main?', 'Who pushed straight to main?'], ['Кто удалил таблицу users?', 'Who dropped the users table?'], ['Кто выключил мониторинг?', 'Who turned off monitoring?'],
-    ['Кто закоммитил .env?', 'Who committed the .env?'], ['Кто съел последний токен?', 'Who ate the last token?'], ['Кто лёг на Enter во время деплоя?', 'Who lay down on Enter mid-deploy?'],
-    ['Кто поставил !important?', 'Who added the !important?'], ['Кто отключил тесты «на минутку»?', 'Who disabled the tests “for a minute”?'], ['Кто обновил Node в пятницу?', 'Who updated Node on a Friday?'],
-    ['Кто перегрыз кабель в серверной?', 'Who chewed the server room cable?'], ['Кто отправил «test 1» всем клиентам?', 'Who emailed “test 1” to every customer?'], ['Кто сделал force push?', 'Who force-pushed?'],
-    ['Кто занял весь диск логами?', 'Who filled the disk with logs?'], ['Кто сбросил пароль от прода на «кот»?', 'Who reset the prod password to “cat”?']
-  ];
-  var CLUES = {
-    stripe: ['На клавиатуре шерсть в полоску', 'Striped fur on the keyboard'], nostripe: ['Свидетель уверен: полосок не было', 'A witness is sure: no stripes'],
-    red: ['На Enter рыжий волос', 'A ginger hair on the Enter key'], nored: ['Ни одного рыжего волоска', 'Not a single ginger hair'],
-    dark: ['На стуле чёрная шерсть', 'Black fur on the chair'], nodark: ['Чёрной шерсти не нашли', 'No black fur was found'],
-    glasses: ['На камере блеснули очки', 'The camera caught a glint of glasses'], noglasses: ['Очков на нём не было', 'He wasn’t wearing glasses'],
-    phones: ['На звонки не отвечал: был в наушниках', 'Didn’t pick up: he had headphones on'], nophones: ['Наушники лежали на столе', 'The headphones were on the desk'],
-    bow: ['Уборщица запомнила бантик', 'The cleaner remembers a bow'], nobow: ['Бантика не было', 'No bow'],
-    none: ['Пришёл налегке: ни очков, ни наушников, ни бантика', 'He wore nothing: no glasses, headphones or bow'],
-    closed: ['Утверждает, что спал', 'Claims he was asleep'], noclosed: ['Точно не спал', 'Definitely wasn’t asleep'],
-    wide: ['Глаза круглые, нервничает', 'Eyes wide, looks nervous'], nowide: ['Подозрительно спокоен', 'Suspiciously calm'],
-    half: ['Щурится и делает вид, что ни при чём', 'Squints and acts like it’s nothing to do with him'], nohalf: ['Щуриться не стал', 'He didn’t squint']
-  };
-
   var UI = {
     ru: {
       title: 'DevCats: кот, который понимает твой код', next: 'Следующий кот', hit: 'В точку', unhit: 'На стене', share: 'Поделиться', md: 'В пулреквест',
-      f1: 'Кот', f2: 'Дело', f3: 'Экзамен', f4: 'Зал', f5: 'GitHub', f6: 'Живые', f7: 'Стена', f0: 'Выход',
-      caseN: 'Дело №{n}', caseHint: 'Прод упал. Виновен один. Нажми на кота, чтобы обвинить.', caseMore: 'Ещё улика', caseWrong: 'Не он. Вот ещё улика', caseLast: 'Улики кончились. Думай', caseWin: 'Раскрыто! Виновный в воротнике.', caseShare: 'Скопировать результат', caseNext: 'Новое дело через {h} ч {m} мин', caseSolved: 'Раскрыто дел: {n}', caseCopied: 'Результат скопирован', caseTag: 'DevCats, дело №{n}', suspect: 'Подозреваемый: {c}',
+      f1: 'Кот', f2: 'Игры', f3: 'Тесты', f4: 'Паспорт', f5: 'Зал', f6: 'Живые', f7: 'Стена', f0: 'Выход',
+      menu: 'Меню', loading: 'Загружаем…', loadErr: 'Не загрузилось. Проверь интернет и попробуй ещё раз.', wallGo: 'К котам',
+      dayTitle: 'Задачи дня', dayHint: 'Одни на всех, каждая на пару минут.', dayNext: 'Новые через {h} ч {m} мин.', dayN: 'День {n}', dayAll: 'Сегодня у всех одинаковая', dayNew: 'Не решено', dayGoOn: 'Начато', dayOk: 'Решено', dayFail: 'Не вышло', daySolved: 'Сегодня решено: {n} из {m}',
+      streak: 'Серия: {n} {d}', streakRow: 'Серия', arcTitle: 'Поиграть', arcHint: 'Сколько угодно раз, рекорд запомним.', best: 'Рекорд: {n}', neverPlayed: 'Ещё не играл', play: 'Играть', goOn: 'Продолжить', training: 'тренировка', quit: 'Выйти', rulesBtn: 'Правила', paused: 'Пауза', gotIt: 'Понятно', restart: 'Заново',
+      rank: 'Звание', rankNext: 'Следующее: {r}, от {n}', result: 'Результат', newBest: '(новый рекорд)', again: 'Ещё раз', trainMore: 'Ещё одна', otherGames: 'Другие игры', resCopied: 'Результат скопирован. Кидай в чат',
+      firstDay: 'Сегодня ты решил это раньше всех.', firstArc: 'Сегодня сюда ещё никто не заходил. Ты первый.', topOne: 'Сегодня играли: {n}. Лучше тебя никого.', others: 'Сегодня играли: {n}. Ты обошёл {p}% из них.', othersLow: 'Сегодня играли: {n}. Пока все впереди, но день длинный.',
       hallTitle: 'Зал паспортов', hallGate: 'Вход по паспорту. Сдай экзамен, и твой кот попадёт сюда. Кличку выдаём мы, имя и почту не спрашиваем.', hallGo: 'Сдать экзамен', hallLoad: 'Открываем зал…', hallErr: 'Зал не отвечает. Проверь интернет и попробуй ещё раз.', hallOff: 'Зал работает только на devcats.netlify.app.', hallCount: 'Котов в зале: {n}', hallTop: 'Коты недели', hallNew: 'Новенькие', hallAlone: 'Твой кот здесь первый. Позови коллег: чужие паспорта появятся тут.', hallFish: 'Рыбок на сегодня: {n}', pet: 'Погладить', petted: 'Поглажен', fish: 'Рыбка', noFish: 'Рыбки кончились. Завтра дадут ещё три', already: 'Этого кота ты сегодня уже гладил', hallLeave: 'Забрать паспорт из зала', hallLeft: 'Паспорт забрали. Его больше никто не видит', passHall: 'Выпустить в зал', duty: 'Дежурство: день {n}', away: 'Пока тебя не было: погладили {p}, рыбок {f}', gift: { 3: 'Коту выдали бубенчик', 7: 'Коту выдали шарф', 14: 'Коту выдали наушники', 30: 'Коту выдали корону' }, giftNext: '{g} на {n}-й день', gifts: { 3: 'Бубенчик', 7: 'Шарф', 14: 'Наушники', 30: 'Корона' }, slow: 'Слишком быстро. Подожди минуту',
       bug: 'Баг. Лови', bugGot: 'Баг пойман. Всего: {n}', bugTwo: 'Исправил один. Появилось два', laser: 'Лазерная указка',
       seen: 'Видел {n} из {m}', today: 'Кот дня', rare: 'Редкий окрас!',
@@ -362,7 +345,7 @@
       ghTitle: 'Какой ты кот, если верить коммитам', ghHint: 'Смотрим последние 100 публичных коммитов: сообщения и время. Запрос идёт из твоего браузера прямо в GitHub.', ghPlace: 'ник на GitHub', ghGo: 'Осмотреть', ghLoad: 'Щупаем коммиты…',
       gh404: 'Такого ника на GitHub нет. Проверь, как пишется.', ghNone: 'Публичных коммитов не нашлось. Кот домашний, наружу не ходит.', ghLimit: 'GitHub просит подождать: слишком много запросов. Попробуй через минуту.', ghErr: 'GitHub не отвечает. Проверь интернет и попробуй ещё раз.',
       liveLoad: 'Ищем живого кота…', liveErr: 'Живые коты не отвечают. Проверь интернет или вернись к рисованным: клавиша 1.', liveHint: 'Фото случайное, фраза тоже. Совпало — жми «В точку».',
-      wallEmpty: 'Стена пустая. Когда кот попадёт в точку, жми клавишу с сердечком, и он окажется здесь.', wallTitle: 'Твоя стена', remove: 'Снять',
+      wallEmpty: 'Пока пусто. Когда кот попадёт в точку, нажми клавишу с сердечком, и он окажется здесь.', wallTitle: 'Твоя стена', remove: 'Снять',
       exit: ['Отсюда не выходят. Попробуй :q!', 'E37: Есть несохранённый кот (добавь ! чтобы выйти)', 'Процесс кот.exe не отвечает. Он вас игнорирует', 'Выход там же, где вход. Вход не найден', 'Ладно. Но кот запомнил'],
       pass: 'Ветеринарный паспорт', passSub: 'разработчика', pName: 'Кличка', pBreed: 'Порода', pScore: 'Пережил', pMarks: 'Особые приметы', pConcl: 'Заключение', pVac: 'Привит от', pNight: 'Ночных коммитов', pFix: 'Сообщений «fix»', pWeekend: 'По выходным', pPeak: 'Пик активности', noname: 'Безымянный', stamp: 'ГОДЕН К ПРОДУ', stampNo: 'К ПРОДУ НЕ ПОДПУСКАТЬ',
       passShare: 'Поделиться паспортом', passClose: 'Закрыть', marksNone: 'не обнаружены', vac: 'PHP 4, IE6, вайб-кодинга', vacNo: 'пока ни от чего',
@@ -370,8 +353,12 @@
     },
     en: {
       title: 'DevCats: a cat that gets your code', next: 'Next cat', hit: 'Too real', unhit: 'On the wall', share: 'Share', md: 'For a PR',
-      f1: 'Cat', f2: 'Case', f3: 'Exam', f4: 'Hall', f5: 'GitHub', f6: 'Live', f7: 'Wall', f0: 'Quit',
-      caseN: 'Case #{n}', caseHint: 'Prod is down. One cat did it. Click a cat to accuse it.', caseMore: 'Another clue', caseWrong: 'Not this one. Here’s another clue', caseLast: 'No clues left. Think', caseWin: 'Solved! The culprit wears the cone.', caseShare: 'Copy result', caseNext: 'New case in {h} h {m} min', caseSolved: 'Cases solved: {n}', caseCopied: 'Result copied', caseTag: 'DevCats case #{n}', suspect: 'Suspect: {c}',
+      f1: 'Cat', f2: 'Games', f3: 'Tests', f4: 'Passport', f5: 'Hall', f6: 'Live', f7: 'Wall', f0: 'Quit',
+      menu: 'Menu', loading: 'Loading…', loadErr: 'That didn’t load. Check your connection and try again.', wallGo: 'Back to the cats',
+      dayTitle: 'Today’s puzzles', dayHint: 'Same for everyone, a couple of minutes each.', dayNext: 'New ones in {h} h {m} min.', dayN: 'Day {n}', dayAll: 'Everyone gets the same one today', dayNew: 'Not solved', dayGoOn: 'Started', dayOk: 'Solved', dayFail: 'Missed', daySolved: 'Solved today: {n} of {m}',
+      streak: 'Streak: {n} {d}', streakRow: 'Streak', arcTitle: 'Just play', arcHint: 'As many times as you like. We keep your best score.', best: 'Best: {n}', neverPlayed: 'Not played yet', play: 'Play', goOn: 'Continue', training: 'practice', quit: 'Quit', rulesBtn: 'Rules', paused: 'Paused', gotIt: 'Got it', restart: 'Restart',
+      rank: 'Rank', rankNext: 'Next: {r}, from {n}', result: 'Score', newBest: '(new best)', again: 'Play again', trainMore: 'One more', otherGames: 'Other games', resCopied: 'Result copied. Paste it in a chat',
+      firstDay: 'You solved this one before anybody else today.', firstArc: 'Nobody has been here today. You’re the first.', topOne: 'Played today: {n}. Nobody beat you.', others: 'Played today: {n}. You beat {p}% of them.', othersLow: 'Played today: {n}. They’re all ahead for now, but the day is long.',
       hallTitle: 'Hall of passports', hallGate: 'Passport holders only. Take the exam and your cat gets in. We pick the name and never ask for yours or your email.', hallGo: 'Take the exam', hallLoad: 'Opening the hall…', hallErr: 'The hall isn’t answering. Check your connection and try again.', hallOff: 'The hall only works on devcats.netlify.app.', hallCount: 'Cats in the hall: {n}', hallTop: 'Cats of the week', hallNew: 'Newcomers', hallAlone: 'Your cat is the first one here. Invite your team and their passports will show up.', hallFish: 'Fish left today: {n}', pet: 'Pet', petted: 'Petted', fish: 'Fish', noFish: 'Out of fish. You get three more tomorrow', already: 'You already petted this cat today', hallLeave: 'Take my passport out of the hall', hallLeft: 'Passport removed. Nobody can see it anymore', passHall: 'Enter the hall', duty: 'On duty: day {n}', away: 'While you were away: {p} pets, {f} fish', gift: { 3: 'Your cat got a bell', 7: 'Your cat got a scarf', 14: 'Your cat got headphones', 30: 'Your cat got a crown' }, giftNext: '{g} on day {n}', gifts: { 3: 'Bell', 7: 'Scarf', 14: 'Headphones', 30: 'Crown' }, slow: 'Too fast. Wait a minute',
       bug: 'A bug. Catch it', bugGot: 'Bug caught. Total: {n}', bugTwo: 'Fixed one. Two appeared', laser: 'Laser pointer',
       seen: 'Seen {n} of {m}', today: 'Cat of the day', rare: 'Rare coat!',
@@ -380,7 +367,7 @@
       ghTitle: 'What cat are you, judging by your commits', ghHint: 'We look at your last 100 public commits: messages and times. Your browser asks GitHub directly.', ghPlace: 'GitHub username', ghGo: 'Examine', ghLoad: 'Feeling the commits…',
       gh404: 'No such user on GitHub. Check the spelling.', ghNone: 'No public commits found. An indoor cat.', ghLimit: 'GitHub says too many requests. Try again in a minute.', ghErr: 'GitHub isn’t answering. Check your connection and try again.',
       liveLoad: 'Looking for a live cat…', liveErr: 'The live cats aren’t answering. Check your connection, or press 1 for the drawn ones.', liveHint: 'Random photo, random line. If they match, press “Too real”.',
-      wallEmpty: 'The wall is empty. When a cat hits home, press the heart key and it will hang here.', wallTitle: 'Your wall', remove: 'Take down',
+      wallEmpty: 'Nothing here yet. When a cat hits home, press the heart key and it will hang here.', wallTitle: 'Your wall', remove: 'Take down',
       exit: ['There is no exit. Try :q!', 'E37: No write since last cat (add ! to override)', 'cat.exe is not responding. It is ignoring you', 'The exit is where the entrance was. Entrance not found', 'Fine. But the cat will remember'],
       pass: 'Veterinary passport', passSub: 'of a developer', pName: 'Name', pBreed: 'Breed', pScore: 'Survived', pMarks: 'Distinguishing marks', pConcl: 'Conclusion', pVac: 'Vaccinated against', pNight: 'Night commits', pFix: '“fix” messages', pWeekend: 'On weekends', pPeak: 'Most active', noname: 'Unnamed', stamp: 'FIT FOR PROD', stampNo: 'KEEP AWAY FROM PROD',
       passShare: 'Share passport', passClose: 'Close', marksNone: 'none found', vac: 'PHP 4, IE6, vibe coding', vacNo: 'nothing yet',
@@ -388,5 +375,5 @@
     }
   };
 
-  root.Content = { PHRASES: PHRASES, EXAM: EXAM, RANKS: RANKS, MARKS: MARKS, DUCK: DUCK, NAMES: NAMES, CASES: CASES, CLUES: CLUES, UI: UI };
+  root.Content = { PHRASES: PHRASES, EXAM: EXAM, RANKS: RANKS, MARKS: MARKS, DUCK: DUCK, NAMES: NAMES, UI: UI };
 })(window);

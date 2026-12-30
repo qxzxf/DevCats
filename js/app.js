@@ -1,3 +1,5 @@
+/* Ядро: память, кот, звук, экран, режимы. Остальное лежит в отдельных файлах
+   и подгружается, когда нужно: паспорт и зал, игры, тесты, живые фото. */
 (function () {
   'use strict';
   var C = window.Content, PH = C.PHRASES, SITE = 'https://devcats.netlify.app/';
@@ -7,9 +9,8 @@
   /* ---------- память ---------- */
   var KEY = 'devcats2', mem = {};
   try { mem = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-  mem.seen = Array.isArray(mem.seen) ? mem.seen : [];
-  mem.wall = Array.isArray(mem.wall) ? mem.wall : [];
-  mem.exam = Array.isArray(mem.exam) ? mem.exam : [];
+  ['seen', 'wall', 'exam'].forEach(function (k) { if (!Array.isArray(mem[k])) mem[k] = []; });
+  ['play', 'quiz'].forEach(function (k) { if (!mem[k] || typeof mem[k] !== 'object') mem[k] = {}; });
   function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} }
 
   var lang = mem.lang || (/^(ru|uk|be|kk)/i.test(navigator.language || '') ? 'ru' : 'en');
@@ -18,11 +19,30 @@
     if (v) Object.keys(v).forEach(function (n) { s = s.replace('{' + n + '}', v[n]); });
     return s;
   }
-  function L(pair) { return pair[lang === 'ru' ? 0 : 1]; }
+  function L(pair) { return Array.isArray(pair) ? pair[lang === 'ru' ? 0 : 1] : pair; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  /* 1 кот, 2 кота, 5 котов */
+  function plural(n, ru, en) {
+    if (lang !== 'ru') return n === 1 ? en[0] : en[1];
+    var a = n % 10, b = n % 100;
+    return a === 1 && b !== 11 ? ru[0] : a > 1 && a < 5 && (b < 12 || b > 14) ? ru[1] : ru[2];
+  }
+
+  /* ---------- случай и дни ---------- */
+  function hash(s) { for (var h = 2166136261, i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
+  /* rng(зерно)(n) → целое от 0 до n-1; rng(зерно)() → дробь */
+  function rng(seed) {
+    var a = typeof seed === 'number' ? seed >>> 0 : hash(String(seed));
+    return function (n) {
+      a = a + 0x6D2B79F5 | 0; var x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x;
+      x = ((x ^ x >>> 14) >>> 0) / 4294967296; return n ? Math.floor(x * n) : x;
+    };
+  }
+  /* день 1 — 29 декабря 2026, считается по часам человека */
+  function dayNo() { var d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 29)) / 864e5) + 1; }
+  function tomorrow() { var n = new Date(), m = Math.max(1, Math.ceil((new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 6e4)); return { h: Math.floor(m / 60), m: m % 60 }; }
 
   /* ---------- выбор кота ---------- */
-  function hash(s) { for (var h = 2166136261, i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
   var PLAIN = Object.keys(Cat.COATS).filter(function (k) { return !Cat.COATS[k].rare; });
   function defaultCoat(id) { return PLAIN[hash(id) % PLAIN.length]; }
   function byId(id) { return PH.find(function (p) { return p.id === id; }); }
@@ -31,13 +51,13 @@
     for (var i = 0; i < keys.length; i++) if ((r -= Cat.COATS[keys[i]].w) < 0) return keys[i];
     return 'ginger';
   }
+  function shuffle(a, rnd) { for (var i = a.length - 1; i > 0; i--) { var j = rnd ? rnd(i + 1) : Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
   var bag = [];
   function rollPhrase() {
     if (!bag.length) {
       // сначала то, чего человек ещё не видел
       var fresh = PH.filter(function (p) { return mem.seen.indexOf(p.id) < 0; });
-      bag = (fresh.length ? fresh : PH).slice();
-      for (var i = bag.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = bag[i]; bag[i] = bag[j]; bag[j] = x; }
+      bag = shuffle((fresh.length ? fresh : PH).slice());
       if (cur && bag.length > 1 && bag[bag.length - 1].id === cur.p.id) bag.unshift(bag.pop());
     }
     return bag.pop();
@@ -49,23 +69,24 @@
   }
   function text(p) { return p[lang]; }
   function prop(p) { return lang === 'ru' ? p.propRu : p.propEn; }
+  function sawPhrase(id) { if (mem.seen.indexOf(id) < 0) { mem.seen.push(id); save(); } }
 
   /* ---------- кот на мониторе ---------- */
   var catEl = $('cat'), shown = {}, tails = [], pupils = [];
   function drawCat(pose, coat, pr, land, acc) {
     shown = { pose: pose, coat: coat, prop: pr };
-    catEl.innerHTML = '<svg viewBox="0 -40 480 420" aria-hidden="true">' + Cat.draw(pose, coat, pr, acc) + '</svg>';
+    catEl.innerHTML = '<svg viewBox="0 -40 480 420" aria-hidden="true">' + Cat.draw(pose, coat, pr, acc || (Season.on ? 'santa' : '')) + '</svg>';
     catEl.classList.remove('land', 'pushed', 'purr', 'blink');
     if (land && !reduced) { void catEl.offsetWidth; catEl.classList.add('land'); }
     tails = [].map.call(catEl.querySelectorAll('.tail'), function (g, i) {
       return { p: g.dataset.tail.split(',').map(Number), paths: g.querySelectorAll('path'), o: i * 1.7 };
     });
     pupils = [].slice.call(catEl.querySelectorAll('.pupil'));
-    look();
+    look(); emit('cat', shown);
   }
   function restoreCat(land) { var w = want; drawCat(w[0], w[1], w[2], land, w[3]); }
   var want = ['loaf', 'ginger'];
-  function setCat(pose, coat, pr, acc) { want = [pose, coat, pr, acc]; restoreCat(true); }
+  function setCat(pose, coat, pr, acc) { want = [pose, coat || shown.coat || 'ginger', pr, acc]; restoreCat(true); }
 
   var mx = null, my = 0;
   function look() {
@@ -76,6 +97,7 @@
       p.setAttribute('transform', 'translate(' + (dx / d * 4.6 * k).toFixed(1) + ' ' + (dy / d * 4 * k).toFixed(1) + ')');
     });
   }
+  function lookAt(x, y) { mx = x; my = y; lookDirty = true; }
   var t0 = 0, lookDirty = false;
   function frame(ms) {
     if (ms - t0 > 33) {
@@ -108,9 +130,10 @@
     if (shown.pose === 'push' && !catEl.classList.contains('pushed')) { catEl.classList.add('pushed'); setTimeout(function () { noise(.25, 1800, .25); }, 720); return; }
     say(lang === 'ru' ? ['мяу', 'мяу?', 'мр?', 'не сейчас', 'я работаю'] : ['meow', 'meow?', 'mrp?', 'not now', 'I’m working'], e); chirp();
   });
+  function buzz(p) { if (navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
   function purr(on) {
     catEl.classList.toggle('purr', on);
-    if (on && navigator.vibrate) navigator.vibrate([12, 40, 12, 40, 12]);
+    if (on) buzz([12, 40, 12, 40, 12]);
     purrSound(on);
   }
   function say(list, e) {
@@ -121,7 +144,7 @@
     $('room').appendChild(s); setTimeout(function () { s.remove(); }, 1100);
   }
 
-  /* ---------- звук ---------- */
+  /* ---------- звук: всё синтезируется, файлов нет ---------- */
   var ac, purrNode;
   function audio() {
     if (!mem.sound) return null;
@@ -140,6 +163,14 @@
     g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + sec);
     s.connect(f).connect(g).connect(a.destination); s.start();
   }
+  /* tone(440, .1, { type: 'square', vol: .08, at: 0, to: 880 }) — писк динамика */
+  function tone(freq, sec, o) {
+    var a = audio(); if (!a) return; o = o || {};
+    var s = a.createOscillator(), g = a.createGain(), n = a.currentTime + (o.at || 0), v = o.vol || .08;
+    s.type = o.type || 'square'; s.frequency.setValueAtTime(freq, n); if (o.to) s.frequency.exponentialRampToValueAtTime(o.to, n + sec);
+    g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .008); g.gain.setValueAtTime(v, n + sec * .6); g.gain.linearRampToValueAtTime(0, n + sec);
+    s.connect(g).connect(a.destination); s.start(n); s.stop(n + sec + .02);
+  }
   function click() { noise(.035, 2600 + Math.random() * 500, .5); setTimeout(function () { noise(.03, 1500, .22); }, 70); }
   function chirp() {
     var a = audio(); if (!a) return;
@@ -157,9 +188,29 @@
     l.connect(lg).connect(g.gain); s.connect(f).connect(g).connect(a.destination); s.start(); l.start(); purrNode = s;
   }
 
-  /* ---------- экран ---------- */
-  var view = $('view'), mode = '', cur = null, typing, tick;
-  function status(l, r) { $('statL').innerHTML = l; $('statR').textContent = r || ''; }
+  /* ---------- кто я: случайный номер, без имени и почты ---------- */
+  var ONLINE = /^https?:/.test(location.protocol);
+  function hex(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return [].map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function me() { if (!mem.me) { mem.me = { id: hex(6), key: hex(16) }; save(); } return mem.me; }
+  /* api('hall') читает, api('hall', {a: 'pet', …}) пишет. Ошибка приходит кодом-строкой */
+  function api(name, body) {
+    if (!ONLINE) return Promise.reject('off');
+    if (body) { body.id = me().id; body.key = me().key; }
+    return fetch('/api/' + name, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}).catch(function () { throw 'net'; }).then(function (x) {
+      if (x.status === 429) throw 'slow';
+      if (!/json/.test(x.headers.get('content-type') || '')) throw 'off';
+      return x.json().then(function (d) { if (!x.ok) throw d.error || 'net'; return d; });
+    });
+  }
+
+  /* ---------- события для модулей ---------- */
+  var subs = {};
+  function on(ev, fn) { (subs[ev] = subs[ev] || []).push(fn); return function () { subs[ev] = subs[ev].filter(function (f) { return f !== fn; }); }; }
+  function emit(ev, x) { (subs[ev] || []).slice().forEach(function (f) { f(x); }); }
+
+  /* ---------- экран и режимы ---------- */
+  var view = $('view'), room = $('room'), mode = '', cur = null, typing, tick, bye = null, keyFn = null, stayFn = null, up = '';
+  function status(l, r) { $('statL').innerHTML = l || ''; $('statR').textContent = r || ''; }
   function path(s) { $('path').textContent = s; }
   function seenText() { return t('seen', { n: mem.seen.length, m: PH.length }); }
 
@@ -187,292 +238,39 @@
     }, 18);
   }
 
-  function setMode(m) {
-    mode = m; clearInterval(typing); clearInterval(tick); dropBug(); $('room').dataset.mode = m;
-    $('room').classList.remove('off');
-    [].forEach.call($('fbar').children, function (b) { b.toggleAttribute('aria-current', b.dataset.m === m); });
-    syncHit();
+  /* setMode('exam', { focus: 1, nav: 'pass', up: 'pass', hash: 'exam', path: 'C:\\…' })
+     focus — крупный экран без клавиатуры, nav — что подсветить в меню, up — куда ведёт Esc */
+  function setMode(m, o) {
+    o = o || {};
+    if (bye) { var f = bye; bye = null; f(); }
+    var changed = mode !== m;
+    clearInterval(typing); clearInterval(tick); dropBug(); keyFn = stayFn = null;
+    mode = m; up = o.up || 'cat'; room.dataset.mode = m;
+    room.toggleAttribute('data-focus', !!o.focus); room.toggleAttribute('data-play', !!o.play);
+    room.classList.remove('off');
+    if (o.path) path(o.path);
+    if (o.hash != null) setHash(o.hash, changed);
+    nav(o.nav || m); syncHit(); emit('mode', m);
   }
-  function setHash(h) { try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (e) {} }
+  function setHash(h, push) {
+    var u = h ? '#' + h : location.pathname + location.search;
+    if (h ? location.hash === u : !location.hash) return;
+    try { history[push && !routing ? 'pushState' : 'replaceState'](null, '', u); } catch (e) {}
+  }
 
   function showCat(p, coat, opts) {
     opts = opts || {};
     var isDay = p.id === today().id && opts.day;
-    cur = { p: p, coat: coat };
-    if (mem.seen.indexOf(p.id) < 0) { mem.seen.push(p.id); save(); }
-    setMode('cat');
+    cur = { p: p, coat: coat, day: opts.day };
+    sawPhrase(p.id);
+    setMode('cat', { hash: opts.day ? '' : p.id + '/' + coat });
     if (!opts.keep) setCat(p.pose, coat, prop(p)); else drawCat(p.pose, coat, prop(p));
     path(isDay ? t('today') : 'C:\\DEVCATS\\' + p.id + '.cat');
     var c = Cat.COATS[coat];
     status(p.pose === 'missing' ? '—' : c[lang] + (c.rare ? ' <span class="rare">' + t('rare') + '</span>' : ''), seenText());
     phrase(text(p), opts.keep);
-    setHash(opts.day ? '' : p.id + '/' + coat);
   }
   function next() { showCat(rollPhrase(), rollCoat()); }
-
-  /* экзамен */
-  var friend = null;
-  function rank(n) { var r = C.RANKS[0]; C.RANKS.forEach(function (q) { if (n >= q[0]) r = q; }); return r; }
-  function showExam() {
-    setMode('exam'); path('C:\\DEVCATS\\EXAM.EXE'); setHash('exam');
-    view.innerHTML = '<div class="scroll" tabindex="-1"><h2>' + t('examTitle') + '</h2><p>' + (friend != null ? t('examFriend', { n: friend }) : t('examHint')) + '</p><ul class="exam">' +
-      C.EXAM.map(function (q, i) { return '<li><label><input type="checkbox" data-i="' + i + '"' + (mem.exam.indexOf(i) >= 0 ? ' checked' : '') + '><span>' + esc(L(q)) + '</span></label></li>'; }).join('') +
-      '</ul></div><div class="examfoot"><output></output><button type="button" class="dos plain" data-a="reset">' + t('examReset') + '</button><button type="button" class="dos" data-a="done">' + t('examDone') + '</button></div>';
-    var last;
-    function upd() {
-      var n = mem.exam.length, r = rank(n);
-      view.querySelector('output').textContent = n + ' ' + t('of') + ' 50';
-      status(esc(lang === 'ru' ? r[1] : r[2]), '');
-      if (r !== last) { setCat(r[5], examCoat()); last = r; }
-    }
-    view.querySelector('.exam').addEventListener('change', function (e) {
-      var i = +e.target.dataset.i, k = mem.exam.indexOf(i);
-      if (e.target.checked && k < 0) mem.exam.push(i); if (!e.target.checked && k >= 0) mem.exam.splice(k, 1);
-      save(); click(); upd();
-    });
-    view.querySelector('.examfoot').addEventListener('click', function (e) {
-      var a = e.target.dataset.a;
-      if (a === 'reset') { mem.exam = []; save(); showExam(); }
-      if (a === 'done') openPassport(examPassport());
-    });
-    upd();
-  }
-  function examCoat() { return PLAIN[hash(me().id) % PLAIN.length]; }
-  function examPassport() {
-    var n = mem.exam.length, r = rank(n), marks = [];
-    Object.keys(C.MARKS).forEach(function (k) {
-      if (marks.length < 3 && mem.exam.some(function (i) { return C.EXAM[i][2] === k; })) marks.push(L(C.MARKS[k]));
-    });
-    return { kind: 'exam', score: String(n), n: n, pose: r[5], coat: examCoat(), breed: lang === 'ru' ? r[1] : r[2], note: lang === 'ru' ? r[3] : r[4], marks: marks.join(', '), ok: n >= 15, name: catName(me().id), acc: accFor(mem.days), duty: mem.days ? t('duty', { n: mem.days }) : '' };
-  }
-
-  /* паспорт */
-  var pass = null;
-  function openPassport(o) {
-    pass = o; o.ui = C.UI[lang];
-    $('passHall').hidden = o.kind !== 'exam';
-    paintPass();
-    if (!$('passport').open) $('passport').showModal();
-  }
-  function paintPass() {
-    var o = pass;
-    o.no = String(hash(o.kind === 'exam' ? me().id : o.name) % 900000 + 100000);
-    $('passCanvas').setAttribute('role', 'img');
-    $('passCanvas').setAttribute('aria-label', [t('pass'), o.name, o.breed, o.score != null ? o.score + ' ' + t('of') + ' 50' : (o.rows || []).map(function (r) { return r.join(' '); }).join(', '), o.marks, o.note].join('. '));
-    return Card.passport($('passCanvas'), o);
-  }
-  $('passHall').addEventListener('click', function () {
-    var b = this; b.disabled = true;
-    api({ a: 'join', score: pass.n, coat: pass.coat }).then(function (d) {
-      mem.hall = { score: pass.n, coat: pass.coat }; onDuty(d); $('passport').close(); showHall();
-    }).catch(hallFail).then(function () { b.disabled = false; });
-  });
-  $('passShare').addEventListener('click', function () {
-    paintPass().then(function () { return Card.blob($('passCanvas')); }).then(function (b) {
-      var url = base() + (pass.kind === 'exam' ? 'c/' + (lang === 'en' ? 'en/' : '') + 'exam.html#' + pass.n : '#github');
-      return sendFile(b, 'devcats-passport.png', pass.kind === 'exam' ? t('shareExam', { n: pass.n }) : t('shareText'), url);
-    });
-  });
-  $('passport').addEventListener('click', function (e) { if (e.target === this) this.close(); });
-
-  /* github */
-  function showGh() {
-    setMode('gh'); path('C:\\DEVCATS\\GITHUB.EXE'); setHash('github'); setCat('stare', defaultCoat('gh')); status('', '');
-    view.innerHTML = '<div class="center"><h2>' + t('ghTitle') + '</h2><p>' + t('ghHint') + '</p><form class="ghform"><input name="n" aria-label="' + t('ghPlace') + '" placeholder="' + t('ghPlace') + '" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="39" required><button class="dos">' + t('ghGo') + '</button></form><div class="err" role="alert"></div></div>';
-    var f = view.querySelector('form'), err = view.querySelector('.err');
-    if (matchMedia('(hover:hover)').matches) f.n.focus();
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var nick = f.n.value.trim().replace(/^@/, '');
-      if (!/^[a-z\d](?:[a-z\d-]{0,38})$/i.test(nick)) { err.textContent = t('gh404'); return; }
-      err.textContent = ''; status(t('ghLoad')); f.querySelector('button').disabled = true;
-      fetch('https://api.github.com/search/commits?per_page=100&sort=author-date&order=desc&q=' + encodeURIComponent('author:' + nick), { headers: { Accept: 'application/vnd.github+json' } })
-        .then(function (r) {
-          if (r.status === 422) throw 'gh404';
-          if (r.status === 403 || r.status === 429) throw 'ghLimit';
-          if (!r.ok) throw 'ghErr';
-          return r.json();
-        })
-        .then(function (d) {
-          if (!d.items || !d.items.length) throw 'ghNone';
-          if (mode === 'gh') openPassport(ghPassport(nick, d.items));
-        })
-        .catch(function (x) { err.textContent = t(typeof x === 'string' ? x : 'ghErr'); })
-        .then(function () { if (mode === 'gh') status(''); f.querySelector('button').disabled = false; });
-    });
-  }
-  function ghPassport(nick, items) {
-    var n = items.length, night = 0, fix = 0, wk = 0, hrs = {}, short = null, len = 0;
-    items.forEach(function (i) {
-      // дата приходит с часовым поясом автора, поэтому берём часы прямо из строки
-      var d = i.commit.author.date, h = +d.slice(11, 13), day = new Date(d.slice(0, 10) + 'T12:00:00Z').getUTCDay(), m = i.commit.message.split('\n')[0].trim();
-      if (h >= 23 || h < 6) night++;
-      if (day === 0 || day === 6) wk++;
-      if (/\b(hot)?fix|\bbug|фикс|исправ|почин/i.test(m)) fix++;
-      hrs[h] = (hrs[h] || 0) + 1; len += m.length;
-      if (m && (short === null || m.length < short.length)) short = m;
-    });
-    var pc = function (x) { return Math.round(x / n * 100); }, peak = Object.keys(hrs).sort(function (a, b) { return hrs[b] - hrs[a]; })[0], ru = lang === 'ru', r;
-    if (pc(night) >= 35) r = ['laptop', ru ? 'Ночной тыгыдык' : 'Midnight zoomer', ru ? 'Активен после 23:00. Днём моргает на созвонах и делает вид, что слушает.' : 'Active after 11 PM. Blinks through daytime calls and pretends to listen.'];
-    else if (pc(fix) >= 35) r = ['cone', ru ? 'Латаный' : 'Patched-up', ru ? 'Чинит то, что вчера починил. Воротник не снимать до зелёных тестов.' : 'Fixes what was fixed yesterday. Keep the cone on until the tests go green.'];
-    else if (pc(wk) >= 38) r = ['cable', ru ? 'Без выходных' : 'No days off', ru ? 'Суббота, а он в репозитории. Выпустить погулять.' : 'It’s Saturday and it’s in the repo. Take it outside.'];
-    else if (len / n < 16) r = ['butt', ru ? 'Немногословный' : 'Of few words', ru ? 'Сообщения коммитов короче, чем «мяу». Подробности унесёт с собой.' : 'Commit messages shorter than a meow. Details will never be known.'];
-    else r = ['loaf', ru ? 'Воспитанный дневной' : 'Well-mannered, diurnal', ru ? 'Пишет внятные коммиты в рабочее время. Вид почти вымер, беречь.' : 'Writes clear commits during work hours. Nearly extinct. Protect.'];
-    return { kind: 'gh', name: nick, pose: r[0], coat: PLAIN[hash(nick.toLowerCase()) % PLAIN.length], breed: r[1], note: r[2], ok: pc(fix) < 50,
-      rows: [[t('pNight'), pc(night) + '%'], [t('pFix'), pc(fix) + '%'], [t('pWeekend'), pc(wk) + '%'], [t('pPeak'), ('0' + peak).slice(-2) + ':00']],
-      marks: short ? (ru ? 'самый короткий коммит: «' : 'shortest commit: “') + short.slice(0, 60) + (ru ? '»' : '”') : '' };
-  }
-
-  /* ---------- кто я: случайный номер, без имени и почты ---------- */
-  function hex(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return [].map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
-  function me() { if (!mem.me) { mem.me = { id: hex(6), key: hex(16) }; save(); } return mem.me; }
-  function catName(id) { var n = C.NAMES[lang], h = hash(id); return n[0][h % n[0].length] + ' ' + n[1][(h >>> 8) % n[1].length]; }
-  function passNo(id) { return hash(id) % 900000 + 100000; }
-  var GIFTS = [[30, 'crown'], [14, 'phones'], [7, 'scarf'], [3, 'bell']];
-  function accFor(d) { var g = GIFTS.find(function (x) { return d >= x[0]; }); return g ? g[1] : ''; }
-  function utc() { return new Date().toISOString().slice(0, 10); }
-
-  /* ---------- зал ---------- */
-  var ONLINE = /^https?:/.test(location.protocol);
-  function api(body) {
-    if (!ONLINE) return Promise.reject('hallOff');
-    if (body) { body.id = me().id; body.key = me().key; }
-    return fetch('/api/hall', body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}).catch(function () { throw 'hallErr'; }).then(function (x) {
-      if (x.status === 429) throw 'slow';
-      if (!/json/.test(x.headers.get('content-type') || '')) throw 'hallOff';
-      return x.json().then(function (d) { if (!x.ok) throw d.error || 'hallErr'; return d; });
-    });
-  }
-  function hallFail(e) { toast(t(C.UI[lang][e] ? e : 'hallErr'), 3200); }
-  /* сервер отдаёт реакции по дням, разницу с прошлым визитом считаем здесь */
-  function onDuty(d) {
-    var old = mem.got || {}, p = 0, f = 0, was = mem.days || 0;
-    Object.keys(d.got).forEach(function (k) { var o = old[k] || [0, 0]; p += Math.max(0, d.got[k][0] - o[0]); f += Math.max(0, d.got[k][1] - o[1]); });
-    mem.got = d.got; mem.days = d.days; mem.dutyDay = utc(); save();
-    var msg = [];
-    if (p || f) msg.push(t('away', { p: p, f: f }));
-    if (d.days !== was) msg.push(C.UI[lang].gift[d.days] || t('duty', { n: d.days }));
-    if (msg.length) toast(msg.join('. '), 5000);
-  }
-  function checkDuty() {
-    if (!mem.hall || !ONLINE) return;
-    api({ a: 'duty' }).then(onDuty).catch(function (e) { if (e === 'gone' || e === 'owner') { delete mem.hall; save(); } });
-  }
-  function catPic(c) { return '<svg viewBox="40 -34 400 300" aria-hidden="true"><path d="M0 230H480V300H0z" fill="#ddd3b6"/><path d="M0 230H480" stroke="#211b28" stroke-width="5"/>' + Cat.draw(rank(c.score)[5], Cat.COATS[c.coat] ? c.coat : 'ginger', '', accFor(c.days)) + '</svg>'; }
-  function catCard(c) {
-    var today = mem.pet && mem.pet.d === utc() ? mem.pet.ids : [], done = today.indexOf(c.id) >= 0, r = rank(c.score), n = catName(c.id);
-    return '<li class="pcard" data-id="' + c.id + '">' + catPic(c) + '<b>' + n + '</b><span>№ ' + passNo(c.id) + '</span><span class="rk">' + esc(lang === 'ru' ? r[1] : r[2]) + ', ' + c.score + '/50</span>' +
-      '<div class="acts"><button type="button" data-pet' + (done ? ' disabled' : '') + ' aria-label="' + t('pet') + ': ' + n + '">♥ <i>' + c.p + '</i></button><button type="button" data-fish aria-label="' + t('fish') + ': ' + n + '">' + FISHSVG + '<i>' + c.f + '</i></button></div></li>';
-  }
-  var FISHSVG = '<svg class="fish" viewBox="0 0 30 16" aria-hidden="true"><path d="M1 2l7 6-7 6zM6 8q8 -9 16 -6q6 2 7 6q-1 4 -7 6q-8 3 -16 -6z" fill="currentColor"/><circle cx="23" cy="6.5" r="1.6" fill="#0000a8"/></svg>';
-  function fishLeft() { return mem.fish && mem.fish.d === utc() ? mem.fish.n : 3; }
-  function showHall() {
-    setMode('hall'); path('C:\\DEVCATS\\HALL'); setHash('hall');
-    var h = mem.hall; setCat(h ? rank(h.score)[5] : 'stare', h ? h.coat : defaultCoat('hall'), '', h ? accFor(mem.days) : ''); status('', '');
-    view.innerHTML = '<div class="center"><p>' + t('hallLoad') + '</p></div>';
-    api().then(function (d) {
-      if (mode !== 'hall') return;
-      status(t('hallCount', { n: Math.max(d.total, mem.hall ? 1 : 0) }), mem.hall ? t('hallFish', { n: fishLeft() }) : '');
-      if (!mem.hall) {
-        view.innerHTML = '<div class="center"><h2>' + t('hallTitle') + '</h2><p>' + t('hallGate') + '</p><button type="button" class="dos">' + t('hallGo') + '</button></div>';
-        view.querySelector('.dos').addEventListener('click', showExam); return;
-      }
-      var id = me().id, w = { p: 0, f: 0 }, next = GIFTS.slice().reverse().find(function (g) { return g[0] > (mem.days || 0); });
-      Object.keys(mem.got || {}).forEach(function (k) { w.p += mem.got[k][0]; w.f += mem.got[k][1]; });
-      var own = { id: id, score: mem.hall.score, coat: mem.hall.coat, days: mem.days || 1, p: w.p, f: w.f };
-      var not = function (c) { return c.id !== id; }, top = d.top.filter(not), fresh = d.fresh.filter(function (c) { return not(c) && !top.some(function (x) { return x.id === c.id; }); });
-      function sec(name, l) { return l.length ? '<h2>' + name + '</h2><ul class="hall">' + l.join('') + '</ul>' : ''; }
-      view.innerHTML = '<div class="scroll"><div class="mine">' + catPic(own) + '<div><p><b>' + catName(id) + '</b>, № ' + passNo(id) + '</p><p><span class="cnt">♥ ' + own.p + '</span><span class="cnt">' + FISHSVG + own.f + '</span></p><p>' + t('duty', { n: own.days }) + (next ? '. ' + t('giftNext', { g: C.UI[lang].gifts[next[0]], n: next[0] }) : '') + '</p><button type="button" class="dos plain" data-leave>' + t('hallLeave') + '</button></div></div>' +
-        (top.length + fresh.length ? '' : '<p>' + t('hallAlone') + '</p>') +
-        sec(t('hallTop'), top.map(function (c) { return catCard(c); })) + sec(t('hallNew'), fresh.map(function (c) { return catCard(c); })) + '</div>';
-      view.firstChild.addEventListener('click', hallClick);
-    }).catch(function (e) { if (mode === 'hall') view.innerHTML = '<div class="center"><p>' + t(C.UI[lang][e] ? e : 'hallErr') + '</p></div>'; });
-  }
-  function hallClick(e) {
-    var b = e.target.closest('button'); if (!b) return;
-    if (b.hasAttribute('data-leave')) {
-      api({ a: 'leave' }).then(function () { delete mem.hall; delete mem.me; delete mem.got; mem.days = 0; save(); toast(t('hallLeft'), 3200); showHall(); }).catch(hallFail); return;
-    }
-    var li = b.closest('.pcard'), to = li.dataset.id, fish = b.hasAttribute('data-fish');
-    if (fish && !fishLeft()) return toast(t('noFish'), 3200);
-    b.disabled = true;
-    api({ a: fish ? 'fish' : 'pet', to: to }).then(function (d) {
-      var n = b.querySelector('i'); n.textContent = +n.textContent + 1;
-      li.classList.add('purr'); setTimeout(function () { li.classList.remove('purr'); }, 1500); chirp();
-      var q = li.getBoundingClientRect(); say(fish ? (lang === 'ru' ? ['ням', 'хрум'] : ['nom', 'crunch']) : (lang === 'ru' ? ['мур', 'мрр'] : ['purr', 'prr']), { clientX: q.left + q.width / 2, clientY: q.top + 40 });
-      if (fish) { mem.fish = { d: utc(), n: d.left }; b.disabled = false; status($('statL').innerHTML, t('hallFish', { n: d.left })); }
-      else petted(to);
-      save();
-    }).catch(function (x) {
-      if (x === 'already') { petted(to); save(); return toast(t('already')); }
-      if (x === 'nofish') { mem.fish = { d: utc(), n: 0 }; save(); b.disabled = false; return toast(t('noFish'), 3200); }
-      b.disabled = false; hallFail(x);
-    });
-  }
-  function petted(id) { if (!mem.pet || mem.pet.d !== utc()) mem.pet = { d: utc(), ids: [] }; mem.pet.ids.push(id); }
-
-  /* ---------- дело дня: одно на всех, считается из даты ---------- */
-  function caseNo() { var d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 29)) / 864e5) + 1; }
-  var TESTS = { stripe: function (c) { return /ginger|tabby/.test(c.coat); }, red: function (c) { return /ginger|calico/.test(c.coat); }, dark: function (c) { return /black|tux|calico/.test(c.coat); } };
-  ['glasses', 'phones', 'bow'].forEach(function (a) { TESTS[a] = function (c) { return c.acc === a; }; });
-  ['closed', 'wide', 'half'].forEach(function (a) { TESTS[a] = function (c) { return c.eyes === a; }; });
-  Object.keys(TESTS).forEach(function (k) { var f = TESTS[k]; TESTS['no' + k] = function (c) { return !f(c); }; });
-  TESTS.none = function (c) { return !c.acc; };
-  function makeCase(no) {
-    var seed = hash('case' + no), rnd = function (n) { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 1831565813 | 0; return ((seed ^ seed >>> 13) >>> 0) % n; };
-    for (var tr = 0; tr < 500; tr++) {
-      var coats = PLAIN.slice(); for (var i = 7; i > 0; i--) { var j = rnd(i + 1), x = coats[i]; coats[i] = coats[j]; coats[j] = x; }
-      var cats = coats.map(function (c) { return { coat: c, acc: ['', 'glasses', 'phones', 'bow'][rnd(4)], eyes: ['closed', 'wide', 'half'][rnd(3)] }; });
-      var g = rnd(8), left = cats, clues = [];
-      while (left.length > 1 && clues.length < 6) {
-        var opts = Object.keys(TESTS).filter(function (k) { return TESTS[k](cats[g]); }).map(function (k) { return [k, left.filter(TESTS[k])]; }).filter(function (o) { return o[1].length < left.length; });
-        if (!opts.length) break;
-        // первые улики мягкие, чтобы было над чем думать
-        opts.sort(function (a, b) { return b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1); });
-        var o = opts[clues.length ? rnd(Math.min(3, opts.length)) : Math.min(opts.length - 1, 1 + rnd(3))];
-        clues.push(o[0]); left = o[1];
-      }
-      if (left.length === 1 && clues.length >= 3 && clues.length <= 5) return { cats: cats, guilty: g, clues: clues, title: C.CASES[(no * 5 + 14000) % C.CASES.length] };
-    }
-  }
-  function showCase() {
-    var no = caseNo(), k = makeCase(no), st = mem.kase && mem.kase.no === no ? mem.kase : (mem.kase = { no: no, open: 1, wrong: [], log: '1' });
-    setMode('case'); path(t('caseN', { n: no })); setHash('case');
-    setCat(st.done ? 'cone' : 'stare', st.done ? k.cats[k.guilty].coat : defaultCoat('case' + no));
-    view.innerHTML = '<div class="scroll sleuth"><h2>' + esc(L(k.title)) + '</h2><p class="hint"></p><ol class="clues"></ol><div class="lineup">' + k.cats.map(function (c, i) {
-      return '<button type="button" data-i="' + i + '" aria-label="' + t('suspect', { c: Cat.COATS[c.coat][lang] }) + '"><svg viewBox="-86 -92 172 172" aria-hidden="true">' + Cat.face(c.coat, c.eyes, c.acc) + '</svg></button>';
-    }).join('') + '</div><div class="casefoot"><button type="button" class="dos" data-more></button></div></div>';
-    var box = view.firstChild, more = box.querySelector('[data-more]');
-    function paint(fresh) {
-      box.querySelector('.hint').textContent = st.done ? t('caseWin') : t('caseHint');
-      box.querySelector('.clues').innerHTML = k.clues.slice(0, st.open).map(function (c, i) { return '<li' + (fresh && i === st.open - 1 ? ' class="fresh"' : '') + '>' + esc(L(C.CLUES[c])) + '</li>'; }).join('');
-      [].forEach.call(box.querySelectorAll('.lineup button'), function (b, i) {
-        b.classList.toggle('no', st.wrong.indexOf(i) >= 0); b.classList.toggle('yes', !!st.done && i === k.guilty); b.disabled = !!st.done || st.wrong.indexOf(i) >= 0;
-      });
-      more.textContent = st.done ? t('caseShare') : t('caseMore'); more.hidden = !st.done && st.open >= k.clues.length;
-      status(t('caseSolved', { n: mem.solved || 0 }), ''); clock();
-    }
-    function clock() {
-      if (!st.done) return;
-      var n = new Date(), m = Math.ceil((new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 6e4);
-      $('statR').textContent = t('caseNext', { h: Math.floor(m / 60), m: m % 60 });
-      if (caseNo() !== no) showCase();
-    }
-    tick = setInterval(clock, 15000);
-    box.querySelector('.lineup').addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b || b.disabled) return; click();
-      var i = +b.dataset.i;
-      if (i === k.guilty) { st.done = 1; st.log += 'v'; mem.solved = (mem.solved || 0) + 1; setCat('cone', k.cats[i].coat); chirp(); }
-      else { st.wrong.push(i); st.log += 'x'; if (st.open < k.clues.length) { st.open++; toast(t('caseWrong')); } else toast(t('caseLast')); }
-      save(); paint(i !== k.guilty);
-    });
-    more.addEventListener('click', function () {
-      click();
-      if (st.done) return copy(t('caseTag', { n: no }) + ': ' + st.log.replace(/1/g, '🔍').replace(/x/g, '❌').replace(/v/g, '✅') + '\n' + base() + '#case', t('caseCopied'));
-      st.open++; st.log += '1'; save(); paint(true);
-    });
-    paint();
-  }
 
   /* ---------- баги ползают по экрану ---------- */
   var bugEl = null, bugT;
@@ -502,58 +300,25 @@
     [].forEach.call(catEl.querySelectorAll('.head'), function (h) { h.style.transform = 'rotate(' + Math.max(-16, Math.min(16, (x - cx) / 22)).toFixed(1) + 'deg) translateY(' + Math.max(-4, Math.min(7, (y - cy) / 60)).toFixed(1) + 'px)'; });
     if (++chase > 70 && !reduced) { chase = 0; catEl.classList.remove('land'); void catEl.offsetWidth; catEl.classList.add('land'); }
   }
+  function laserSet(v) {
+    laser = v; $('laser').setAttribute('aria-pressed', v); $('dot').hidden = !v; room.classList.toggle('lasing', v);
+    if (!v) catEl.querySelectorAll('.head').forEach(function (h) { h.style.transform = ''; });
+  }
   $('laser').addEventListener('click', function (e) {
-    laser = !laser; click(); this.setAttribute('aria-pressed', laser); $('dot').hidden = !laser; $('room').classList.toggle('lasing', laser);
-    if (laser) { if (mode === 'cat') setCat('stare', shown.coat); laserMove(e.clientX, e.clientY); } else { catEl.querySelectorAll('.head').forEach(function (h) { h.style.transform = ''; }); if (mode === 'cat' && cur) setCat(cur.p.pose, cur.coat, prop(cur.p)); }
+    click(); laserSet(!laser);
+    if (laser) { if (mode === 'cat') setCat('stare', shown.coat); laserMove(e.clientX, e.clientY); } else if (mode === 'cat' && cur) setCat(cur.p.pose, cur.coat, prop(cur.p));
   });
+  on('mode', function (m) { if (laser && m !== 'cat') laserSet(false); });
 
-  /* живые коты: TheCatAPI отдаёт до 10 случайных фото без ключа */
-  var pool = [], live = null, liveReq = 0;
-  function photos() {
-    if (pool.length) return Promise.resolve(pool.pop());
-    return fetch('https://api.thecatapi.com/v1/images/search?limit=10&mime_types=jpg,png').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (a) {
-      pool = a.map(function (x) { return x.url; }).filter(okUrl); if (!pool.length) throw 0; return pool.pop();
-    });
-  }
-  function okUrl(u) { return /^https:\/\/[\w.-]+\/[\w./%-]+$/.test(u); }
-  function loadImg(u, cors) {
-    return new Promise(function (ok, no) { var i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = function () { ok(i); }; i.onerror = no; i.src = u; })
-      .then(function (i) { return { img: i, clean: cors }; });
-  }
-  function showLive() {
-    var req = ++liveReq, p = rollPhrase();
-    setMode('live'); live = null; syncHit(); path('C:\\DEVCATS\\LIVE'); setHash('live');
-    if (shown.pose !== 'butt') setCat('butt', rollCoat());
-    status(t('liveHint'));
-    view.innerHTML = '<div class="live"><p class="wait">' + t('liveLoad') + '</p></div>';
-    photos().then(function (u) { return loadImg(u, true).catch(function () { return loadImg(u, false); }); }).then(function (r) {
-      if (req !== liveReq || mode !== 'live') return;
-      live = { u: r.img.src, p: p, img: r.img, clean: r.clean };
-      var box = view.querySelector('.live'), cap = document.createElement('p');
-      box.innerHTML = ''; r.img.alt = lang === 'ru' ? 'Случайный кот' : 'A random cat'; cap.textContent = text(p); box.append(r.img, cap);
-      if (mem.seen.indexOf(p.id) < 0) { mem.seen.push(p.id); save(); }
-      syncHit();
-    }).catch(function () { if (req === liveReq && mode === 'live') view.querySelector('.wait').textContent = t('liveErr'); });
-  }
-
-  /* стена */
-  function thumb(w) { return w.u ? '<img src="' + esc(w.u) + '" alt="">' : '<svg viewBox="0 -30 480 330" aria-hidden="true">' + Cat.draw((byId(w.id) || PH[0]).pose, w.c, prop(byId(w.id) || PH[0])) + '</svg>'; }
-  function validWall() { mem.wall = mem.wall.filter(function (w) { return w && byId(w.id) && (w.u ? okUrl(w.u) : Cat.COATS[w.c]); }); }
-  function openPin(w) {
-    var p = byId(w.id);
-    if (!w.u) return showCat(p, w.c);
-    liveReq++; setMode('live'); path('C:\\DEVCATS\\LIVE'); status('');
-    view.innerHTML = '<div class="live"></div>';
-    loadImg(w.u, true).catch(function () { return loadImg(w.u, false); }).then(function (r) {
-      live = { u: w.u, p: p, img: r.img, clean: r.clean };
-      var cap = document.createElement('p'); cap.textContent = text(p); view.firstChild.append(r.img, cap); syncHit();
-    }).catch(function () { view.innerHTML = '<div class="live"><p class="wait">' + t('liveErr') + '</p></div>'; });
-  }
+  /* ---------- стена ---------- */
+  function photo(id) { return (window.Photos || []).find(function (x) { return x.id === id; }); }
+  function thumb(w) { return w.f ? '<img src="live/' + esc(w.f) + '.webp" alt="" width="960" height="720" loading="lazy">' : '<svg viewBox="0 -30 480 330" aria-hidden="true">' + Cat.draw((byId(w.id) || PH[0]).pose, w.c, prop(byId(w.id) || PH[0])) + '</svg>'; }
+  function openPin(w) { if (w.f) go('live', w); else showCat(byId(w.id), w.c); }
   function showWall() {
-    setMode('wall'); path('C:\\DEVCATS\\WALL'); setHash('wall'); setCat(mem.wall.length ? 'loaf' : 'missing', defaultCoat('wall')); status(seenText(), '');
-    if (!mem.wall.length) { view.innerHTML = '<div class="center"><p>' + t('wallEmpty') + '</p></div>'; return; }
+    setMode('wall', { focus: 1, hash: 'wall', path: 'C:\\DEVCATS\\WALL' }); setCat(mem.wall.length ? 'loaf' : 'missing', defaultCoat('wall')); status(seenText(), '');
+    if (!mem.wall.length) { view.innerHTML = '<div class="center"><h2>' + t('wallTitle') + '</h2><p>' + t('wallEmpty') + '</p><button type="button" class="dos">' + t('wallGo') + '</button></div>'; view.querySelector('.dos').addEventListener('click', function () { go('cat'); }); return; }
     view.innerHTML = '<div class="scroll"><h2>' + t('wallTitle') + '</h2><ul class="wall">' + mem.wall.map(function (w, i) {
-      return '<li><button type="button" class="open" data-o="' + i + '">' + thumb(w) + esc(text(byId(w.id))) + '</button><button type="button" class="rm" data-r="' + i + '">' + t('remove') + '</button></li>';
+      return '<li><button type="button" class="open" data-o="' + i + '">' + thumb(w) + '<span>' + esc(text(byId(w.id))) + '</span></button><button type="button" class="rm" data-r="' + i + '">' + t('remove') + '</button></li>';
     }).join('') + '</ul></div>';
     view.querySelector('.wall').addEventListener('click', function (e) {
       var o = e.target.closest('[data-o]'), r = e.target.closest('[data-r]');
@@ -572,31 +337,31 @@
   }
   $('pins').addEventListener('click', function (e) { var b = e.target.closest('.pin'); if (b) openPin(mem.wall[+b.dataset.i]); });
 
+  /* что сейчас можно повесить на стену: нарисованный кот {id, c} или фото {id, f} */
+  var live = null;
   function current() {
     if (mode === 'cat' && cur) return { id: cur.p.id, c: cur.coat };
-    if (mode === 'live' && live) return { id: live.p.id, u: live.u };
+    if (mode === 'live' && live) return live;
     return null;
   }
-  function same(a, b) { return a.id === b.id && (a.u || '') === (b.u || '') && (a.c || '') === (b.c || ''); }
-  function wallIndex() { var c = current(); return c ? mem.wall.findIndex(function (w) { return same(w, c); }) : -1; }
+  function wallIndex() { var c = current(); return c ? mem.wall.findIndex(function (w) { return w.id === c.id && (w.f || '') === (c.f || '') && (w.c || '') === (c.c || ''); }) : -1; }
   function syncHit() {
     var on = wallIndex() >= 0;
-    $('kHit').setAttribute('aria-pressed', on); $('kHit').querySelector('span').textContent = t(on ? 'unhit' : 'hit');
+    [].forEach.call(document.querySelectorAll('.k-hit'), function (b) { b.setAttribute('aria-pressed', on); var s = b.querySelector('span'); if (s) s.textContent = t(on ? 'unhit' : 'hit'); b.setAttribute('aria-label', t(on ? 'unhit' : 'hit')); });
   }
   function hit() {
-    var c = current(), i = wallIndex();
-    if (!c) { if (cur) showCat(cur.p, cur.coat); return; }
-    if (i >= 0) mem.wall.splice(i, 1); else mem.wall = [c].concat(mem.wall).slice(0, 60);
+    var c = current(), i = wallIndex(); if (!c) return;
+    if (i >= 0) mem.wall.splice(i, 1); else mem.wall = [{ id: c.id, c: c.c, f: c.f }].concat(mem.wall).slice(0, 60);
     save(); pins(); syncHit(); toast(t(i >= 0 ? 'unpinned' : 'pinned'));
   }
 
   /* выход */
   var exitN = 0;
   function showExit() {
-    setMode('exit'); path('C:\\'); setHash(''); setCat(['judge', 'butt', 'loaf', 'hide', 'judge'][exitN % 5], rollCoat()); status('', '');
+    setMode('exit', { hash: '', path: 'C:\\' }); setCat(['judge', 'butt', 'loaf', 'hide', 'judge'][exitN % 5], rollCoat()); status('', '');
     phrase(t('exit')[exitN++ % t('exit').length]);
   }
-  function message(s, pose) { setMode('exit'); path('DEVCATS'); setCat(pose, rollCoat()); status('', ''); phrase(s); }
+  function message(s, pose) { setMode('exit', { path: 'DEVCATS' }); setCat(pose, rollCoat()); status('', ''); phrase(s); }
 
   /* ---------- поделиться ---------- */
   function base() { return /^https?:/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname) ? location.origin + location.pathname.replace(/[^/]*$/, '') : SITE; }
@@ -621,13 +386,10 @@
     if (navigator.clipboard) navigator.clipboard.writeText(txt + ' ' + url).then(function () { toast(t('saved') + '. ' + t('copied')); }, function () {});
   }
   function share() {
-    var c = current();
-    if (c && c.u && !live.clean) return copy(link(), t('copied'));
-    if (mode === 'exam' || mode === 'hall') return openPassport(examPassport());
-    if (mode === 'case' && mem.kase && mem.kase.done) return view.querySelector('[data-more]').click();
-    if (!c) { if (!cur) return; c = { id: cur.p.id, c: cur.coat }; }
-    var p = byId(c.id), job = c.u ? Card.photo(live.img, text(p)) : Card.scene({ pose: p.pose, coat: c.c, text: text(p), prop: prop(p) }), url = link();
-    job.then(Card.blob).then(function (b) { return sendFile(b, 'devcats-' + p.id + '.png', t('shareText') + ':', url); }).catch(function () { copy(url, t('copied')); });
+    var c = current(); if (!c) { if (!cur) return; c = { id: cur.p.id, c: cur.coat }; }
+    var p = byId(c.id), url = link(), img = c.f && view.querySelector('.live img');
+    (img ? Card.photo(img, text(p)) : Card.scene({ pose: p.pose, coat: c.c, text: text(p), prop: prop(p) }))
+      .then(Card.blob).then(function (b) { return sendFile(b, 'devcats-' + p.id + '.png', t('shareText') + ':', url); }).catch(function () { copy(url, t('copied')); });
   }
   function markdown() {
     var c = current(), p = c ? byId(c.id) : cur ? cur.p : today(), en = lang === 'en' ? 'en/' : '';
@@ -637,34 +399,80 @@
   var tt;
   function toast(s, ms) { var e = $('toast'); e.textContent = s; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('on'); }, ms || 2200); }
 
-  /* ---------- управление ---------- */
-  var MODES = [['1', 'f1', 'cat'], ['2', 'f2', 'case'], ['3', 'f3', 'exam'], ['4', 'f4', 'hall'], ['5', 'f5', 'gh'], ['6', 'f6', 'live'], ['7', 'f7', 'wall'], ['0', 'f0', 'exit']];
-  function go(m) {
-    if (m === 'cat') { if (mode === 'cat' || !cur) next(); else showCat(cur.p, cur.coat); }
-    else ({ 'case': showCase, hall: showHall, exam: showExam, gh: showGh, live: showLive, wall: showWall, exit: showExit })[m]();
+  /* ---------- меню и подгрузка ---------- */
+  var loaded = {};
+  function load(files) {
+    return Promise.all((files || []).map(function (f) {
+      return loaded[f] = loaded[f] || new Promise(function (ok, no) {
+        var css = /\.css$/.test(f), e = document.createElement(css ? 'link' : 'script');
+        if (css) { e.rel = 'stylesheet'; e.href = f; } else { e.async = false; e.src = f; }
+        e.onload = ok; e.onerror = function () { delete loaded[f]; e.remove(); no(f); };
+        document.head.appendChild(e);
+      });
+    }));
   }
-  function advance() { if (mode === 'live') showLive(); else next(); }
-  $('fbar').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { click(); go(b.dataset.m); } });
+  /* режим: files подгрузить, show(аргумент) показать */
+  var modes = {
+    cat: { show: function () { if (mode === 'cat' || !cur) next(); else showCat(cur.p, cur.coat, { day: cur.day }); } },
+    wall: { files: ['js/photos.js'], show: showWall },
+    exit: { show: showExit },
+    pass: { files: ['css/pass.css', 'js/pass.js'] }, exam: { files: ['css/pass.css', 'js/pass.js'] }, github: { files: ['css/pass.css', 'js/pass.js'] }, hall: { files: ['css/pass.css', 'js/pass.js'] },
+    live: { files: ['css/live.css', 'js/photos.js', 'js/live.js'] },
+    games: { files: ['css/play.css', 'js/play.js'] }, play: { files: ['css/play.css', 'js/play.js'] },
+    tests: { files: ['css/quiz.css', 'js/quiz.js'] }, test: { files: ['css/quiz.css', 'js/quiz.js'] }
+  };
+  function define(id, m) { modes[id] = Object.assign(modes[id] || {}, m); }
+  var going = 0;
+  function go(id, arg) {
+    var m = modes[id], n = ++going, slow;
+    if (!m) return;
+    if (!m.files) return m.show(arg);
+    slow = setTimeout(function () { if (n === going) toast(t('loading'), 6000); }, 400);
+    return load(m.files).then(function () {
+      clearTimeout(slow); if (n !== going) return; $('toast').classList.remove('on'); return modes[id].show(arg);
+    }, function () { clearTimeout(slow); if (n === going) toast(t('loadErr'), 4000); });
+  }
+
+  var NAV = [['1', 'f1', 'cat'], ['2', 'f2', 'games'], ['3', 'f3', 'tests'], ['4', 'f4', 'pass'], ['5', 'f5', 'hall'], ['6', 'f6', 'live'], ['7', 'f7', 'wall'], ['0', 'f0', 'exit']];
+  var navAt = 'cat', DAILY = 5;
+  function fresh() { var p = mem.play.today; return !p || p.d !== dayNo() || p.n < DAILY; }
+  function nav(m) {
+    var at = NAV.findIndex(function (q) { return q[2] === (navAt = m); });
+    // на телефоне в крупном режиме одна строка: четыре главных и текущий
+    $('fbar').innerHTML = NAV.map(function (q, i) {
+      return '<button type="button" data-m="' + q[2] + '"' + (i === at ? ' aria-current="page"' : '') + (i > 4 || i === 4 && at > 4 ? i === at ? '' : ' class="x"' : '') + (q[2] === 'games' && fresh() ? ' data-new' : '') + '><b>' + q[0] + '</b><span>' + t(q[1]) + '</span></button>';
+    }).join('');
+  }
+  /* своя нижняя строка: bar([['Esc', 'Выйти', fn], ...]). setMode возвращает обычное меню */
+  function bar(list) {
+    $('fbar').innerHTML = list.map(function (q, i) { return '<button type="button" data-b="' + i + '"><b>' + esc(q[0]) + '</b><span>' + esc(q[1]) + '</span></button>'; }).join('');
+    bar.list = list;
+  }
+  $('fbar').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; click();
+    if (b.dataset.m) go(b.dataset.m); else bar.list[+b.dataset.b][2]();
+  });
+  function advance() { if (mode === 'live') go('live'); else next(); }
   $('kNext').addEventListener('click', function () { click(); advance(); });
   $('kHit').addEventListener('click', function () { click(); hit(); });
   $('kShare').addEventListener('click', function () { click(); share(); });
   $('kMd').addEventListener('click', function () { click(); markdown(); });
-  $('kSound').addEventListener('click', function () { mem.sound = !mem.sound; save(); this.setAttribute('aria-pressed', !!mem.sound); if (mem.sound) chirp(); });
-  $('kLang').addEventListener('click', function () { click(); lang = mem.lang = lang === 'ru' ? 'en' : 'ru'; save(); labels(); refresh(); });
+  $('kSound').addEventListener('click', function () { mem.sound = !mem.sound; save(); this.setAttribute('aria-pressed', !!mem.sound); if (mem.sound) chirp(); else purrSound(false); toast(t(mem.sound ? 'soundOn' : 'soundOff'), 1200); emit('sound', !!mem.sound); });
+  $('kLang').addEventListener('click', function () { click(); lang = mem.lang = lang === 'ru' ? 'en' : 'ru'; save(); labels(); nav(navAt); emit('lang', lang); refresh('lang'); });
   $('calendar').addEventListener('click', function () { showCat(today(), defaultCoat(today().id), { day: 1 }); });
   $('duck').addEventListener('click', function () { var d = C.DUCK[Math.floor(Math.random() * C.DUCK.length)]; noise(.09, 900, .5); toast(L(d), 3200); });
   $('power').addEventListener('click', function () {
     click();
-    if ($('room').classList.contains('off')) { refresh(); return; }
-    $('room').classList.add('off'); drawCat('judge', shown.coat); toast(t('off'), 3000);
+    if (room.classList.contains('off')) { room.classList.remove('off'); restoreCat(true); refresh('on'); return; }
+    emit('off'); room.classList.add('off'); drawCat('judge', shown.coat); toast(t('off'), 3000);
   });
-  function setNight(n) { $('room').classList.toggle('night', n); $('light').setAttribute('aria-pressed', n); document.querySelector('meta[name=theme-color]').content = n ? '#3a4168' : '#dbe7e4'; }
-  $('light').addEventListener('click', function () { mem.night = !$('room').classList.contains('night'); save(); click(); setNight(mem.night); });
+  function setNight(n) { room.classList.toggle('night', n); $('light').setAttribute('aria-pressed', n); document.querySelector('meta[name=theme-color]').content = n ? '#3a4168' : '#dbe7e4'; emit('night', n); }
+  $('light').addEventListener('click', function () { mem.night = !room.classList.contains('night'); save(); click(); setNight(mem.night); });
 
   var typed = '', EGGS = [
     [':q!', ['E492: Не команда редактора: q!', 'E492: Not an editor command: q!'], 'judge'],
     ['sudo', ['Кота нет в файле sudoers. Об инциденте будет доложено', 'cat is not in the sudoers file. This incident will be reported'], 'judge'],
-    ['git push', ['Everything up-to-date. А ты закоммитил?', 'Everything up-to-date. Did you commit, though?'], 'half'],
+    ['git push', ['Everything up-to-date. А ты закоммитил?', 'Everything up-to-date. Did you commit, though?'], 'loaf'],
     ['ls', ['корм.txt  мышь/  диван/  не_трогать.sh', 'food.txt  mouse/  sofa/  do_not_touch.sh'], 'stare'],
     ['whoami', ['человек, который открывает банку', 'the human who opens the can'], 'judge'],
     ['make love', ['make: *** No rule to make target ‘love’. Stop.', 'make: *** No rule to make target ‘love’. Stop.'], 'loaf'],
@@ -673,16 +481,21 @@
   ];
   document.addEventListener('keydown', function (e) {
     idle();
-    if (e.ctrlKey || e.metaKey || e.altKey || $('passport').open) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
     var el = e.target, field = /^(INPUT|TEXTAREA)$/.test(el.tagName) && el.type !== 'checkbox';
+    if (keyFn && keyFn(e)) { e.preventDefault(); return; }
+    if (e.key === 'Escape' && mode !== 'cat') { e.preventDefault(); go(up); return; }
     if (field) return;
-    if (e.key === ' ' && !el.closest('button,a,label,input')) { e.preventDefault(); if (e.repeat) return; $('kNext').classList.add('down'); click(); advance(); return; }
+    if (e.key === ' ' && !el.closest('button,a,label,input')) {
+      if (mode !== 'cat' && mode !== 'live' && mode !== 'exit') return;
+      e.preventDefault(); if (e.repeat) return; $('kNext').classList.add('down'); click(); advance(); return;
+    }
     if (e.key.length === 1) {
       typed = (typed + e.key.toLowerCase()).slice(-12);
       var egg = EGGS.find(function (g) { return typed.slice(-g[0].length) === g[0]; });
-      if (egg) { typed = ''; message(L(egg[1]), egg[2] === 'half' ? 'loaf' : egg[2]); return; }
+      if (egg) { typed = ''; message(L(egg[1]), egg[2]); return; }
     }
-    var m = MODES.find(function (q) { return q[0] === e.key; });
+    var m = NAV.find(function (q) { return q[0] === e.key; });
     if (m) go(m[2]);
   });
   document.addEventListener('keyup', function (e) { if (e.key === ' ') $('kNext').classList.remove('down'); });
@@ -694,52 +507,68 @@
     if (napping) { napping = false; restoreCat(true); }
     idleT = setTimeout(function () { if (mode === 'cat' && shown.pose !== 'missing' && !document.hidden) { napping = true; drawCat('sleep', shown.coat); } }, 50000);
   }
-  document.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; lookDirty = true; idle(); if (laser) laserMove(mx, my); }, { passive: true });
-  document.addEventListener('pointerdown', function (e) { mx = e.clientX; my = e.clientY; lookDirty = true; idle(); }, { passive: true });
+  document.addEventListener('pointermove', function (e) { lookAt(e.clientX, e.clientY); idle(); if (laser) laserMove(mx, my); }, { passive: true });
+  document.addEventListener('pointerdown', function (e) { lookAt(e.clientX, e.clientY); idle(); }, { passive: true });
   document.addEventListener('visibilitychange', function () { document.title = document.hidden ? (lang === 'ru' ? 'Кот всё видит' : 'The cat can see you') : t('title'); });
 
   /* ---------- язык и старт ---------- */
   function labels() {
     document.documentElement.lang = lang; document.title = t('title');
-    $('fbar').innerHTML = MODES.map(function (m) { return '<button type="button" data-m="' + m[2] + '"><b>' + m[0] + '</b><span>' + t(m[1]) + '</span></button>'; }).join('');
-    $('kNext').querySelector('span').textContent = t('next'); $('kMd').querySelector('span').textContent = t('md'); $('kShare').querySelector('span').textContent = t('share');
-    $('kLang').textContent = lang === 'ru' ? 'EN' : 'RU'; $('kLang').setAttribute('aria-label', t('lang'));
+    $('kNext').querySelector('span').textContent = t('next'); $('kMd').querySelector('span').textContent = t('md'); $('kShare').querySelector('span').textContent = t('share'); $('kShare').setAttribute('aria-label', t('share'));
+    $('kLang').textContent = lang === 'ru' ? 'EN' : 'RU'; $('kLang').setAttribute('aria-label', t('lang')); $('kLang').lang = lang === 'ru' ? 'en' : 'ru';
     $('kSound').setAttribute('aria-label', t('sound')); $('kSound').setAttribute('aria-pressed', !!mem.sound);
     $('keyboard').setAttribute('aria-label', t('keys')); $('light').setAttribute('aria-label', t('light')); $('power').setAttribute('aria-label', t('power')); $('duck').setAttribute('aria-label', t('duck')); catEl.setAttribute('aria-label', t('petCat'));
-    $('sticker').textContent = t('note'); $('source').textContent = t('star');
-    $('passShare').textContent = t('passShare'); $('passClose').textContent = t('passClose'); $('passHall').textContent = t('passHall'); $('laser').setAttribute('aria-label', t('laser'));
+    $('sticker').textContent = t('note'); $('source').textContent = t('star'); $('laser').setAttribute('aria-label', t('laser')); $('fbar').setAttribute('aria-label', t('menu'));
     var d = new Date(), loc = lang === 'ru' ? 'ru' : 'en-GB', f = function (o) { return d.toLocaleDateString(loc, o); };
     $('calDay').textContent = d.getDate(); $('calWeek').textContent = f({ weekday: 'long' });
     $('calMonth').textContent = lang === 'ru' ? f({ day: 'numeric', month: 'long' }).split(' ')[1] : f({ month: 'long' });
     $('calendar').classList.toggle('red', d.getDay() % 6 === 0); $('calendar').setAttribute('aria-label', t('calendar') + ', ' + f({ day: 'numeric', month: 'long' }));
     syncHit(); pins();
   }
-  function refresh() {
-    if (mode === 'cat') showCat(cur.p, cur.coat, { keep: 1 });
-    else if (mode === 'live') { if (live) openPin({ id: live.p.id, u: live.u }); else showLive(); }
-    else go(mode);
+  /* показать текущий режим заново: сменился язык или включили монитор.
+     Идущая игра может остаться на месте: stay(fn), fn('lang' | 'on') → true */
+  function refresh(why) {
+    if (stayFn && stayFn(why)) return;
+    if (mode === 'cat') showCat(cur.p, cur.coat, { keep: 1, day: cur.day });
+    else if (mode === 'exit') go('exit');
+    else route();
   }
+  var routing = false;
   function route() {
-    var h = location.hash.slice(1).split('/'), p = byId(h[0]);
-    if (h[0] === 'exam') { if (/^\d{1,2}$/.test(h[1] || '') && +h[1] <= 50) friend = +h[1]; return showExam(); }
-    if (h[0] === 'case') return showCase();
-    if (h[0] === 'hall') return showHall();
-    if (h[0] === 'github') return showGh();
-    if (h[0] === 'live') return showLive();
-    if (h[0] === 'wall') return showWall();
-    if (p) return showCat(p, Cat.COATS[h[1]] ? h[1] : defaultCoat(p.id));
-    showCat(today(), defaultCoat(today().id), { day: 1 });
+    var h = location.hash.slice(1).split('/'), p = byId(h[0]), r;
+    routing = true;
+    if (h[0] === 'case') h = ['play', 'case'];
+    if (modes[h[0]] && !p) r = go(h[0], h.slice(1).join('/'));
+    else if (p) showCat(p, Cat.COATS[h[1]] ? h[1] : defaultCoat(p.id));
+    else showCat(today(), defaultCoat(today().id), { day: 1 });
+    Promise.resolve(r).then(function () { routing = false; }, function () { routing = false; });
   }
 
-  validWall(); mem.exam = mem.exam.filter(function (i, k, a) { return C.EXAM[i] && a.indexOf(i) === k; });
+  mem.wall = mem.wall.filter(function (w) { return w && byId(w.id) && !w.u && (w.f ? /^[\w-]+$/.test(w.f) : Cat.COATS[w.c]); });
+  mem.exam = mem.exam.filter(function (i, k, a) { return C.EXAM[i] && a.indexOf(i) === k; });
   mem.seen = mem.seen.filter(byId);
+
+  window.DevCats = {
+    mem: mem, save: save, lang: function () { return lang; }, t: t, L: L, esc: esc, plural: plural, reduced: reduced,
+    hash: hash, rng: rng, shuffle: shuffle, day: dayNo, tomorrow: tomorrow, today: today, byId: byId, text: text, prop: prop, saw: sawPhrase,
+    plain: PLAIN, defaultCoat: defaultCoat, rollCoat: rollCoat, setCat: setCat, catEl: catEl, say: say, lookAt: lookAt, buzz: buzz,
+    sound: { on: function () { return !!mem.sound; }, audio: audio, noise: noise, tone: tone, click: click, chirp: chirp },
+    view: view, room: room, setMode: setMode, setHash: setHash, path: path, status: status, phrase: phrase, message: message, bar: bar,
+    mode: function () { return mode; }, define: define, go: go, load: load, on: on, emit: emit,
+    /* fn выполнится при уходе из режима; keys(fn): fn(e) → true, если клавиша обработана */
+    leave: function (fn) { bye = fn; }, keys: function (fn) { keyFn = fn; }, stay: function (fn) { stayFn = fn; }, nav: nav, me: me, api: api, online: ONLINE,
+    toast: toast, copy: copy, sendFile: sendFile, base: base, share: share, hit: hit, syncHit: syncHit, setLive: function (x) { live = x; syncHit(); }, photo: photo
+  };
+
   setNight(mem.night != null ? mem.night : matchMedia('(prefers-color-scheme: dark)').matches);
-  labels();
+  labels(); nav('cat');
   var start = document.fonts ? Promise.race([document.fonts.load('32px VGA', 'Аa'), new Promise(function (r) { setTimeout(r, 1200); })]) : Promise.resolve();
-  start.catch(function () {}).then(function () { route(); idle(); planBug(); checkDuty(); });
-  addEventListener('hashchange', route);
-  var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { pins(); if (mode === 'cat') phrase(text(cur.p), true); }, 150); });
+  start.catch(function () {}).then(function () {
+    route(); idle(); planBug();
+    if (mem.hall && /^https?:/.test(location.protocol)) load(['js/pass.js']).then(function () { DevCats.checkDuty(); }, function () {});
+  });
+  addEventListener('popstate', route);
+  var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { pins(); if (mode === 'cat') phrase(text(cur.p), true); emit('resize'); }, 150); });
 
   console.log('%c /\\_/\\ \n( o.o )  ' + (lang === 'ru' ? 'Котов рисует js/cat.js. Без единой картинки.' : 'The cats are drawn by js/cat.js. No image files.') + '\n > ^ <', 'font: 16px monospace');
-  window.DevCats = { defaultCoat: defaultCoat };
 })();

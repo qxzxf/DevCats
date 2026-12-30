@@ -34,7 +34,7 @@
     <div class="monitor" id="monitor">
       <div class="cat" id="cat" role="img"></div>
       <div class="lid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="case">
+      <div class="hull">
         <div class="screen" id="screen">
           <div class="tube" id="tube">
             <div class="panel">
@@ -47,6 +47,8 @@
         </div>
         <div class="chin">
           <span class="badge" aria-hidden="true">DevCats</span>
+          <button class="knob" id="kLang" type="button"></button>
+          <button class="knob k-sound" id="kSound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="off" d="M17 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
           <a class="source" id="source" href="https://github.com/qxzxf/DevCats"></a>
           <span class="led" aria-hidden="true"></span>
           <button class="power" id="power" type="button"></button>
@@ -65,30 +67,20 @@
       <svg viewBox="0 0 110 60" aria-hidden="true"><g transform="rotate(-14 55 30)"><path d="M16 22h74q8 0 8 8t-8 8H16z" fill="#4c5563" stroke="#211b28" stroke-width="5" stroke-linejoin="round"/><path d="M6 25h11v10H6z" fill="#cfd6da" stroke="#211b28" stroke-width="4.5"/><rect x="48" y="25" width="18" height="8" rx="4" fill="#e4502f" stroke="#211b28" stroke-width="3.5"/></g></svg>
     </button>
     <div class="keyboard" id="keyboard" role="group">
-      <button class="key k-lang" id="kLang" type="button"></button>
       <button class="key k-hit" id="kHit" type="button"><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20Q-4 9 3 3.5Q8 0 12 6Q16 0 21 3.5Q28 9 12 20Z" fill="currentColor"/></svg><span></span></button>
       <button class="key k-space" id="kNext" type="button"><span></span></button>
       <button class="key k-md" id="kMd" type="button"><span></span></button>
       <button class="key k-share" id="kShare" type="button"><span></span></button>
-      <button class="key k-sound" id="kSound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="off" d="M17 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
     </div>
   </div>
 </div>
 
 <i class="dot" id="dot" hidden></i>
 
-<dialog class="passport" id="passport">
-  <canvas id="passCanvas" width="1000" height="1320"></canvas>
-  <form method="dialog" id="passForm">
-    <button class="key k-hit" id="passHall" type="button" autofocus></button>
-    <button class="key" id="passShare" type="button"></button>
-    <button class="key" id="passClose" type="submit"></button>
-  </form>
-</dialog>
-
 <div class="toast" id="toast" role="status"></div>
 <noscript><p class="noscript">Коту нужен JavaScript. The cat needs JavaScript.</p></noscript>
 
+<script src="js/season.js" defer></script>
 <script src="js/cat.js" defer></script>
 <script src="js/content.js" defer></script>
 <script src="js/card.js" defer></script>

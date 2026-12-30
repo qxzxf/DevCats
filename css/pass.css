@@ -1,0 +1,50 @@
+/* Паспорт: экзамен, GitHub, зал */
+.exam { list-style: none; margin: 0; padding: 0; columns: 2 300px; column-gap: 20px; }
+.exam li { break-inside: avoid; }
+.exam label { position: relative; display: flex; gap: 8px; padding: 7px 4px; line-height: 18px; cursor: pointer; color: var(--vga-aqua); }
+.exam label::before { content: '[ ]'; flex: none; white-space: pre; }
+.exam label:hover { background: var(--vga-cyan); color: #000; }
+.exam input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.exam label:has(:checked) { color: var(--vga-yellow); }
+.exam label:has(:checked)::before { content: '[x]'; }
+.exam label:has(:checked):hover { color: #000; }
+.exam label:has(:focus-visible) { outline: 2px solid var(--vga-yellow); }
+.examfoot { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 2px solid var(--vga-aqua); }
+.examfoot output { font-size: 32px; line-height: 32px; margin-right: auto; color: var(--vga-yellow); white-space: nowrap; }
+.ghform { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin: 6px 0 14px; }
+.ghform input { font: inherit; font-size: 24px; width: 13em; max-width: 100%; background: #000; color: var(--vga-yellow); border: 2px solid var(--vga-aqua); padding: 5px 8px; border-radius: 0; }
+.ghform input::placeholder { color: #8a8ab8; }
+.err { color: #fc8c8c; min-height: 20px; }
+
+.hall { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }
+.pcard { background: #e3efe6; color: var(--ink); border-top: 12px solid #7b2433; display: flex; flex-direction: column; font: 17px/1.15 PTN, sans-serif; text-align: center; }
+.pcard > svg { width: 100%; height: 112px; background: #8fc3ce; display: block; margin-bottom: 7px; border-bottom: 3px solid var(--ink); }
+.pcard b { font: 20px/1.2 Hand, cursive; color: #1d3aa0; padding: 0 4px; }
+.pcard .rk { font-weight: 700; padding: 1px 4px 7px; }
+.acts { display: flex; margin-top: auto; border-top: 2px solid #a9cdb8; }
+.acts > * { flex: 1; min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 18px; color: #7b2433; }
+.acts i { font-style: normal; } .acts > * + * { border-left: 2px solid #a9cdb8; color: #1b5f8a; }
+.acts button:hover:not(:disabled) { background: #fff; } .acts button:active:not(:disabled) { transform: scale(.94); } .acts button:disabled { opacity: .55; cursor: default; }
+.view .acts :focus-visible { outline-color: #0000a8; }
+.fish { width: 27px; height: 15px; }
+.mine { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; border: 2px solid var(--vga-cyan); padding: 8px 12px 8px 8px; }
+.mine > svg { flex: 0 0 116px; height: 88px; background: #8fc3ce; }
+.mine > div { flex: 1; min-width: 0; line-height: 21px; } .mine b { font-weight: 400; color: var(--vga-yellow); } .mine p { margin: 0; }
+.mine .cnt { display: inline-flex; gap: 6px; align-items: center; margin-right: 14px; } .mine .dos { padding: 0; min-height: 26px; white-space: normal; text-align: left; }
+
+/* ---------- паспорт ---------- */
+.passport { border: 0; padding: 0; background: none; max-width: none; max-height: none; margin: auto; overflow: visible; }
+.passport::backdrop { background: #211b28b8; }
+.passport[open] { display: flex; flex-direction: column; align-items: center; gap: 14px; animation: issue .5s cubic-bezier(.2, 1.1, .4, 1); }
+@keyframes issue { from { transform: translateY(60vh) rotate(-7deg); } }
+.passport canvas { display: block; height: min(calc(100dvh - 116px), calc(94vw * 1.32)); width: auto; border: var(--line) solid var(--ink); border-radius: 14px; }
+.passport form { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 94vw; }
+
+
+@media (max-width: 720px) {
+  .hall { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mine { gap: 10px; align-items: flex-start; } .mine > svg { flex-basis: 84px; height: 72px; }
+  .exam label { padding: 9px 2px; }
+  .examfoot { padding: 8px 6px; gap: 4px; } .examfoot output { font-size: 24px; } .examfoot .dos { padding: 12px 8px; box-shadow: none; }
+  .passport .key { padding-inline: 14px; }
+}

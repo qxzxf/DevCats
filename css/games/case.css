@@ -1,0 +1,28 @@
+/* Кто уронил прод */
+.g-case { display: flex; flex-direction: column; }
+.cs-top { padding: 20px 16px 8px; } .cs-top h2 { font: inherit; font-size: 32px; line-height: 32px; margin: 0 0 6px; color: var(--vga-yellow); } .cs-top p { margin: 0; color: var(--vga-aqua); }
+.cs-list { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 10px; padding: 4px 16px; }
+.cs-cat { border: 2px solid var(--vga-cyan); display: flex; flex-direction: column; text-align: left; line-height: 18px; }
+.cs-cat svg { width: 100%; height: clamp(56px, 13dvh, 128px); background: #a8d0ca; flex: none; }
+.cs-cat span { color: #b8c8ff; padding: 0 8px 8px; } .cs-cat b { font: inherit; display: block; background: var(--vga-cyan); color: #000; text-align: center; padding: 2px; margin: 0 -8px 7px; } .cs-cat i { font-style: normal; color: #fff; display: block; margin-bottom: 5px; }
+.cs-cat:hover:not(:disabled) { border-color: #fff; } .cs-cat[aria-checked=true] { border-color: var(--vga-yellow); background: #0000d8; } .cs-cat[aria-checked=true] b { background: var(--vga-yellow); }
+.cs-cat.no { cursor: default; } .cs-cat.no > * { opacity: .42; } .cs-cat.liar { border-color: #fc5454; } .cs-cat.liar i { color: #ff9c9c; }
+.cs-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 24px 16px 16px; min-height: 62px; } .cs-msg { margin: 0; line-height: 18px; color: #ff9c9c; }
+.cs-go { flex: none; min-width: 210px; min-height: 38px; text-align: center; } .cs-go:disabled { opacity: .45; cursor: default; background: #a8a8a8; }
+.cs-why { list-style: none; margin: 0; padding: 0; max-width: 720px; } .cs-why li { display: flex; gap: 10px; align-items: center; padding: 4px 0; border-top: 2px solid #0000d8; } .cs-why svg { width: 40px; height: 40px; flex: none; background: #a8d0ca; }
+.cs-why p { flex: 1; margin: 0; line-height: 18px; } .cs-why b { font: inherit; color: var(--vga-aqua); margin-right: 6px; } .cs-why em { font-style: normal; color: var(--vga-aqua); } .cs-why .lie em { background: #fc5454; color: #000; padding: 2px 6px; } .cs-why .lie b { color: #ff9c9c; }
+@media (max-width: 720px) {
+  .cs-top { padding: 14px 8px 3px; } .cs-top h2 { font-size: 16px; line-height: 17px; margin-bottom: 2px; }
+  .cs-list { padding: 3px 8px; }
+  .cs-foot { flex-direction: column; align-items: stretch; gap: 5px; padding: 4px 8px 6px; min-height: 0; } .cs-msg:empty { display: none; } .cs-go { min-height: 44px; box-shadow: none; }
+}
+@media (max-width: 660px) {
+  .cs-list { grid-template-columns: 1fr; gap: 4px; align-content: start; }
+  .cs-cat { flex-direction: row; min-height: 50px; line-height: 16px; } .cs-cat svg { width: 50px; height: auto; } .cs-cat span { padding: 5px 6px 4px 8px; align-self: center; }
+  .cs-cat b { display: inline; background: none; color: var(--vga-aqua); padding: 0; margin: 0; } .cs-cat b::after { content: ':'; } .cs-cat i { display: inline; } .cs-cat[aria-checked=true] b { background: none; color: var(--vga-yellow); }
+}
+@media (max-height: 480px) and (min-width: 481px) {
+  .cs-top { padding: 12px 240px 4px 12px; } .cs-top h2 { font-size: 16px; line-height: 16px; margin: 0; } .cs-top p { display: none; } .cs-list { padding: 4px 12px 8px; gap: 6px; }
+  .cs-cat { line-height: 16px; position: relative; } .cs-cat svg { width: 36px; height: 36px; } .cs-cat b { margin: -26px -8px 14px 32px; background: none; color: var(--vga-aqua); text-align: left; } .cs-cat[aria-checked=true] b { background: none; color: var(--vga-yellow); } .cs-cat span { padding-inline: 8px 4px; }
+  .cs-foot { padding: 0; min-height: 0; } .cs-go { position: absolute; right: 12px; top: 6px; min-height: 30px; padding: 6px; box-shadow: none; } .cs-msg:not(:empty) { padding: 2px 12px 6px; }
+}
