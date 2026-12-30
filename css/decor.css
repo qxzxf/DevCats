@@ -1,0 +1,53 @@
+/* Новогодний кабинет: гирлянда, календарь, полночь, ёлка. Подключается вместе с js/decor.js */
+
+/* шапка: помпон чуть живой; у того, кто починил гирлянду, вместо помпона лампочка */
+.cat .pom { transform-origin: 28px -80px; animation: dc-pom 2.6s ease-in-out infinite alternate; }
+@keyframes dc-pom { from { transform: rotate(-7deg); } to { transform: rotate(13deg); } }
+.dc-lamp .cat .pom circle { fill: #ffd12e; }
+
+/* ---------- гирлянда ---------- */
+.dc-gar { z-index: 1; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.dc-gar.under { z-index: 4; }
+.dc-gar.calm { pointer-events: none; }
+.dc-wire { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.dc-wire path { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; }
+.dc-wire path:nth-child(2) { stroke: #2f8f4a; stroke-width: 3; } .dc-wire path:nth-child(3) { stroke: #fffdf4; stroke-width: 3; stroke-dasharray: 4 8; stroke-linecap: butt; }
+.dc-wire path:nth-child(4) { stroke: #ffd12e; stroke-width: 3; stroke-linecap: butt; transition: stroke-dasharray .25s; }
+.dc-wire rect { fill: #2f6fd0; stroke: var(--ink); stroke-width: 2.5; } .dc-wire circle { fill: #e4502f; stroke: var(--ink); stroke-width: 3; }
+.dc-gar.under .dc-wire path:first-child { stroke-width: 6; }
+
+.dc-bulb { position: absolute; width: var(--b); height: calc(var(--b) * 1.5625); margin-left: calc(var(--b) / -2); pointer-events: none; transform-origin: 50% 0; transform: rotate(var(--t)); }
+.dc-bulb svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dc-bulb i { position: absolute; left: 50%; top: 62%; width: calc(var(--b) * 2.3); height: calc(var(--b) * 2.3); margin: calc(var(--b) * -1.15) 0 0 calc(var(--b) * -1.15); border-radius: 50%; background: var(--c); opacity: .2; animation: dc-tw 3.2s ease-in-out var(--w) infinite alternate; }
+@keyframes dc-tw { from { opacity: .26; } to { opacity: .06; } }
+.dc-bulb .cap { fill: #3d7367; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
+.dc-bulb .glass { fill: var(--c); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
+.dc-bulb .core { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: .75; }
+.dc-bulb .ray { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; opacity: 0; }
+.dc-bulb b { position: absolute; inset: 30% 0 0; text-align: center; font: 700 calc(var(--b) * .62)/1.3 PTN, sans-serif; color: var(--ink); }
+.dc-bulb.next { z-index: 1; } .dc-bulb.next svg, .dc-bulb.next b { animation: dc-next 1s ease-in-out infinite alternate; transform-origin: 50% 0; } .dc-bulb.next .ray { opacity: 1; } .dc-bulb.next i { opacity: .4; animation: none; }
+@keyframes dc-next { from { transform: scale(1.08); } to { transform: scale(1.26); } }
+.dc-bulb.next b:not(:empty) ~ *, .dc-bulb.next:has(b:not(:empty)) .core { opacity: 0; }
+.dc-bulb:is(.dead, .wait) i { display: none; } .dc-bulb:is(.dead, .wait) .glass { fill: color-mix(in srgb, var(--c), #4a4552 62%); } .dc-bulb:is(.dead, .wait) .core { opacity: .3; }
+.dc-bulb.burnt .glass { fill: #4a4552; } .dc-bulb.burnt .core { d: path('M10 27l5 5l2 -6l5 6'); stroke: #9a93a3; stroke-width: 2.6; opacity: 1; }
+.dc-bulb.out .glass, .dc-bulb.out .core { visibility: hidden; }
+.dc-bulb.fall { animation: dc-fall .85s cubic-bezier(.5, 0, 1, .7) forwards; }
+@keyframes dc-fall { 60% { transform: translateY(60px) rotate(160deg); opacity: 1; } 80% { transform: translate(12px, 44px) rotate(230deg); } 100% { transform: translate(22px, 66px) rotate(300deg); opacity: 0; } }
+.dc-bulb.hit svg { transform: scale(1.2); }
+.dc-note { position: absolute; z-index: 2; transform: translate(-50%, -60%); font: 700 17px/1 PTN, sans-serif; color: var(--ink); pointer-events: none; animation: dc-note .7s ease-out forwards; text-shadow: 0 0 0 #fff; -webkit-text-stroke: 4px #fffdf4; paint-order: stroke fill; }
+@keyframes dc-note { to { transform: translate(-50%, -190%); opacity: 0; } }
+
+.dc-box { position: absolute; top: 3px; height: 34px; display: flex; align-items: center; justify-content: center; gap: 2px; background: #4c5563; color: #fffdf4; border: 3px solid var(--ink); border-radius: 7px; box-shadow: inset 0 -5px 0 #343b47; padding: 0 0 4px; font-size: 18px; line-height: 1; }
+.dc-box::before { content: ''; position: absolute; inset: -6px -5px -10px; } .dc-box svg { width: 17px; height: 17px; } .dc-box:hover { background: #5b6575; } .dc-box:active { transform: translateY(2px); }
+.dc-box.sm { height: 30px; font-size: 16px; gap: 0; } .dc-box.sm svg { width: 15px; height: 15px; }
+
+.cat.dc-bob .head { animation: dc-bob var(--beat, 600ms) ease-in-out infinite alternate; }
+@keyframes dc-bob { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(2px); } }
+
+/* ночью каждая лампочка держит вокруг себя два плоских круга света */
+.night .dc-bulb i { opacity: .42; box-shadow: 0 0 0 calc(var(--b) * .5) color-mix(in srgb, var(--c), transparent 62%); animation-name: dc-twn; }
+@keyframes dc-twn { from { opacity: .5; } to { opacity: .2; } }
+.night .dc-bulb .ray { stroke: #ffe9a8; } .night .dc-note { color: #fff; -webkit-text-stroke-color: var(--ink); }
+.dc-gar.calm .dc-bulb i, .dc-gar.party .dc-bulb i { animation: none; } .dc-gar.calm .dc-bulb i { opacity: .16; } .night .dc-gar.calm .dc-bulb i { opacity: .3; }
+
+@media (prefers-reduced-motion: reduce) { .cat .pom, .dc-bulb i, .dc-bulb.next svg, .dc-bulb.next b, .cat.dc-bob .head { animation: none; } .dc-bulb.next svg, .dc-bulb.next b { transform: scale(1.18); } }

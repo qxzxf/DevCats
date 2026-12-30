@@ -269,7 +269,7 @@
   }
 
   /* setMode('exam', { focus: 1, nav: 'pass', up: 'pass', hash: 'exam', path: 'C:\\…' })
-     focus — крупный экран без клавиатуры, nav — что подсветить в меню, up — куда ведёт Esc */
+     focus — крупный экран без клавиатуры, nav — что подсветить в меню, up — куда ведёт Esc ('test/js' — с аргументом) */
   function setMode(m, o) {
     o = o || {};
     if (bye) { var f = bye; bye = null; f(); }
@@ -540,7 +540,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
     var el = e.target, field = /^(INPUT|TEXTAREA)$/.test(el.tagName) && el.type !== 'checkbox';
     if (keyFn && keyFn(e)) { e.preventDefault(); return; }
-    if (e.key === 'Escape' && mode !== 'cat') { e.preventDefault(); go(up); return; }
+    if (e.key === 'Escape' && mode !== 'cat') { e.preventDefault(); var u = up.split('/'); go(u[0], u[1]); return; }
     if (field) return;
     if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && (mode === 'cat' || mode === 'live')) { e.preventDefault(); if (!e.repeat) { click(); if (e.key === 'ArrowRight') advance(); else prev(); } return; }
     if (e.key === '/' && mode === 'cat') { e.preventDefault(); go('cats'); return; }

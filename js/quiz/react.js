@@ -2,7 +2,7 @@ Quiz.add({
   id: 'react',
   name: 'React',
   mark: 'React',
-  color: '#61dafb',
+  color: '#5fc8dd',
   levels: [
     [
       { q: ['Что увидит посетитель?', 'What does the visitor see?'],

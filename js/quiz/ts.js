@@ -2,7 +2,7 @@ Quiz.add({
   id: 'ts',
   name: 'TypeScript',
   mark: 'TS',
-  color: '#3178c6',
+  color: '#3f7fd0',
   levels: [
     [
       { q: ['Во что превратится этот код после сборки в JS?', 'What does this turn into once compiled to JS?'],

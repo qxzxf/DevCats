@@ -60,7 +60,7 @@
   }
   function play(id, lv) {
     var qs = pick(id, lv), at = 0, over = false;
-    D.setMode('quiz', { focus: 1, play: 1, nav: 'tests', up: 'test', hash: 'test/' + id, path: L(S[id].name) + ', ' + lvl(lv).toLowerCase() });
+    D.setMode('quiz', { focus: 1, play: 1, nav: 'tests', up: 'test/' + id, hash: 'test/' + id, path: L(S[id].name) + ', ' + lvl(lv).toLowerCase() });
     function bars() { D.bar([['Esc', t('quit'), function () { D.go('test', id); }]]); }
     bars(); D.setCat('stare', D.defaultCoat(id));
     D.stay(function (why) { if (over) return false; if (why === 'lang') { bars(); D.path(L(S[id].name) + ', ' + lvl(lv).toLowerCase()); draw(true); } return true; });
@@ -113,7 +113,7 @@
     var r = rec(id), ok = n >= PASS, nm = L(S[id].name), was = best(id, lv), miss = qs.filter(function (q) { return q.got !== 0; });
     if (first && n > was) { r.b[lv] = n; for (var i = 0; i < lv; i++) if (r.b[i] === undefined) r.b[i] = null; }
     if (first) { D.save(); if (ok) [523, 659, 784, 1047].forEach(function (f, i) { D.sound.tone(f, .11, { at: i * .1 }); }); }
-    D.setMode('test', { focus: 1, nav: 'tests', up: 'test', hash: 'test/' + id, path: nm + ', ' + lvl(lv).toLowerCase() });
+    D.setMode('test', { focus: 1, nav: 'tests', up: 'test/' + id, hash: 'test/' + id, path: nm + ', ' + lvl(lv).toLowerCase() });
     D.setCat(ok ? n === ASK ? 'belly' : 'loaf' : 'liquid', D.defaultCoat(id)); D.status(t('qPassed', { n: passed(), m: Object.keys(S).length * 4 }), '');
     D.stay(function (why) { if (why === 'lang') result(id, lv, qs, n); return true; });
     view.innerHTML = '<div class="scroll gres two"><div>' + (ok ? '<div class="qz-stamp"><b>' + esc(L(S[id].mark)) + '</b> ' + lvl(lv) + '</div>' : '') + '<h2>' + (ok ? n === ASK ? t('qAce') : t('qWin') : t('qLose')) + '</h2><p>' + (ok ? lv < 3 ? t('qWinText', { l: lvl(lv + 1) }) : t('qTopText') : t('qLoseText', { n: PASS })) + '</p><dl class="grows"><div><dt>' + t('result') + '</dt><dd>' + n + ' ' + t('of') + ' ' + ASK + '</dd></div></dl><p class="gothers" hidden></p></div><div>' +

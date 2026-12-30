@@ -1,134 +1,228 @@
-/* Дымовой тест в настоящем браузере: npm test */
+/* Проверка в настоящем браузере: npm test. Можно часть: node tools/test.js игры тесты */
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const { chromium } = require('playwright');
-const ROOT = path.join(__dirname, '..'), TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png' };
+const ROOT = path.join(__dirname, '..'), TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png', webp: 'image/webp' };
+const CSP = fs.readFileSync(path.join(ROOT, 'netlify.toml'), 'utf8').match(/Content-Security-Policy = "([^"]+)"/)[1]; // защита та же, что на сайте
 const srv = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split(/[?#]/)[0]).replace(/\/$/, '/index.html'));
   if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
-  r.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+  r.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream', 'content-security-policy': CSP }); fs.createReadStream(f).pipe(r);
 });
+const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
 
 (async () => {
   await new Promise(r => srv.listen(0, r));
   const U = `http://localhost:${srv.address().port}/`, b = await chromium.launch(), errors = [];
-  const open = async (hash, o = {}) => {
-    const c = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU', acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], ...o });
-    const p = await c.newPage(); p.setDefaultTimeout(5000);
-    p.on('pageerror', e => errors.push(e.message));
-    await p.goto(U + hash); await p.waitForSelector('#cat svg'); return p;
+  /* open('exam/37', { mem: {…}, ny: 1, en: 1, w: 390, h: 664, date: '2027-01-02T12:00' }) */
+  const open = async (hash = '', o = {}) => {
+    const w = o.w || 1440, h = o.h || 900, touch = Math.min(w, h) < 700;
+    const c = await b.newContext({ viewport: { width: w, height: h }, locale: o.en ? 'en-US' : 'ru-RU', hasTouch: touch, isMobile: touch, timezoneId: 'Europe/Moscow', acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], reducedMotion: o.still ? 'reduce' : 'no-preference' });
+    await c.addInitScript(m => { if (!localStorage.devcats2) localStorage.devcats2 = m; }, JSON.stringify({ night: false, ...o.mem }));
+    const p = await c.newPage(); p.setDefaultTimeout(8000);
+    p.on('pageerror', e => errors.push((hash || 'главная') + ': ' + e.message));
+    p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push((hash || 'главная') + ': ' + m.text()); });
+    if (o.date) await p.clock.setFixedTime(new Date(o.date));
+    if (o.before) await o.before(p);
+    await p.goto(U + '?ny=' + (o.ny || 0) + (hash ? '#' + hash : '')); await p.waitForSelector('#cat svg'); return p;
   };
+  const clip = p => p.evaluate(() => navigator.clipboard.readText());
+  const wide = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+
   const T = {
-    async 'фразы влезают на всех экранах'() {
-      const sizes = [[1440, 900], [1024, 640], [390, 664], [320, 568]];
-      await Promise.all(sizes.flatMap(([width, height]) => ['ru-RU', 'en-US'].map(async locale => {
-        const p = await open('', { viewport: { width, height }, locale, reducedMotion: 'reduce' });
-        const bad = await p.evaluate(async () => {
-          const bad = [];
-          for (const f of Content.PHRASES) {
-            history.replaceState(null, '', '#' + f.id + '/ginger'); dispatchEvent(new Event('hashchange'));
-            const box = document.querySelector('.phrase').getBoundingClientRect(), q = document.querySelector('.phrase p'), r = q.getBoundingClientRect();
-            if (r.bottom > box.bottom + 1 || r.top < box.top + 14 || q.scrollWidth > box.width) bad.push(f.id);
-          }
-          if (document.documentElement.scrollWidth > innerWidth) bad.push('горизонтальная прокрутка');
-          return bad;
-        });
-        assert.ok(!bad.length, `${width}x${height} ${locale}: ${bad}`);
-      })));
+    async 'фразы: влезают на всех экранах'() {
+      const sizes = [[1440, 900], [1024, 640], [390, 664], [320, 568], [844, 390]];
+      await Promise.all(sizes.map(async ([w, h]) => {
+        for (const en of [0, 1]) {
+          const p = await open('', { w, h, en, still: 1 });
+          const bad = await p.evaluate(() => {
+            const bad = [];
+            for (const f of Content.PHRASES) {
+              DevCats.showCat(f.id);
+              const box = document.querySelector('.phrase').getBoundingClientRect(), q = document.querySelector('.phrase p'), r = q.getBoundingClientRect();
+              if (r.bottom > box.bottom + 1 || r.top < box.top + 14 || q.scrollWidth > box.width) bad.push(f.id);
+            }
+            return bad;
+          });
+          assert.ok(!bad.length, `${w}x${h} ${en ? 'en' : 'ru'}: ${bad}`); assert.ok(await wide(p) <= 0, `${w}x${h}: страница шире экрана`);
+          await p.context().close();
+        }
+      }));
     },
-    async 'пробел листает, сердечко вешает на стену и переживает перезагрузку'() {
-      const p = await open(''); const h = new Set();
-      for (let i = 0; i < 12; i++) { await p.keyboard.press('Space'); h.add(await p.evaluate(() => location.hash.split('/')[0])); }
-      assert.equal(h.size, 12, 'фразы не повторяются');
+    async 'коты: пробел, стрелки, назад, стена переживает перезагрузку'() {
+      const p = await open(); const h = [];
+      for (let i = 0; i < 12; i++) { await p.keyboard.press('Space'); h.push(await p.evaluate(() => location.hash)); }
+      assert.equal(new Set(h.map(x => x.split('/')[0])).size, 12, 'фразы не повторяются');
+      await p.keyboard.press('ArrowLeft'); await p.waitForFunction(x => location.hash === x, h[10]);
+      await p.goBack(); await p.waitForFunction(x => location.hash === x, h[9]);
+      await p.keyboard.press('ArrowRight'); assert.ok(!h.includes(await p.evaluate(() => location.hash)));
       await p.click('#kHit'); await p.reload(); await p.waitForSelector('.pin');
-      await p.keyboard.press('7'); assert.equal(await p.locator('.wall li').count(), 1);
+      await p.keyboard.press('7'); await p.waitForSelector('.wall'); assert.equal(await p.locator('.wall li').count(), 1);
       await p.click('.wall .rm'); assert.equal(await p.locator('.pin').count(), 0);
     },
-    async 'экзамен, паспорт, вызов другу'() {
-      const p = await open('#exam/37'); assert.match(await p.textContent('.scroll p'), /37 из 50/);
-      for (let i = 0; i < 50; i += 2) await p.locator('.exam label').nth(i).click();
-      assert.match(await p.textContent('.examfoot output'), /^25 /);
-      await p.click('[data-a=done]'); assert.match(await p.getAttribute('#passCanvas', 'aria-label'), /Матёрый/);
-      const [d] = await Promise.all([p.waitForEvent('download'), p.click('#passShare')]);
-      assert.ok(fs.statSync(await d.path()).size > 50000);
-      await p.waitForFunction(() => navigator.clipboard.readText().then(s => /exam\.html#25/.test(s)));
+    async 'коты: темы и поиск'() {
+      const p = await open(); await p.click('#statR'); await p.waitForSelector('.ct-topics');
+      const n = await p.evaluate(() => { const T = Content.TOPICS, all = Object.keys(T).flatMap(k => T[k].ids); return [all.length, new Set(all).size, Content.PHRASES.length, all.filter(i => !DevCats.byId(i)).length]; });
+      assert.deepEqual(n, [n[2], n[2], n[2], 0], 'каждая фраза ровно в одной теме');
+      await p.fill('.ct-find input', 'ревью'); await p.waitForSelector('.ct-list'); assert.ok(await p.locator('.ct-list li').count() >= 3);
+      await p.fill('.ct-find input', 'щщщ'); await p.waitForFunction(() => /нет/.test(document.querySelector('.ct-out').textContent));
+      await p.fill('.ct-find input', ''); await p.click('[data-t=git]');
+      for (let i = 0; i < 6; i++) { assert.ok(await p.evaluate(() => Content.TOPICS.git.ids.includes(location.hash.slice(1).split('/')[0]))); await p.keyboard.press('Space'); }
+      assert.match(await p.textContent('#statR'), /Git/);
     },
-    async 'GitHub: паспорт, нет такого, пусто, лимит'() {
-      const p = await open('#github');
+    async 'паспорт: экзамен, вызов другу, визы, картинка'() {
+      const p = await open('exam/12', { mem: { quiz: { js: { b: [5, 5, 4], s: [] }, git: { b: [null, 4], s: [] }, sql: { b: [3], s: [] } } } });
+      assert.match(await p.textContent('.scroll p'), /12 из 50/);
+      for (let i = 0; i < 50; i += 2) await p.locator('.exam label').nth(i).click();
+      assert.match(await p.textContent('.examfoot output'), /^25 /); assert.match(await p.textContent('#statL'), /12/);
+      await p.click('[data-a=done]'); await p.waitForSelector('#passport[open]');
+      const label = await p.getAttribute('#passCanvas', 'aria-label'); assert.match(label, /Матёрый/); assert.match(label, /JS/); assert.doesNotMatch(label, /SQL/);
+      await p.click('#passShare'); await p.waitForSelector('#toast.acts.on'); await p.locator('#toast button').first().click();
+      await p.waitForFunction(() => navigator.clipboard.readText().then(s => /exam\.html#25/.test(s)));
+      const [d] = await Promise.all([p.waitForEvent('download'), (async () => { await p.click('#passShare'); await p.waitForFunction(() => document.querySelectorAll('#toast.on button').length === 2); await p.locator('#toast button').nth(1).click(); })()]);
+      assert.ok(fs.statSync(await d.path()).size > 50000);
+    },
+    async 'паспорт: GitHub, нет такого, пусто, лимит'() {
+      const p = await open('github');
       const item = (d, m) => ({ commit: { author: { date: d }, message: m } });
       let reply = { json: { items: [item('2024-05-11T02:10:00.000+03:00', 'fix'), item('2024-05-11T03:10:00.000+03:00', 'fix again <b>'), item('2024-05-13T12:10:00.000+03:00', 'Add parser')] } };
       await p.route('https://api.github.com/**', r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, ...reply }));
       const go = async () => { await p.fill('.ghform input', 'octocat'); await p.click('.ghform .dos'); };
-      await go(); await p.waitForSelector('#passport[open]');
+      await p.waitForSelector('.ghform'); await go(); await p.waitForSelector('#passport[open]');
       const label = await p.getAttribute('#passCanvas', 'aria-label');
       assert.match(label, /Ночной тыгыдык/); assert.match(label, /67%/); await p.click('#passClose');
       for (const [r, re] of [[{ status: 422, json: {} }, /нет/], [{ json: { items: [] } }, /не нашлось/], [{ status: 403, json: {} }, /подождать/]]) {
         reply = r; await go(); await p.waitForFunction(s => new RegExp(s).test(document.querySelector('.err').textContent), re.source);
       }
     },
-    async 'живые коты: фото, открытка, ошибка сети'() {
-      const p = await open(''); const png = fs.readFileSync(path.join(ROOT, 'c/vim.png')); let up = true;
-      await p.route('https://api.thecatapi.com/**', r => up ? r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: [{ url: 'https://cdn2.thecatapi.com/images/abc.png' }] }) : r.abort());
-      await p.route('https://cdn2.thecatapi.com/**', r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'image/png', body: png }));
-      await p.keyboard.press('6'); await p.waitForSelector('.live img');
-      const [d] = await Promise.all([p.waitForEvent('download'), p.click('#kShare')]); assert.ok(fs.statSync(await d.path()).size > 10000);
-      await p.click('#kHit'); await p.waitForSelector('.pin img');
-      up = false; await p.click('#kNext'); await p.waitForFunction(() => /не отвечают/.test(document.querySelector('.wait')?.textContent));
+    async 'живые: все фото одного размера, подписи на месте, кадр не прыгает'() {
+      const list = await (async () => { const p = await open('live'); await p.waitForSelector('.lv-pic img'); const l = await p.evaluate(() => Photos.map(x => ({ id: x.id, bad: x.phrases.filter(i => !DevCats.byId(i)), n: x.phrases.length, alt: x.alt.length, by: !!x.author && /^https:/.test(x.source) }))); await p.context().close(); return l; })();
+      assert.ok(list.length > 60, 'мало фото: ' + list.length); assert.equal(new Set(list.map(x => x.id)).size, list.length);
+      for (const x of list) { assert.ok(!x.bad.length && x.n && x.alt === 2 && x.by, 'фото ' + x.id + ': ' + JSON.stringify(x)); assert.ok(fs.existsSync(path.join(ROOT, 'live', x.id + '.webp')), 'нет файла ' + x.id); }
+      const extra = fs.readdirSync(path.join(ROOT, 'live')).filter(f => !list.some(x => x.id + '.webp' === f)); assert.ok(!extra.length, 'лишние файлы: ' + extra);
+      await Promise.all([[1440, 900], [390, 664], [844, 390]].map(async ([w, h]) => {
+        const p = await open('live', { w, h }); const boxes = new Set();
+        for (let i = 0; i < 10; i++) {
+          await p.waitForFunction(() => { const i = document.querySelector('.lv-pic img'); return i && i.complete && i.naturalWidth; });
+          const s = await p.evaluate(() => { const i = document.querySelector('.lv-pic img'), r = i.getBoundingClientRect(), v = document.querySelector('#view').getBoundingClientRect(), q = document.querySelector('.lv-word p').getBoundingClientRect(); return { n: i.naturalWidth + 'x' + i.naturalHeight, box: [r.x, r.y, r.width, r.height].map(Math.round).join(), in: r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom && q.right <= v.right + 1 && q.bottom <= v.bottom + 1 }; });
+          assert.equal(s.n, '960x720'); assert.ok(s.in, `${w}x${h}: вылезло`); boxes.add(s.box); await p.click('[data-a=next]');
+        }
+        assert.equal(boxes.size, 1, `${w}x${h}: кадр прыгает ${[...boxes]}`); await p.context().close();
+      }));
+      const p = await open('live'); await p.click('[data-a=hit]'); await p.waitForSelector('.pin img'); const was = await p.evaluate(() => location.hash); await p.click('[data-a=next]'); await p.goBack(); await p.waitForFunction(h => location.hash === h, was);
     },
-    async 'markdown, картинка и ссылки ведут на существующие файлы'() {
-      const p = await open('#merge-conflict/tux'); await p.click('#kMd');
-      const md = await p.evaluate(() => navigator.clipboard.readText()); assert.match(md, /c\/merge-conflict\.png\)\]\(.*c\/merge-conflict\.html\)$/);
-      const ids = await p.evaluate(() => Content.PHRASES.map(f => f.id).concat('exam'));
-      for (const i of ids) for (const d of ['c/', 'c/en/']) for (const x of ['.png', '.html']) assert.ok(fs.existsSync(path.join(ROOT, d + i + x)), d + i + x);
-      await p.goto(U + 'c/en/legacy.html#black'); await p.waitForFunction(() => location.hash === '#legacy/black' && document.querySelector('#cat svg'));
+    async 'ссылки: markdown и страницы для мессенджеров'() {
+      const p = await open('merge-conflict/tux'); await p.click('#kMd');
+      assert.match(await clip(p), /c\/merge-conflict\.png\)\]\(.*c\/merge-conflict\.html\)$/);
+      const cats = await p.evaluate(() => Content.PHRASES.map(f => f.id).concat('exam')), own = cats.concat(ids('js/games').map(i => 'play-' + i), ids('js/quiz').map(i => 'test-' + i));
+      const live = fs.readdirSync(path.join(ROOT, 'live')).map(f => 'live-' + f.replace('.webp', '')), miss = [];
+      for (const d of ['c/', 'c/en/']) { for (const i of own) for (const x of ['.png', '.html']) if (!fs.existsSync(path.join(ROOT, d + i + x))) miss.push(d + i + x); for (const i of live) if (!fs.existsSync(path.join(ROOT, d + i + '.html'))) miss.push(d + i); }
+      assert.ok(!miss.length, `нет страниц (${miss.length}), нужен npm run share: ${miss.slice(0, 6)}`);
+      const to = async (from, hash, sel) => { await p.goto(U + from); await p.waitForFunction(([h, s]) => location.hash === h && document.querySelector(s), [hash, sel]); };
+      await to('c/en/legacy.html#black', '#legacy/black', '#cat svg'); await to('c/play-case.html', '#play/case', '.gintro'); await to('c/test-js.html', '#test/js', '.qz-lv');
+      const f = live[0].slice(5), id = await p.evaluate(async f => { await DevCats.load(['js/photos.js']); return DevCats.photo(f).phrases[1] || DevCats.photo(f).phrases[0]; }, f); await to(`c/live-${f}.html#${id}`, `#live/${f}/${id}`, '.lv-pic img');
       await p.goto(U + 'c/exam.html#12'); await p.waitForFunction(() => /12 из 50/.test(document.querySelector('.scroll p')?.textContent));
     },
-    async 'дело дня: решается, одинаково у всех, сохраняется'() {
-      const p = await open('#case'), q = await open('#case');
-      assert.equal(await p.innerHTML('.lineup'), await q.innerHTML('.lineup'));
-      while (await p.locator('[data-more]').isVisible()) await p.click('[data-more]');
-      for (let i = 0; i < 8 && !await p.locator('.lineup .yes').count(); i++) await p.locator('.lineup button').nth(i).click();
-      assert.equal(await p.locator('.lineup .yes').count(), 1);
-      await p.click('[data-more]'); assert.match(await p.evaluate(() => navigator.clipboard.readText()), /№\d+: (🔍)+.*✅\n.*#case/);
-      await p.reload(); await p.waitForSelector('.lineup .yes'); assert.match(await p.textContent('#statR'), /Новое дело через/);
+    async 'игры: каждая открывается, начинается, живёт на телефоне, ставит на паузу и выходит'() {
+      const games = ids('js/games');
+      for (const [w, h, en] of [[390, 664, 0], [1366, 768, 1], [844, 390, 0]]) await Promise.all(games.map(async id => {
+        const p = await open('play/' + id, { w, h, en }); await p.waitForSelector('.gintro .big'); assert.ok(await p.locator('.grules li').count() >= 2, id + ': нет правил');
+        await p.click('.gintro .big'); await p.waitForSelector('.gbox'); await p.waitForTimeout(900);
+        const s = await p.evaluate(() => { const g = document.querySelector('.gbox'), v = document.querySelector('#view').getBoundingClientRect(), r = g && g.getBoundingClientRect(); return { on: !!g && g.childElementCount > 0, in: !!r && r.right <= v.right + 1 && r.bottom <= v.bottom + 1, wide: document.documentElement.scrollWidth - innerWidth }; });
+        assert.ok(s.on && s.in && s.wide <= 0, `${id} ${w}x${h}: ${JSON.stringify(s)}`);
+        await p.keyboard.press('F1'); await p.waitForSelector('.gpause'); await p.locator('.gpause [data-p=on]').click(); assert.equal(await p.locator('.gpause').count(), 0, id);
+        await p.locator('#fbar button').first().click(); if (await p.locator('.gpause').count()) await p.click('[data-p=out]'); await p.waitForSelector('.glist'); await p.context().close();
+      }));
     },
-    async 'зал: вход по паспорту, погладить, рыбка, пока тебя не было, выход'() {
-      const p = await open(''); let days = 1, got = {}, last; const calls = [];
-      const other = { id: 'aaaaaaaaaaaa', t: 1, score: 33, coat: 'black', days: 8, p: 2, f: 1 };
-      await p.route('**/api/hall', r => {
+    async 'игры: итог, рекорд, серия, поделиться'() {
+      const p = await open('play/case'); await p.click('.big'); await p.waitForSelector('.gbox');
+      await p.evaluate(() => Play.now().api.end({ score: 2, title: ['Готово', 'Done'], marks: '🟩', rows: [] })); await p.waitForSelector('.gres');
+      assert.match(await p.textContent('.gres'), /1 день/); await p.click('[data-a=share]'); assert.match(await clip(p), /DevCats, .*🟩.*play-case\.html$/s);
+      assert.ok(await p.evaluate(() => DevCats.mem.play.today.n === 1)); await p.reload(); await p.waitForSelector('.gres'); // задача дня второй раз не начинается
+      await p.click('[data-a=list]'); await p.waitForSelector('.glist'); assert.equal(await p.locator('.gcard em.ok').count(), 1);
+    },
+    async 'игры: дело раскрывается, у всех одинаковое, ход сохраняется'() {
+      const o = { date: '2027-02-03T12:00' }, text = async p => { await p.click('.big'); await p.waitForSelector('.cs-list'); return p.textContent('.cs-list'); };
+      const p = await open('play/case', o), q = await open('play/case', o); assert.equal(await text(p), await text(q));
+      await p.locator('.cs-cat').first().click(); await p.click('.cs-go');
+      if (await p.locator('.cs-cat.no').count()) { await p.reload(); await p.click('.big'); assert.equal(await p.locator('.cs-cat.no').count(), 1); }
+      for (let i = 1; i < 7 && !await p.locator('.gres').count(); i++) { const c = p.locator('.cs-cat:not(.no)').first(); if (!await c.count()) break; await c.click(); await p.click('.cs-go'); await p.waitForTimeout(300); }
+      await p.waitForSelector('.gres'); assert.equal(await p.locator('.cs-why .lie').count(), 1, 'лжец ровно один');
+    },
+    async 'тесты: у каждого стека все уровни проходятся'() {
+      const all = ids('js/quiz');
+      await Promise.all([0, 1, 2, 3].map(async w => {
+        const p = await open('tests', { w: 390, h: 664, en: w % 2 }); await p.waitForSelector('.qz-list');
+        for (let i = w; i < all.length; i += 4) for (const lv of [0, 1, 2, 3]) {
+          await p.evaluate(id => DevCats.go('test', id), all[i]); await p.waitForSelector(`.qz-lv [data-l="${lv}"]`); await p.click(`[data-l="${lv}"]`);
+          for (let n = 0; n < 5; n++) {
+            await p.waitForSelector('.qz-body h2'); const over = await p.evaluate(() => { const v = document.querySelector('.qz-body'); return v.scrollWidth - v.clientWidth; }); assert.ok(over <= 0, `${all[i]} ${lv}: вопрос шире экрана`);
+            await p.evaluate(ids => { const b = [...document.querySelectorAll('.qz-body [data-o="0"]')][0]; if (b) return b.click(); const h = document.querySelector('.qz-body h2').textContent; for (const l of ids) for (const q of l) if (q.line && (q.q[0] === h || q.q[1] === h) && q.code.split('\n').every((x, i) => document.querySelector(`[data-n="${i + 1}"]`)?.textContent.trim() === x.trim())) return document.querySelector(`[data-n="${q.line}"]`).click(); }, await p.evaluate(id => window.__bank ? window.__bank[id] : null, all[i]) || await bank(all[i]));
+            await p.waitForSelector('.qz-foot:not([hidden])'); assert.equal(await p.locator('.qz-foot b.ok').count(), 1, `${all[i]} уровень ${lv}: верный ответ не засчитан`); await p.click('.qz-foot .dos');
+          }
+          await p.waitForSelector('.qz-stamp');
+        }
+        await p.context().close();
+      }));
+    },
+    async 'тесты: ошибки разобраны, назад и язык'() {
+      const p = await open('test/js'); await p.click('[data-l="0"]');
+      for (let n = 0; n < 5; n++) { await p.waitForSelector('.qz-body button'); const bad = p.locator('.qz-body [data-o="1"]'); if (await bad.count()) await bad.click(); else await p.locator('.qz-body button:not([disabled])').first().click(); if (n === 1) { await p.click('#kLang'); await p.waitForSelector('.qz-foot:not([hidden])'); await p.click('#kLang'); } await p.click('.qz-foot .dos'); }
+      await p.waitForSelector('.gres'); assert.equal(await p.locator('.qz-stamp').count(), 0); assert.ok(await p.locator('.qz-miss li').count() >= 3);
+      await p.keyboard.press('Escape'); await p.waitForSelector('.qz-lv'); await p.keyboard.press('Escape'); await p.waitForSelector('.qz-list');
+    },
+    async 'зал: вход, погладить, рыбка, пока тебя не было, выход'() {
+      let days = 1, got = {}, last; const calls = [], other = { id: 'aaaaaaaaaaaa', t: 1, score: 33, coat: 'black', days: 8, p: 2, f: 1, v: ['js3', 'zz1', 'sql9'] };
+      const p = await open('exam', { mem: { quiz: { git: { b: [4], s: [] } } }, before: p => p.route('**/api/hall', r => {
         if (r.request().method() === 'GET') return r.fulfill({ json: { total: 2, top: [other], fresh: [other, { ...other, id: 'bbbbbbbbbbbb', score: 3, days: 1 }] } });
         last = r.request().postDataJSON(); calls.push(last.a);
         if (last.a === 'fish') return r.fulfill({ json: { ok: 1, left: 2 } });
         return r.fulfill({ json: { days, got, ok: 1 } });
-      });
-      await p.keyboard.press('4'); await p.click('.center .dos'); await p.waitForSelector('.exam');
-      await p.locator('.exam label').first().click(); await p.click('[data-a=done]'); await p.click('#passHall');
-      await p.waitForSelector('.mine'); assert.equal(await p.locator('.pcard').count(), 2);
-      assert.deepEqual(Object.keys(last).sort(), ['a', 'coat', 'id', 'key', 'score'], 'на сервер уходит только это');
+      }) });
+      await p.waitForSelector('.exam'); await p.locator('.exam label').first().click(); await p.click('[data-a=done]'); await p.click('#passHall');
+      await p.waitForSelector('.mine'); assert.equal(await p.locator('.pcard').count(), 2); assert.match(await p.locator('.pcard .vs').first().textContent(), /^JS [^,]+$/, 'чужие коды виз отсеяны');
+      assert.deepEqual(Object.keys(last).sort(), ['a', 'coat', 'id', 'key', 'score', 'v'], 'на сервер уходит только это'); assert.deepEqual(last.v, ['git0']);
       await p.click('.pcard[data-id=aaaaaaaaaaaa] [data-pet]'); await p.waitForSelector('[data-pet][disabled]'); await p.click('.pcard[data-id=aaaaaaaaaaaa] [data-fish]');
-      await p.waitForFunction(() => /: 2/.test(statR.textContent));
+      await p.waitForFunction(() => /2/.test(statR.textContent));
       days = 3; got = { [new Date().toISOString().slice(0, 10)]: [4, 1] };
       await p.reload(); await p.waitForFunction(() => /погладили 4, рыбок 1.*бубенчик/.test(toast.textContent));
-      await p.keyboard.press('4'); await p.click('[data-leave]'); await p.waitForSelector('.center .dos'); assert.ok(calls.includes('leave'));
+      await p.keyboard.press('5'); await p.click('[data-leave]'); assert.ok(!calls.includes('leave'), 'сначала переспросить'); await p.click('[data-leave]'); await p.waitForSelector('[data-in]'); assert.ok(calls.includes('leave'));
     },
-    async 'баг ловится, лазер ведёт кота'() {
-      const c = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU' }), p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message));
-      await p.clock.install(); await p.goto(U + '#vim/black'); await p.waitForSelector('#cat svg'); await p.clock.runFor(37000);
+    async 'стол: баг ловится, лазер ведёт кота'() {
+      const c = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push(e.message));
+      await p.clock.install(); await p.goto(U + '?ny=0#vim/black'); await p.waitForSelector('#cat svg'); await p.clock.runFor(37000);
       await p.locator('.crawler').first().dispatchEvent('click'); assert.match(await p.textContent('#toast'), /Баг пойман|два/);
       await p.click('#laser'); await p.mouse.move(200, 300); assert.match(await p.locator('#cat .head').first().getAttribute('style'), /rotate\(-16/);
     },
-    async 'свет, питание, утка, язык, погладить'() {
-      const p = await open('#vim/tabby'); await p.click('#light'); assert.ok(await p.evaluate(() => room.classList.contains('night')));
-      await p.click('#power'); await p.waitForSelector('.room.off'); await p.click('#power'); assert.equal(await p.locator('.room.off').count(), 0);
-      await p.click('#duck'); assert.match(await p.textContent('#toast'), /Кря/);
+    async 'стол: свет, питание, утка, язык, погладить, пасхалка'() {
+      const p = await open('vim/tabby'); await p.click('#light'); assert.ok(await p.evaluate(() => room.classList.contains('night')));
+      await p.click('#power'); await p.waitForSelector('.room.off'); await p.click('#screen'); assert.equal(await p.locator('.room.off').count(), 0);
+      await p.click('#duck'); assert.match(await p.textContent('#toast'), /\S/);
       const r = await p.locator('#cat .head').first().boundingBox();
       for (let i = 0; i < 24; i++) await p.mouse.move(r.x + r.width / 2 + (i % 2 ? 22 : -22), r.y + r.height / 2);
-      await p.waitForSelector('.cat.purr');
+      await p.waitForSelector('.cat.purr'); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await p.waitForSelector('.bubble.on');
       await p.click('#kLang'); assert.equal(await p.getAttribute('html', 'lang'), 'en'); assert.match(await p.textContent('#kNext'), /Next cat/);
       await p.keyboard.type('sudo'); assert.match(await p.textContent('.phrase'), /sudoers/);
+    },
+    async 'экраны: ни один режим не шире телефона'() {
+      await Promise.all([[320, 568], [390, 664], [844, 390], [820, 1180]].map(async ([w, h]) => {
+        for (const en of [0, 1]) {
+          const p = await open('', { w, h, en });
+          for (const m of ['cat', 'games', 'tests', 'pass', 'exam', 'github', 'hall', 'live', 'wall', 'cats', 'exit']) {
+            await p.evaluate(m => DevCats.go(m), m); await p.waitForFunction(m => DevCats.mode() === m, m); await p.waitForTimeout(80);
+            const s = await p.evaluate(() => { const v = view.getBoundingClientRect(), out = [...view.querySelectorAll('button,h2,p,li')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > v.right + 1.5 || r.left < v.left - 1.5); }).slice(0, 3).map(e => e.tagName + ' ' + e.textContent.slice(0, 30)); return [document.documentElement.scrollWidth - innerWidth, out]; });
+            assert.ok(s[0] <= 0 && !s[1].length, `${w}x${h} ${en ? 'en' : 'ru'} ${m}: ${JSON.stringify(s)}`);
+          }
+          await p.context().close();
+        }
+      }));
     }
   };
-  const res = await Promise.allSettled(Object.entries(T).map(async ([n, f]) => { try { await f(); console.log('ok   ' + n); } catch (e) { console.log('FAIL ' + n + '\n     ' + e.message.split('\n').slice(0, 12).join('\n     ')); throw e; } }));
-  if (errors.length) console.log('Ошибки на странице:', errors);
-  await b.close(); srv.close();
-  process.exit(errors.length || res.some(r => r.status === 'rejected') ? 1 : 0);
+  async function bank(id) { let s; new Function('Quiz', fs.readFileSync(path.join(ROOT, 'js/quiz', id + '.js'), 'utf8'))({ add: x => { s = x; } }); return s.levels; }
+
+  const only = process.argv.slice(2), run = Object.entries(T).filter(([n]) => !only.length || only.some(o => n.startsWith(o)));
+  let fail = 0, at = 0; const t0 = Date.now();
+  await Promise.all([0, 1, 2, 3].map(async () => { while (at < run.length) { const [n, f] = run[at++], t = Date.now(); try { await f(); console.log(`ok   ${n} (${((Date.now() - t) / 1000).toFixed(0)} с)`); } catch (e) { fail++; console.log('FAIL ' + n + '\n     ' + e.message.split('\n').slice(0, 12).join('\n     ')); } } }));
+  if (errors.length) console.log('Ошибки на странице:', [...new Set(errors)].slice(0, 20));
+  console.log(((Date.now() - t0) / 1000).toFixed(0) + ' с'); await b.close(); srv.close();
+  process.exit(errors.length || fail ? 1 : 0);
 })();

@@ -97,7 +97,9 @@
     phones: function () { return stroke('M-60 6Q-60 -66 0 -66Q60 -66 60 6', INK, 14) + stroke('M-60 6Q-60 -66 0 -66Q60 -66 60 6', '#4c5563', 6) + k5('M-74 -10q18 -4 18 6v22q0 10 -18 6z', '#e4502f') + k5('M74 -10q-18 -4 -18 6v22q0 10 18 6z', '#e4502f'); },
     crown: function () { return k5('M-28 -40L-34 -76L-15 -58L0 -84L15 -58L34 -76L28 -40Q0 -48 -28 -40Z', '#ffd12e') + '<circle cx="0" cy="-54" r="5" fill="#d4223c"/>'; },
     glasses: function () { return '<g fill="#fff" fill-opacity=".3" stroke="' + INK + '" stroke-width="5"><circle cx="-25" cy="5" r="20"/><circle cx="25" cy="5" r="20"/><path d="M-5 3q5 -5 10 0M-45 2l-14 -5M45 2l14 -5" fill="none"/></g>'; },
-    bow: function () { return '<g transform="translate(36 -46) rotate(24)">' + k5('M0 0L-24 -14V14ZM0 0L24 -14V14Z', '#ff5f8f') + '<circle r="7" fill="#ff5f8f" stroke="' + INK + '" stroke-width="4.5"/></g>'; }
+    bow: function () { return '<g transform="translate(36 -46) rotate(24)">' + k5('M0 0L-24 -14V14ZM0 0L24 -14V14Z', '#ff5f8f') + '<circle r="7" fill="#ff5f8f" stroke="' + INK + '" stroke-width="4.5"/></g>'; },
+    /* колпак сидит между ушами, кончик завален над правым: ни ухо, ни глаза не закрыты */
+    santa: function () { return k5('M-24 -44C-23 -64 -13 -87 6 -88C18 -89 28 -85 35 -77C25 -78 19 -72 20 -62Q21 -52 24 -44Z', '#d4223c') + stroke('M20 -63q-7 -8 -15 -9', '#8f1528', 3.5) + '<g class="pom"><circle cx="38" cy="-75" r="9" fill="#fffdf4" stroke="' + INK + '" stroke-width="4.5"/></g>' + stroke('M-23 -41Q0 -50 23 -41', INK, 19) + stroke('M-23 -41Q0 -50 23 -41', '#fffdf4', 10); }
   };
   var wear = null; // достаётся первой нарисованной голове
 
