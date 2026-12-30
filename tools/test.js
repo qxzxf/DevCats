@@ -160,6 +160,27 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       await p.waitForSelector('.gres'); assert.ok(await p.locator('.oc-log').count() >= 1, 'нет журнала'); assert.match(await p.textContent('.gres'), /Решений принято/);
       assert.match(await p.textContent('#statL'), /Рекорд: \d+ час/); await p.click('[data-a=list]'); await p.waitForSelector('.glist'); assert.equal(await p.locator('.gcard em', { hasText: /\d+ час/ }).count(), 1);
     },
+    async 'игры: слово ловится с третьей попытки и улетает с шестой'() {
+      await Promise.all([[390, 664, 0, 1], [1366, 768, 1, 0]].map(async ([w, h, en, win]) => {
+        const p = await open('play/word', { w, h, en }); await p.click('.big'); await p.waitForSelector('.wd-keys');
+        const [ans, bad] = await p.evaluate(l => { const k = Play.games.word.lab, d = DevCats.day(), a = k.pick(l, d).w; return [a, Array.from({ length: 30 }, (x, i) => k.pick(l, d + 40 + i).w).filter(w => w !== a).slice(0, 6)]; }, en ? 'en' : 'ru');
+        for (const word of win ? bad.slice(0, 2).concat(ans) : bad) {
+          for (const c of word) if (w < 700) await p.locator(`.wd-keys [data-k="${c === 'ъ' ? 'ь' : c}"]`).tap(); else await p.keyboard.press(c);
+          if (w < 700) await p.locator('.wd-keys [data-k="<"]').tap(); else await p.keyboard.press('Enter'); await p.waitForTimeout(850);
+        }
+        await p.waitForSelector('.gres', { timeout: 6000 }); const t = (await p.textContent('.gres')).replace(/\u0301/g, ''); assert.match(t, win ? /Поймано на тесте/ : /Escaped to production/); assert.ok(t.includes(ans), 'в итоге нет слова'); assert.ok(await p.locator('.wd-card p').count());
+      }));
+    },
+    async 'игры: кота можно не разбудить, а можно и троих'() {
+      await Promise.all([[390, 664, 0, 1], [1366, 768, 1, 0]].map(async ([w, h, en, win]) => {
+        const p = await open('play/mines', { w, h, en }); await p.click('.big'); await p.waitForSelector('.mn-c');
+        const P = await p.evaluate(() => { const g = Play.games.mines, z = g.plan(DevCats.day()), q = g.lab.make(DevCats.rng('mines:' + DevCats.day()), z[0], z[1], z[2], z[3]); return { n: q.n, cat: [...q.cat], at: q.at, tail: q.tail }; });
+        const tap = async i => { const b = await p.locator(`.mn-c[data-i="${i}"]`).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; if (w < 700) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y); await p.waitForTimeout(60); };
+        await tap(P.at);
+        for (let i = 0, k = 0; i < P.n; i++) if (win ? !P.cat[i] && !await p.locator(`.mn-c.mn-on[data-i="${i}"]`).count() : P.cat[i] && i !== P.tail && k++ < 3) { await tap(i); if (!win) await p.waitForTimeout(500); }
+        await p.waitForSelector('.gres', { timeout: 9000 }); assert.match(await p.textContent('.gres'), win ? /Никто не проснулся.*10 из 10/ : /took prod down.*What gave them away/);
+      }));
+    },
     async 'тесты: у каждого стека все уровни проходятся'() {
       const all = ids('js/quiz');
       await Promise.all([0, 1, 2, 3].map(async w => {

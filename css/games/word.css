@@ -1,0 +1,68 @@
+/* Слово не воробей */
+.wd { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: var(--top) 0 2px; --hit: #54fc54; }
+.wd-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.wd-grid { position: relative; flex: none; margin: auto 0; display: flex; flex-direction: column; gap: var(--g); }
+.wd-row { display: flex; gap: var(--g); height: var(--c); }
+.wd-env { width: calc(var(--env) - var(--g)); align-self: flex-end; display: flex; justify-content: flex-end; padding-right: 4px; color: var(--vga-cyan); line-height: 16px; }
+.wd-row.was .wd-env { color: #8a8ae6; } .wd-row.on .wd-env { color: var(--vga-yellow); }
+.wd-row b, .wd-path b, .wd-know b { font-weight: 400; display: grid; place-items: center; text-transform: uppercase; position: relative; line-height: 1; border: 2px solid #3c3cc4; }
+.wd-row b { width: var(--c); height: var(--c); font-size: var(--f); color: #fff; }
+.wd-row.on b { border-color: var(--vga-cyan); } .wd-row.on b.next, .wd-row.on b.typed { border-color: #fff; } .wd-row.on b.typed { animation: wd-pop .12s; }
+/* три состояния различаются формой: заливка, рамка с уголком, черта за тусклой буквой */
+.wd b.s2, .wd-path b.s2 { background: var(--hit); border-color: var(--hit); color: #000; }
+.wd b.s1, .wd-path b.s1 { border: 3px solid var(--vga-yellow); color: var(--vga-yellow); }
+.wd b.s1::before, .wd-path b.s1::before { content: ''; position: absolute; right: -1px; top: -1px; border: max(4px, calc(var(--c) * .13)) solid transparent; border-top-color: var(--vga-yellow); border-right-color: var(--vga-yellow); }
+.wd b.s0, .wd-path b.s0 { color: #a8a8f4; background: linear-gradient(to top right, #0000 calc(50% - 1.5px), #4a4ad4 0 calc(50% + 1.5px), #0000 0); }
+.wd b.flip { animation: wd-in .115s ease-in forwards; } .wd b.flop { animation: wd-out .125s ease-out; }
+.wd-row.nudge { animation: wd-no .26s; } .wd-row.won b { animation: wd-win .5s cubic-bezier(.3, 1.6, .5, 1); }
+.wd-row.won b:nth-of-type(2) { animation-delay: .07s; } .wd-row.won b:nth-of-type(3) { animation-delay: .14s; } .wd-row.won b:nth-of-type(4) { animation-delay: .21s; } .wd-row.won b:nth-of-type(5) { animation-delay: .28s; }
+@keyframes wd-pop { 50% { transform: scale(1.12); } }
+@keyframes wd-in { to { transform: scaleY(0); } } @keyframes wd-out { from { transform: scaleY(0); } }
+@keyframes wd-no { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes wd-win { 40% { transform: translateY(-9px); } }
+/* воробей сидит на названии стенда */
+.wd-bird { position: absolute; left: 0; top: 0; width: calc(var(--env) - 8px); height: calc(var(--c) - 13px); transform: translateY(calc((var(--c) + var(--g)) * var(--r))); transition: transform .34s cubic-bezier(.4, 0, .3, 1); pointer-events: none; display: flex; justify-content: flex-end; }
+.wd-bird svg { height: 100%; width: auto; max-height: 40px; align-self: flex-end; }
+.wd-bird.hop svg { animation: wd-hop .34s; } @keyframes wd-hop { 30% { transform: translate(-7px, -9px) rotate(-14deg); } 65% { transform: translate(-4px, -7px) rotate(8deg); } }
+.wd-bird.hop .wd-wing { transform-box: fill-box; transform-origin: 100% 20%; animation: wd-flap .085s linear 4 alternate; } @keyframes wd-flap { to { transform: scaleY(-1.3); } }
+.wd-bird.got svg { opacity: 0; transition: opacity .2s; } .wd-bird.gone svg { transform: translate(420px, -40px) rotate(-12deg); transition: transform .8s cubic-bezier(.5, 0, .9, .6); }
+/* строка кота между полем и клавишами */
+.wd-side { flex: none; display: flex; flex-direction: column; width: var(--kw); } .wd-know { display: none; }
+.wd-say { flex: none; height: var(--say); display: flex; align-items: center; justify-content: center; gap: 6px; } .wd-say i { flex: none; width: 23px; height: 21px; } .wd-tiny .wd-say i { display: none; } .wd-say svg { display: block; width: 100%; height: 100%; }
+.wd-log { list-style: none; margin: 0; padding: 0; line-height: 16px; white-space: nowrap; } .wd-log li { display: none; } .wd-log li:last-child { display: block; color: #fff; animation: wd-line .16s ease-out; } .wd-log li.loud:last-child { color: var(--vga-yellow); }
+@keyframes wd-line { from { opacity: 0; transform: translateX(-8px); } }
+/* клавиши: зазор внутри кнопки, поэтому между ними нельзя промахнуться */
+.wd-keys { touch-action: none; } .wd-keys > div { display: flex; justify-content: center; }
+.wd-keys button { flex: 0 1 calc(var(--kw) / 11); height: var(--kh); padding: 1px; touch-action: none; color: #000; }
+.wd-keys:lang(en) button { flex-basis: 10%; } .wd-keys button.wd-big { flex: 1 1 0; }
+.wd-keys span { position: relative; display: grid; place-items: center; height: 100%; background: #a8a8a8; font-size: var(--kf); line-height: 1; border: 2px solid #a8a8a8; }
+.wd-keys svg { width: 22px; height: 22px; max-width: 100%; } .wd-keys span i { position: absolute; right: 0; top: 0; font: 700 12px/11px PTN, sans-serif; }
+.wd-keys .k2 span { background: var(--hit); border-color: var(--hit); box-shadow: inset 0 -5px 0 #0a7a0a; }
+.wd-keys .k1 span { background: var(--vga-blue); color: var(--vga-yellow); border-color: var(--vga-yellow); } .wd-keys .k1 span::after { content: ''; position: absolute; right: -1px; top: -1px; border: 4px solid transparent; border-top-color: var(--vga-yellow); border-right-color: var(--vga-yellow); } .wd-keys .k1 span i { right: auto; left: 1px; }
+.wd-keys .k0 span { background: linear-gradient(to top right, #0000 calc(50% - 1px), #5454dc 0 calc(50% + 1px), #0000 0); color: #9a9aee; border-color: #3030cc; }
+.wd-keys .wd-big span { background: var(--vga-cyan); border-color: var(--vga-cyan); } .wd-keys .ready span { background: var(--vga-yellow); border-color: var(--vga-yellow); }
+@media (hover: hover) { .wd-keys button:hover span { border-color: #fff; } }
+.wd-keys .down span { transform: translateY(2px) scale(.94); border-color: #fff; } .wd-keys .nudge span { animation: wd-pop .2s; }
+/* широкий экран: поле слева, справа всё, что известно, кот и клавиши, вровень с полем */
+.wd-wide, .wd-low { flex-direction: row; justify-content: center; align-items: center; gap: 44px; padding-bottom: 6px; } .wd-low { gap: 14px; padding-bottom: 3px; }
+.wd-wide .wd-side { height: calc(var(--c) * 6 + var(--g) * 5); }
+.wd-wide .wd-know { display: block; position: relative; flex: none; margin-top: 8px; border: 2px solid var(--vga-cyan); padding: 13px 12px 7px; }
+.wd-know h3 { position: absolute; left: 8px; top: -9px; margin: 0; padding: 0 8px; font: inherit; line-height: 16px; background: var(--vga-blue); color: var(--vga-cyan); }
+.wd-know p { display: grid; grid-template-columns: 24px 124px 1fr; gap: 0 10px; align-items: center; min-height: 28px; margin: 0; line-height: 16px; } .wd-know span { display: flex; gap: 4px; color: #a8a8f4; text-transform: uppercase; } .wd-know b { width: 24px; height: 24px; --c: 24px; }
+.wd-wide .wd-say { flex: 1; height: auto; min-height: 0; overflow: hidden; align-items: flex-end; justify-content: flex-start; gap: 12px; padding: 8px 0 12px; } .wd-wide .wd-say i { width: 48px; height: 45px; }
+.wd-wide .wd-log { max-height: var(--log); display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; line-height: 20px; } .wd-wide .wd-log li { display: block; flex: none; } .wd-wide .wd-log li:not(:last-child) { color: var(--vga-cyan); }
+/* карточка */
+.wd-card { position: relative; background: #fffdf4; color: var(--ink); border: 3px solid var(--ink); padding: 14px 18px 40px; max-width: 460px; font: 20px/1.25 PTN, 'Arial Narrow', sans-serif; margin-bottom: 14px; }
+.wd-card h3 { font-size: 34px; line-height: 1; margin: 0; display: inline; } .wd-card em, .wd-card small { font-size: 18px; line-height: 1.2; color: #6b6258; } .wd-card em { margin-left: 10px; } .wd-card small { display: block; margin-top: 3px; } .wd-card p { margin: 10px 0 0; font-size: 23px; line-height: 1.2; max-width: none; text-wrap: pretty; }
+.wd-card::after { content: ''; position: absolute; left: 50%; bottom: 10px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--vga-blue); border: 3px solid var(--ink); }
+.wd-note { color: var(--vga-aqua); }
+.wd-path { --c: 26px; --hit: #54fc54; display: grid; gap: 3px; justify-content: start; margin-bottom: 14px; } .wd-path div { display: flex; gap: 3px; align-items: center; } .wd-path span { width: 80px; color: var(--vga-cyan); } .wd-path b { width: 26px; height: 26px; font-size: 16px; }
+@media (min-width: 901px) { .wd-path { --c: 24px; grid-template-rows: repeat(3, auto); grid-auto-flow: column; column-gap: 20px; margin: 0; } .wd-path b { width: 24px; height: 24px; } }
+/* узкий экран: заголовок, пояснение, карточка, ходы, остальное ниже. На самом узком карточка сразу под заголовком */
+@media (max-width: 900px) and (min-height: 481px), (max-width: 760px) {
+  .gres:has(.wd-card) { display: flex; flex-direction: column; } .gres:has(.wd-card) > div { display: contents; } .gres:has(.wd-card) > div > * { flex: none; order: 4; }
+  .gres:has(.wd-card) h2, .gres:has(.wd-card) h2 + p { order: 0; } .gres:has(.wd-card) .wd-card { order: 1; } .gres:has(.wd-card) .wd-note { order: 2; } .gres:has(.wd-card) .wd-path { order: 3; }
+  .wd-card { padding: 11px 14px 34px; } .wd-card h3 { font-size: 30px; } .wd-card p { font-size: 21px; } .wd-card::after { width: 15px; height: 15px; bottom: 8px; }
+}
+@media (max-width: 340px) { .gres:has(.wd-card) h2 + p { order: 2; } .wd-card { padding: 5px 12px 26px; margin-bottom: 10px; } .wd-card h3 { font-size: 26px; } .wd-card em, .wd-card small { font-size: 16px; } .wd-card small { margin: 0; } .wd-card p { font-size: 20px; line-height: 1.12; margin-top: 4px; } .wd-card::after { bottom: 4px; } }
+@media (max-height: 480px) and (min-width: 481px) { .wd-card { padding: 4px 14px 28px; } .wd-card h3 { font-size: 26px; } .wd-card em, .wd-card small { font-size: 16px; } .wd-card small { margin: 0; } .wd-card p { font-size: 20px; line-height: 1.1; margin-top: 4px; } .wd-card::after { width: 13px; height: 13px; bottom: 6px; } }
