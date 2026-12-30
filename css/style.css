@@ -124,7 +124,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 @keyframes die { to { transform: scale(0, .004); } }
 .off .led { background: #6a4a2a; }
 .panel { flex: 1; min-height: 0; position: relative; margin: 10px 8px 4px; border: 6px double var(--vga-aqua); display: flex; flex-direction: column; }
-.path { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); margin: 0; padding: 0 8px; font: inherit; background: var(--vga-cyan); color: #000; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; }
+.path { position: absolute; z-index: 3; top: -11px; left: 50%; transform: translateX(-50%); margin: 0; padding: 0 8px; font: inherit; background: var(--vga-cyan); color: #000; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; }
 .view { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; } .room:is([data-mode=cat], [data-mode=live]) .screen { touch-action: pan-y; }
 .off .screen { cursor: pointer; }
 .status { display: flex; justify-content: space-between; gap: 16px; padding: 5px 10px; border-top: 2px solid var(--vga-aqua); color: var(--vga-aqua); white-space: nowrap; overflow: hidden; }

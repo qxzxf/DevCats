@@ -1,0 +1,14 @@
+/* Ёлка должна упасть */
+.g-tree { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.tr-svg { display: block; position: absolute; inset: 0; }
+.tr-cone { opacity: 0; transition: opacity .12s; } .tr-cone path { fill: #ffe37a; fill-opacity: .5; }
+.tr-svg:has(.tr-m[data-s=look]) .tr-cone { opacity: 1; }
+.tr-tea, .tr-front, .tr-mad, .tr-toy, .tr-m[data-s=tea] .tr-arms path:nth-child(n+3), .tr-m.front .tr-back, .tr-m.mad .tr-ok, .tr-cat.toy .tr-go { visibility: hidden; }
+.tr-m[data-s=tea] .tr-tea, .tr-m.front .tr-front, .tr-m.front.mad .tr-mad, .tr-cat.toy .tr-toy { visibility: visible; } .tr-m:not(.front) .tr-front * { visibility: hidden; }
+.tr-m[data-s=type] .tr-arms { animation: trt .16s steps(2) infinite; } @keyframes trt { 50% { transform: translateY(-3px); } }
+.tr-m[data-s=type] .tr-code { animation: trc .9s steps(3) infinite; } @keyframes trc { 50% { opacity: .55; } }
+.tr-say { position: absolute; transform: translateX(-50%); margin: 0; max-width: 150px; width: max-content; background: #fffdf4; color: #211b28; border: 3px solid #211b28; border-radius: 12px; padding: 5px 9px; font: 700 15px/17px PTN, 'PT Sans Narrow', sans-serif; text-align: center; opacity: 0; transition: opacity .12s; pointer-events: none; } .tr-say.on { opacity: 1; }
+.tr-hint { position: absolute; bottom: 38%; transform: translateX(-50%); margin: 0; background: var(--vga-yellow); color: #000; border: 3px solid #211b28; padding: 8px 14px; font-size: 24px; line-height: 24px; opacity: 0; pointer-events: none; } .tr-hint.on { opacity: 1; animation: trh .9s ease-in-out infinite; } @keyframes trh { 50% { transform: translateX(-50%) translateY(-7px); } }
+.tr-plus { position: absolute; transform: translateX(-50%); background: #211b28; color: var(--vga-yellow); font-size: 24px; line-height: 24px; padding: 4px 9px; pointer-events: none; animation: trp .9s ease-out forwards; } @keyframes trp { to { transform: translate(-50%, -60px); opacity: 0; } }
+.g-tree.quake { animation: trq .34s; } @keyframes trq { 20% { transform: translate(5px, 4px); } 45% { transform: translate(-5px, -3px); } 70% { transform: translate(3px, 2px); } }
+@media (prefers-reduced-motion: reduce) { .tr-hint.on, .tr-m .tr-arms, .tr-m .tr-code { animation: none !important; } }
