@@ -1,44 +1,43 @@
 /* Зал паспортов. Хранилище: Netlify Blobs, без счётчиков, каждая реакция — отдельный ключ,
    поэтому параллельные клики не затирают друг друга, а повтор не засчитывается.
 
-   p/<id>/<время>.<счёт>.<окрас>.<дней>   паспорт целиком в имени ключа: зал читается одним списком
+   p/<id>/<время>.<счёт>.<окрас>.<дней>.<визы>   паспорт целиком в имени ключа: зал читается одним списком
    k/<id>                                 хэш секрета владельца
    d/<id>/<день>                          дежурство
    r/<день>/<id>/<p|f>/<кто>              погладили / угостили
    f/<день>/<кто>/<0..2>                  три рыбки в день
 
    Имён, почты и IP здесь нет. */
-import { getStore } from '@netlify/blobs';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { DAY, sha, json, store, keys, same, body } from '../lib.mjs';
 
-const DAY = 864e5, FISH = 3;
+const FISH = 3;
 const COATS = ['ginger', 'tabby', 'black', 'tux', 'white', 'british', 'calico', 'siam', 'sphynx', 'norton'];
+const STACKS = ['js', 'ts', 'react', 'vue', 'css', 'node', 'php', 'py', 'java', 'kotlin', 'cs', 'go', 'rust', 'cpp', 'swift', '1c', 'sql', 'algo', 'ds', 'git', 'linux', 'docker', 'net', 'qa'];
 const day = (shift = 0) => new Date(Date.now() - shift * DAY).toISOString().slice(0, 10);
 const week = () => [0, 1, 2, 3, 4, 5, 6].map(day);
-const sha = s => createHash('sha256').update(s).digest();
-const json = (o, status = 200, headers = {}) => Response.json(o, { status, headers: { 'cache-control': 'no-store', ...headers } });
 
-const db = ctx => getStore({ name: ctx?.deploy?.context && ctx.deploy.context !== 'production' ? 'hall-preview' : 'hall', consistency: 'strong' });
-const keys = async (s, prefix) => (await s.list({ prefix })).blobs.map(b => b.key);
-
+/* визы за тесты: ['js3', 'sql1'] → 'js3-sql1'. Чужого и повторов не берём */
+function visas(v) {
+  if (!Array.isArray(v)) return '';
+  const seen = new Set();
+  return v.filter(x => { const m = typeof x === 'string' && /^(\w+)([0-3])$/.exec(x); if (!m || !STACKS.includes(m[1]) || seen.has(m[1])) return false; seen.add(m[1]); return true; }).join('-');
+}
 function parse(key) {
-  const [, id, rest] = key.split('/'), [t, score, coat, days] = (rest || '').split('.');
-  return { id, t: parseInt(t, 36), score: +score, coat, days: +days };
+  const [, id, rest] = key.split('/'), [t, score, coat, days, v] = (rest || '').split('.');
+  return { id, t: parseInt(t, 36), score: +score, coat, days: +days, v: v ? v.split('-') : [] };
 }
 async function mine(s, id) {
   const all = await keys(s, `p/${id}/`);
   return { all, last: all.map(parse).sort((a, b) => b.days - a.days)[0] };
 }
 async function put(s, id, o, old) {
-  const key = `p/${id}/${o.t.toString(36)}.${o.score}.${o.coat}.${o.days}`;
+  const key = `p/${id}/${o.t.toString(36)}.${o.score}.${o.coat}.${o.days}` + (o.v?.length ? '.' + (Array.isArray(o.v) ? o.v.join('-') : o.v) : '');
   await s.set(key, '');
   await Promise.all(old.filter(k => k !== key).map(k => s.delete(k)));
 }
 async function owns(s, id, key) {
   const saved = await s.get(`k/${id}`);
-  if (!saved) return false;
-  const a = Buffer.from(saved, 'hex'), b = sha(key);
-  return a.length === b.length && timingSafeEqual(a, b);
+  return !!saved && same(saved, sha(key));
 }
 async function duty(s, id) {
   await s.set(`d/${id}/${day()}`, '', { onlyIfNew: true });
@@ -63,31 +62,27 @@ async function list(s) {
 }
 
 export default async (req, ctx) => {
-  const s = db(ctx);
+  const s = store('hall', ctx);
   if (req.method === 'GET') return json(await list(s), 200, { 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-cdn-cache-control': 'public, s-maxage=20' });
 
-  const origin = req.headers.get('origin');
-  if (!origin || new URL(origin).host !== new URL(req.url).host) return json({ error: 'origin' }, 403);
-  const raw = await req.text();
-  if (raw.length > 500) return json({ error: 'size' }, 400);
-  let b; try { b = JSON.parse(raw); } catch { return json({ error: 'json' }, 400); }
-  const { a, id, key, to } = b || {};
-  if (!/^[0-9a-f]{12}$/.test(id) || !/^[0-9a-f]{32}$/.test(key)) return json({ error: 'id' }, 400);
+  const { b, bad } = await body(req, 700);
+  if (bad) return bad;
+  const { a, id, key, to } = b;
 
   if (a === 'join') {
     if (!Number.isInteger(b.score) || b.score < 0 || b.score > 50 || !COATS.includes(b.coat)) return json({ error: 'data' }, 400);
     await s.set(`k/${id}`, sha(key).toString('hex'), { onlyIfNew: true });
     if (!await owns(s, id, key)) return json({ error: 'owner' }, 403);
     const m = await mine(s, id), days = await duty(s, id);
-    await put(s, id, { t: m.last?.t || Date.now(), score: b.score, coat: b.coat, days }, m.all);
+    await put(s, id, { t: m.last?.t || Date.now(), score: b.score, coat: b.coat, days, v: visas(b.v) }, m.all);
     return json({ days, got: await got(s, id) });
   }
   if (!await owns(s, id, key)) return json({ error: 'owner' }, 403);
 
   if (a === 'duty') {
     const m = await mine(s, id); if (!m.last) return json({ error: 'gone' }, 404);
-    const days = await duty(s, id);
-    if (days !== m.last.days) await put(s, id, { ...m.last, days }, m.all);
+    const days = await duty(s, id), v = b.v ? visas(b.v) : m.last.v.join('-');
+    if (days !== m.last.days || v !== m.last.v.join('-')) await put(s, id, { ...m.last, days, v }, m.all);
     return json({ days, got: await got(s, id) });
   }
   if (a === 'leave') {

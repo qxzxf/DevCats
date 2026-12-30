@@ -48,7 +48,7 @@
 
   /* 1200×630: кот на мониторе и фраза на экране */
   function scene(o) {
-    return Promise.all([fonts(), catImage(o.pose, o.coat, o.prop)]).then(function (r) {
+    return Promise.all([fonts(), catImage(o.pose, o.coat, o.prop, o.acc)]).then(function (r) {
       var W = 1200, H = 630, c = canvas(W, H), g = c.getContext('2d'), base = 292;
       g.fillStyle = '#dbe7e4'; g.fillRect(0, 0, W, H);
       g.fillStyle = '#5a9a8c'; g.fillRect(0, 250, W, H);
@@ -59,27 +59,28 @@
       g.strokeStyle = AQUA; g.lineWidth = 3;
       g.strokeRect(138, base + 82, 924, 400); g.strokeRect(145, base + 89, 910, 400);
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      var f = fitText(g, o.text, '$px VGA', [64, 48, 32], 850, 170, 1.1), lh = f.size * 1.1, y = 500 - (f.lines.length - 1) * lh / 2;
+      var f = fitText(g, o.text, '$px VGA', [64, 48, 32], 850, 170, 1.1), lh = f.size * 1.1, y = 480 - (f.lines.length - 1) * lh / 2;
       g.fillStyle = '#fff';
       f.lines.forEach(function (l, i) { g.fillText(l, W / 2, y + i * lh); });
-      g.fillStyle = AQUA; g.font = '16px VGA'; g.textAlign = 'right'; g.fillText('devcats.netlify.app', 1040, 612);
+      g.fillStyle = AQUA; g.font = '32px VGA'; g.fillText('devcats.netlify.app', W / 2, 602);
       var s = 1.06; // 480 единиц кота → ширина на открытке
       g.drawImage(r[1], W / 2 - 300 * s, base - 270 * s + 4, 600 * s, 420 * s);
       return c;
     });
   }
 
-  /* Живой кот с подписью. img должен быть загружен с crossOrigin */
-  function photo(img, text) {
+  /* Фото и подпись под ним. credit обязателен по лицензии */
+  function photo(img, text, credit) {
     return fonts().then(function () {
-      var W = 1080, h = Math.min(1350, Math.max(560, Math.round(W * img.naturalHeight / img.naturalWidth))), c = canvas(W, h), g = c.getContext('2d');
-      var k = Math.max(W / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * k, ih = img.naturalHeight * k;
-      g.drawImage(img, (W - iw) / 2, (h - ih) / 2, iw, ih);
-      var f = fitText(g, text, '$px VGA', [64, 48, 32], W - 80, h * .34, 1.1), lh = f.size * 1.1, bh = f.lines.length * lh + 70;
-      g.fillStyle = BLUE; g.fillRect(0, h - bh, W, bh);
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = YEL;
-      f.lines.forEach(function (l, i) { g.fillText(l, W / 2, h - bh + 22 + lh * (i + .5)); });
-      g.fillStyle = AQUA; g.font = '16px VGA'; g.fillText('devcats.netlify.app', W / 2, h - 20);
+      var W = 1080, P = 810, g = canvas(W, 10).getContext('2d'), f = fitText(g, text, '$px VGA', [64, 48], W - 110, 300, 1.12), lh = f.size * 1.12, H = P + 44 + f.lines.length * lh + 118;
+      var c = canvas(W, Math.round(H)); g = c.getContext('2d');
+      g.drawImage(img, 0, 0, W, P);
+      g.fillStyle = BLUE; g.fillRect(0, P, W, H - P); g.fillStyle = INK; g.fillRect(0, P, W, 8);
+      g.strokeStyle = AQUA; g.lineWidth = 3; g.strokeRect(16, P + 24, W - 32, H - P - 40); g.strokeRect(23, P + 31, W - 46, H - P - 54);
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = YEL; g.font = f.size + 'px VGA';
+      f.lines.forEach(function (l, i) { g.fillText(l, W / 2, P + 48 + lh * (i + .5)); });
+      g.fillStyle = AQUA; g.font = '32px VGA'; g.fillText('devcats.netlify.app', W / 2, H - 78);
+      g.fillStyle = '#9fb4f0'; g.font = '16px VGA'; g.fillText(credit, W / 2, H - 46);
       return c;
     });
   }
@@ -96,15 +97,23 @@
     g.restore();
   }
 
-  /* o: {ui, name, pose, coat, breed, note, rows:[[подпись, значение]], marks, ok, no} */
+  /* виза: штамп за сданный тест, цвет по уровню */
+  var VISA = ['#4d7a34', '#2a4fb5', '#8a3a9c', '#c22f2f'];
+  function visa(g, x, y, w, mark, level, name, rot) {
+    g.save(); g.translate(x + w / 2, y + 39); g.rotate(rot); g.globalAlpha = .85; g.strokeStyle = g.fillStyle = VISA[level];
+    g.lineWidth = 5; g.strokeRect(-w / 2, -39, w, 78); g.lineWidth = 2; g.strokeRect(-w / 2 + 7, -32, w - 14, 64);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 38px PTN'; g.fillText(mark, 0, -9); g.font = '24px PTN'; g.fillText(name, 0, 19); g.restore();
+  }
+
+  /* o: {ui, name, pose, coat, breed, note, rows:[[подпись, значение]], marks, ok, no, visas:[[метка, уровень, имя уровня]]} */
   function passport(target, o) {
     return Promise.all([fonts(), catImage(o.pose, o.coat, '', o.acc)]).then(function (r) {
-      var W = 1000, H = 1320, g = target.getContext('2d'), i, u = o.ui;
+      var V = (o.visas || []).slice(0, 10), W = 1000, H = 1320 + (V.length ? 74 + Math.ceil(V.length / 5) * 98 : 0), g = target.getContext('2d'), i, u = o.ui;
       target.width = W; target.height = H;
       g.fillStyle = '#e3efe6'; g.fillRect(0, 0, W, H);
       // защитная сетка, как в настоящих документах
       g.lineWidth = 1.6; g.strokeStyle = '#a9cdb8';
-      for (i = 0; i < 46; i++) {
+      for (i = 0; i < H / 28; i++) {
         g.beginPath();
         for (var x = 0; x <= W; x += 10) { var yy = i * 30 + Math.sin(x / 46 + i * .55) * 16 + Math.sin(x / 19 - i * .3) * 5; x ? g.lineTo(x, yy) : g.moveTo(x, yy); }
         g.stroke();
@@ -147,6 +156,10 @@
       field(u.pConcl, o.note, 50, 868, 900, [40, 36, 32], 3);
       field(u.pVac, o.ok ? u.vac : u.vacNo, 50, 1086, 520, [40, 34, 30]);
       stamp(g, 810, 1112, 118, o.ok ? u.stamp : u.stampNo, o.ok ? '#2a4fb5' : '#c22f2f', -.2);
+      if (V.length) {
+        g.textAlign = 'left'; g.fillStyle = '#4b5a52'; g.font = '30px PTN'; g.fillText(u.pVisas, 50, 1262);
+        V.forEach(function (v, k) { visa(g, 50 + k % 5 * 182, 1290 + Math.floor(k / 5) * 98, 170, v[0], v[1], v[2], ((k * 7 + 3) % 5 - 2) * .022); });
+      }
       g.fillStyle = '#7b2433'; g.fillRect(0, H - 74, W, 74);
       g.fillStyle = '#f3d9a0'; g.textAlign = 'center'; g.font = '32px VGA'; g.fillText('devcats.netlify.app', W / 2, H - 36);
       return target;
