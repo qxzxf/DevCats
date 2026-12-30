@@ -15,26 +15,27 @@
   function streak() { var s = mem.play.streak; return s && s.d >= D.day() - 1 ? s.n : 0; }
   function left() { return t('dayNext', D.tomorrow()); }
   function rankOf(g, score) { var r = null, next = null; (g.ranks || []).forEach(function (q) { if (score >= q[0]) r = q; else if (!next) next = q; }); return { r: r || (g.ranks || [])[0], next: next }; }
-  function pic(g) { return '<i class="gpic">' + g.cover().replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ') + '</i>'; }
+  function pic(svg) { return '<i class="gpic">' + svg.replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ') + '</i>'; }
   function num(g, n) { return g.format ? L(g.format(n)) : String(n); }
 
   /* ---------- список ---------- */
-  function card(g) {
-    var r = isDaily(g.id) ? daily(g.id) : rec(g.id), s;
-    if (isDaily(g.id)) s = r.res ? '<em class="ok">' + (r.res.win === false ? t('dayFail') : t('dayOk')) + '</em>' : '<em class="new">' + t(r.st ? 'dayGoOn' : 'dayNew') + '</em>';
-    else s = '<em>' + (r.best != null ? t('best', { n: num(g, r.best) }) : t('neverPlayed')) + '</em>';
-    return '<li><button type="button" class="gcard" data-g="' + g.id + '">' + pic(g) + '<b>' + esc(L(g.name)) + '</b><span>' + esc(L(g.about)) + '</span>' + s + '</button></li>';
+  function card(id) {
+    var g = window.Games[id], r = isDaily(id) ? daily(id) : rec(id), s;
+    if (g.ny && window.Season.on) g = g.ny;
+    if (isDaily(id)) s = r.res ? '<em class="ok">' + (r.res.win === false ? t('dayFail') : t('dayOk')) + '</em>' : '<em class="new">' + t(r.st ? 'dayGoOn' : 'dayNew') + '</em>';
+    else s = '<em>' + (r.best != null ? t('best', { n: r.bt ? L(r.bt) : r.best }) : t('neverPlayed')) + '</em>';
+    return '<li><button type="button" class="gcard" data-g="' + id + '">' + pic(g.cover) + '<b>' + esc(L(g.name)) + '</b><span>' + esc(L(g.about)) + '</span>' + s + '</button></li>';
   }
   function showList() {
-    Promise.all(ALL.map(function (id) { return D.load(['js/games/' + id + '.js']).catch(function () {}); })).then(function () {
+    return D.load(['js/games.js']).then(function () { // обложки и названия одним файлом, сами игры грузятся по одной
       D.setMode('games', { focus: 1, nav: 'games', hash: 'games', path: 'C:\\DEVCATS\\GAMES' });
       D.setCat('hunt', D.defaultCoat('games'));
-      var k = solved(), n = streak(), has = function (id) { return G[id]; };
+      var k = solved(), n = streak(), has = function (id) { return window.Games[id]; };
       D.status(t('daySolved', { n: k, m: DAILY.filter(has).length }), n > 1 ? t('streak', { n: n, d: D.plural(n, ['день', 'дня', 'дней'], ['day', 'days']) }) : '');
-      view.innerHTML = '<div class="scroll games" tabindex="-1"><h2>' + t('dayTitle') + '</h2><p>' + t('dayHint') + ' ' + left() + '</p><ul class="glist">' + DAILY.filter(has).map(function (id) { return card(G[id]); }).join('') + '</ul>' +
-        '<h2>' + t('arcTitle') + '</h2><p>' + t('arcHint') + '</p><ul class="glist">' + ARCADE.filter(has).map(function (id) { return card(G[id]); }).join('') + '</ul></div>';
+      view.innerHTML = '<div class="scroll games" tabindex="-1"><h2>' + t('dayTitle') + '</h2><p>' + t('dayHint') + ' ' + left() + '</p><ul class="glist">' + DAILY.filter(has).map(card).join('') + '</ul>' +
+        '<h2>' + t('arcTitle') + '</h2><p>' + t('arcHint') + '</p><ul class="glist">' + ARCADE.filter(has).map(card).join('') + '</ul></div>';
       view.firstChild.addEventListener('click', function (e) { var b = e.target.closest('[data-g]'); if (b) { D.sound.click(); D.go('play', b.dataset.g); } });
-    });
+    }, function () { D.toast(t('loadErr'), 4000); if (!D.mode()) D.go('cat'); });
   }
 
   /* ---------- правила перед игрой ---------- */
@@ -50,7 +51,7 @@
     D.setCat(g.pose || 'stare', D.defaultCoat(g.id));
     D.status(d ? t('dayN', { n: D.day() }) : r.best != null ? t('best', { n: num(g, r.best) }) : '', d ? t('dayAll') : '');
     foot = t(d && r.st ? 'goOn' : 'play');
-    view.innerHTML = '<div class="gintro">' + pic(g) + '<div><h2>' + esc(L(g.name)) + '</h2><p>' + esc(L(g.about)) + '</p>' + rules(g) + '<button type="button" class="dos big">' + foot + '</button></div></div>';
+    view.innerHTML = '<div class="gintro">' + pic(g.cover()) + '<div><h2>' + esc(L(g.name)) + '</h2><p>' + esc(L(g.about)) + '</p>' + rules(g) + '<button type="button" class="dos big">' + foot + '</button></div></div>';
     var b = view.querySelector('.big'), go = function () { D.sound.click(); play(g, false); };
     b.addEventListener('click', go); b.focus({ preventScroll: true });
     D.keys(function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && !(e.target.closest && e.target.closest('button:not(.big),a'))) { go(); return true; } });
@@ -160,7 +161,7 @@
       r.res = o; delete r.st; r.done = (r.done || 0) + 1; if (o.win !== false) r.won = (r.won || 0) + 1;
       var s = mem.play.streak, no = D.day(); if (!s || s.d !== no) mem.play.streak = { d: no, n: s && s.d === no - 1 ? s.n + 1 : 1 };
       mem.play.today = { d: no, n: solved() };
-    } else if (!training && (was == null || o.score > was)) { r.best = o.score; o.record = was != null; }
+    } else if (!training && (was == null || o.score > was)) { r.best = o.score; r.bt = g.format ? g.format(o.score) : null; o.record = was != null; }
     D.save(); result(g, o, training);
   }
   function result(g, o, training, again) {

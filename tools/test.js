@@ -134,6 +134,15 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
         await p.locator('#fbar button').first().click(); if (await p.locator('.gpause').count()) await p.click('[data-p=out]'); await p.waitForSelector('.glist'); await p.context().close();
       }));
     },
+    async 'игры: список, файлы и обложки сходятся'() {
+      const p = await open('games'); await p.waitForSelector('.glist');
+      const r = await p.evaluate(async () => {
+        const all = Content.GAMES.daily.concat(Content.GAMES.arcade), bad = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+        for (const id of all) { await DevCats.load(['js/games/' + id + '.js']); const g = Play.games[id], m = Games[id]; if (!g || !m || !same(g.name, m.name) || !same(g.about, m.about)) bad.push(id); }
+        return { all, bad, cards: document.querySelectorAll('.gcard').length };
+      });
+      assert.deepEqual(r.bad, [], 'устарел js/games.js, запусти npm run share'); assert.deepEqual([...r.all].sort(), ids('js/games').sort(), 'GAMES в js/content.js и файлы в js/games'); assert.equal(r.cards, r.all.length);
+    },
     async 'игры: дело у всех одинаковое, ход сохраняется, итог один раз в день'() {
       const o = { date: '2027-02-03T12:00' }, text = async p => { await p.click('.big'); await p.waitForSelector('.cs-list'); return p.textContent('.cs-list'); };
       const p = await open('play/case', o), q = await open('play/case', o); assert.equal(await text(p), await text(q));

@@ -45,6 +45,20 @@ async function poster({ art, title, about }) {
   const tab = await browser.newPage();
   await tab.goto('file://' + path.join(ROOT, 'index.html') + '?ny=0');
   await tab.waitForFunction(() => window.DevCats);
+  // список игр: обложки и названия отдельным файлом. Праздничный вид кладём рядом, если он другой
+  const cards = async ny => {
+    const p = await browser.newPage(); await p.goto('file://' + path.join(ROOT, 'index.html') + '?ny=' + ny); await p.waitForFunction(() => window.DevCats);
+    const o = await p.evaluate(async () => {
+      const o = {}, { daily, arcade } = Content.GAMES, own = s => s.replace(/(id="|url\(#)c/g, '$1G'); await DevCats.load(['js/play.js']);
+      for (const id of daily.concat(arcade)) { await DevCats.load(['js/games/' + id + '.js']); const g = Play.games[id]; o[id] = { name: g.name, about: g.about, cover: own(g.cover()) }; }
+      return o;
+    });
+    await p.close(); return o;
+  };
+  const list = await cards(0), fest = await cards(1), flat = o => JSON.stringify(o).replace(/G[0-9a-z]+/g, '');
+  for (const id in list) if (flat(list[id]) !== flat(fest[id])) list[id].ny = fest[id];
+  fs.writeFileSync(path.join(ROOT, 'js/games.js'), '/* Делает npm run share из js/games/*.js: обложки для списка, чтобы не грузить все игры разом */\nwindow.Games = {\n' + Object.entries(list).map(([k, v]) => `  ${k}: ${JSON.stringify(v)}`).join(',\n') + '\n};\n');
+
   const jobs = await tab.evaluate(async () => {
     const D = DevCats, out = [], both = f => ['ru', 'en'].forEach((lang, i) => { const o = f(i, lang); if (o) out.push({ lang, ...o }); });
     for (const p of Content.PHRASES) both((i, lang) => ({ id: p.id, text: p[lang], pose: p.pose, coat: D.defaultCoat(p.id), prop: i ? p.propEn : p.propRu, to: p.id + '/' + D.defaultCoat(p.id), k: 'cat' }));
