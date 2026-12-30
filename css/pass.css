@@ -20,11 +20,11 @@
 .pcard > svg { width: 100%; height: 112px; background: #8fc3ce; display: block; margin-bottom: 7px; border-bottom: 3px solid var(--ink); }
 .pcard b { font: 20px/1.2 Hand, cursive; color: #1d3aa0; padding: 0 4px; }
 .pcard .rk { font-weight: 700; padding: 1px 4px 7px; }
-.acts { display: flex; margin-top: auto; border-top: 2px solid #a9cdb8; }
-.acts > * { flex: 1; min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 18px; color: #7b2433; }
-.acts i { font-style: normal; } .acts > * + * { border-left: 2px solid #a9cdb8; color: #1b5f8a; }
-.acts button:hover:not(:disabled) { background: #fff; } .acts button:active:not(:disabled) { transform: scale(.94); } .acts button:disabled { opacity: .55; cursor: default; }
-.view .acts :focus-visible { outline-color: #0000a8; }
+.pcard .acts { display: flex; margin-top: auto; border-top: 2px solid #a9cdb8; }
+.pcard .acts > * { flex: 1; min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 18px; color: #7b2433; }
+.pcard .acts i { font-style: normal; } .pcard .acts > * + * { border-left: 2px solid #a9cdb8; color: #1b5f8a; }
+.pcard .acts button:hover:not(:disabled) { background: #fff; } .pcard .acts button:active:not(:disabled) { transform: scale(.94); } .pcard .acts button:disabled { opacity: .55; cursor: default; }
+.pcard .acts :focus-visible { outline-color: #0000a8; }
 .fish { width: 27px; height: 15px; }
 .mine { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; border: 2px solid var(--vga-cyan); padding: 8px 12px 8px 8px; }
 .mine > svg { flex: 0 0 116px; height: 88px; background: #8fc3ce; }

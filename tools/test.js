@@ -193,6 +193,21 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       await p.reload(); await p.waitForFunction(() => /погладили 4, рыбок 1.*бубенчик/.test(toast.textContent));
       await p.keyboard.press('5'); await p.click('[data-leave]'); assert.ok(!calls.includes('leave'), 'сначала переспросить'); await p.click('[data-leave]'); await p.waitForSelector('[data-in]'); assert.ok(calls.includes('leave'));
     },
+    async 'праздник: включается сам и сам кончается'() {
+      const load = async date => { const c = await b.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, locale: 'ru-RU', timezoneId: 'Europe/Moscow' }), p = await c.newPage(), got = []; p.on('request', q => got.push(q.url())); p.on('pageerror', e => errors.push(date + ': ' + e.message)); await p.clock.setFixedTime(new Date(date)); await p.goto(U); await p.waitForSelector('#cat svg'); await p.waitForTimeout(700); const r = { files: got.filter(x => /snow|decor/.test(x)).length, bulbs: await p.locator('.dc-bulb').count() }; await c.close(); return r; };
+      for (const d of ['2026-12-15T12:00', '2027-01-14T12:00']) { const r = await load(d); assert.equal(r.files, 4, d); assert.ok(r.bulbs > 5, d); }
+      for (const d of ['2026-12-14T12:00', '2027-01-15T12:00', '2027-07-01T12:00']) assert.deepEqual(await load(d), { files: 0, bulbs: 0 }, d);
+    },
+    async 'праздник: полночь застаёт и на коте, и в игре'() {
+      await Promise.all([['', 390, 664], ['', 1366, 768], ['play/merge', 390, 664]].map(async ([hash, w, h]) => {
+        const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 700, isMobile: w < 700, locale: 'ru-RU', timezoneId: 'Europe/Moscow' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push('полночь: ' + e.message));
+        await p.clock.install({ time: new Date('2026-12-31T23:59:40+03:00') }); await p.goto(U + (hash ? '#' + hash : '')); await p.clock.runFor(3000); await p.waitForSelector('#cat svg'); assert.match(await p.innerText('#calendar'), /1\d/, 'календарь считает секунды');
+        if (hash) { await p.locator('.big').dispatchEvent('click'); await p.clock.runFor(500); }
+        await p.clock.runFor(26000); await p.waitForTimeout(300);
+        if (hash) { assert.equal(await p.locator('.gbox, .gpause').count() > 0, true, 'игру не выбросило'); await c.close(); return; }
+        assert.match(await p.textContent('#view'), /Версия 2027/); assert.match(await p.textContent('#calendar'), /января\s*1/); assert.ok(await wide(p) <= 0); await c.close();
+      }));
+    },
     async 'стол: баг ловится, лазер ведёт кота'() {
       const c = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push(e.message));
       await p.clock.install(); await p.goto(U + '?ny=0#vim/black'); await p.waitForSelector('#cat svg'); await p.clock.runFor(37000);
