@@ -108,7 +108,8 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
         }
         assert.equal(boxes.size, 1, `${w}x${h}: кадр прыгает ${[...boxes]}`); await p.context().close();
       }));
-      const p = await open('live'); await p.click('[data-a=hit]'); await p.waitForSelector('.pin img'); const was = await p.evaluate(() => location.hash); await p.click('[data-a=next]'); await p.goBack(); await p.waitForFunction(h => location.hash === h, was);
+      const p = await open('live'); await p.click('[data-a=hit]'); assert.ok(await p.evaluate(() => !!DevCats.mem.wall[0].f)); const was = await p.evaluate(() => location.hash); await p.click('[data-a=next]'); await p.goBack(); await p.waitForFunction(h => location.hash === h, was);
+      await p.keyboard.press('7'); await p.waitForSelector('.wall img'); await p.click('.wall .open'); await p.waitForSelector('.lv-pic img'); assert.equal(await p.evaluate(() => location.hash), was);
     },
     async 'ссылки: markdown и страницы для мессенджеров'() {
       const p = await open('merge-conflict/tux'); await p.click('#kMd');
@@ -133,20 +134,16 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
         await p.locator('#fbar button').first().click(); if (await p.locator('.gpause').count()) await p.click('[data-p=out]'); await p.waitForSelector('.glist'); await p.context().close();
       }));
     },
-    async 'игры: итог, рекорд, серия, поделиться'() {
-      const p = await open('play/case'); await p.click('.big'); await p.waitForSelector('.gbox');
-      await p.evaluate(() => Play.now().api.end({ score: 2, title: ['Готово', 'Done'], marks: '🟩', rows: [] })); await p.waitForSelector('.gres');
-      assert.match(await p.textContent('.gres'), /1 день/); await p.click('[data-a=share]'); assert.match(await clip(p), /DevCats, .*🟩.*play-case\.html$/s);
-      assert.ok(await p.evaluate(() => DevCats.mem.play.today.n === 1)); await p.reload(); await p.waitForSelector('.gres'); // задача дня второй раз не начинается
-      await p.click('[data-a=list]'); await p.waitForSelector('.glist'); assert.equal(await p.locator('.gcard em.ok').count(), 1);
-    },
-    async 'игры: дело раскрывается, у всех одинаковое, ход сохраняется'() {
+    async 'игры: дело у всех одинаковое, ход сохраняется, итог один раз в день'() {
       const o = { date: '2027-02-03T12:00' }, text = async p => { await p.click('.big'); await p.waitForSelector('.cs-list'); return p.textContent('.cs-list'); };
       const p = await open('play/case', o), q = await open('play/case', o); assert.equal(await text(p), await text(q));
       await p.locator('.cs-cat').first().click(); await p.click('.cs-go');
       if (await p.locator('.cs-cat.no').count()) { await p.reload(); await p.click('.big'); assert.equal(await p.locator('.cs-cat.no').count(), 1); }
       for (let i = 1; i < 7 && !await p.locator('.gres').count(); i++) { const c = p.locator('.cs-cat:not(.no)').first(); if (!await c.count()) break; await c.click(); await p.click('.cs-go'); await p.waitForTimeout(300); }
       await p.waitForSelector('.gres'); assert.equal(await p.locator('.cs-why .lie').count(), 1, 'лжец ровно один');
+      assert.match(await p.textContent('.gres'), /1 день/); await p.click('[data-a=share]'); assert.match(await clip(p), /DevCats, .*play-case\.html$/s);
+      assert.ok(await p.evaluate(() => DevCats.mem.play.today.n === 1)); await p.reload(); await p.waitForSelector('.gres'); // второй раз не начинается
+      await p.click('[data-a=list]'); await p.waitForSelector('.glist'); assert.equal(await p.locator('.gcard em:not(.new)').first().count(), 1); assert.equal(await p.locator('.gcard em.ok').count(), 1);
     },
     async 'тесты: у каждого стека все уровни проходятся'() {
       const all = ids('js/quiz');

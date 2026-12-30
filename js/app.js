@@ -259,7 +259,8 @@
     }
     // читалка получает фразу целиком, а глазу она печатается
     p.setAttribute('aria-label', s);
-    if (instant || reduced) { p.innerHTML = esc(s) + '<u></u>'; return; }
+    p.innerHTML = esc(s) + '<u></u>'; if (p.getBoundingClientRect().left + p.scrollWidth > box.getBoundingClientRect().right - 2) box.classList.add('tight'); // курсор наехал бы на рамку
+    if (instant || reduced) return;
     var n = 0, step = Math.max(1, Math.round(s.length / 34));
     typing = setInterval(function () {
       n = Math.min(s.length, n + step);

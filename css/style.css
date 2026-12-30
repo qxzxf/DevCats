@@ -141,7 +141,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 
 .phrase { flex: 1; min-height: 0; display: grid; place-items: center; padding: 34px 22px 10px; text-align: center; }
 .phrase p { margin: 0; line-height: 1.12; overflow-wrap: anywhere; max-width: 100%; text-wrap: balance; }
-.phrase p i { font-style: normal; visibility: hidden; }
+.phrase p i { font-style: normal; visibility: hidden; } .phrase.tight u { display: none; }
 .phrase p u { text-decoration: none; display: inline-block; width: 0; height: 0; position: relative; }
 .phrase p u::after { content: ''; position: absolute; left: 0; bottom: -.16em; width: .5em; height: .14em; background: currentColor; animation: cur 1s steps(1) infinite; }
 @keyframes cur { 50% { opacity: 0; } }

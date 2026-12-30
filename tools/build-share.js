@@ -28,12 +28,11 @@ function page({ id, lang, text, about, to, k, img, w, h }) {
 }
 
 /* Афиша 1200×630: рисунок игры или дискета, под ним название. Выполняется на странице сайта */
-async function poster({ art, title, about, bg }) {
+async function poster({ art, title, about }) {
   await Promise.all(['64px VGA', '32px VGA'].map(f => document.fonts.load(f, 'Аa')));
   const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(art); });
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1200; c.height = 630;
-  g.fillStyle = bg || '#0000a8'; g.fillRect(0, 0, 1200, 630);
-  if (bg) g.drawImage(img, 420, 24, 360, 348); else g.drawImage(img, 0, -135, 1200, 750);
+  g.fillStyle = '#0000a8'; g.fillRect(0, 0, 1200, 630); g.drawImage(img, 0, -135, 1200, 750);
   g.fillStyle = '#211b28'; g.fillRect(0, 396, 1200, 8); g.fillStyle = '#0000a8'; g.fillRect(0, 404, 1200, 226);
   g.strokeStyle = '#54fcfc'; g.lineWidth = 3; g.strokeRect(18, 420, 1164, 192); g.strokeRect(25, 427, 1150, 178);
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fcfc54'; g.font = '64px VGA'; g.fillText(title, 600, 476);
@@ -59,8 +58,9 @@ async function poster({ art, title, about, bg }) {
     }
     for (const id of Object.keys(Content.STACKS)) {
       try { await D.load(['js/quiz/' + id + '.js']); } catch { continue; }
-      const s = Content.STACKS[id], art = Quiz.disk(id).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="348" ');
-      both(i => ({ id: 'test-' + id, text: ['Тест: ', 'Test: '][i] + L(s.name, i), about: ['Четыре уровня, от котёнка до сеньора. Какой твой?', 'Four levels, kitten to senior. Which one is yours?'][i], to: 'test/' + id, art, bg: '#5a9a8c' }));
+      const s = Content.STACKS[id], face = (i, x) => `<g transform="translate(${x} 412) scale(1.22)">${Cat.face(...Quiz.faces[i])}</g>`;
+      const art = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750"><path d="M0 0H1200V750H0z" fill="#5a9a8c"/>${face(0, 130)}${face(1, 330)}${face(2, 870)}${face(3, 1070)}<g transform="translate(438 166) scale(2.7)">${Quiz.disk(id).replace(/<\/?svg[^>]*>/g, '')}</g></svg>`;
+      both(i => ({ id: 'test-' + id, text: ['Тест: ', 'Test: '][i] + L(s.name, i), about: ['Четыре уровня, от котёнка до сеньора. Какой твой?', 'Four levels, kitten to senior. Which one is yours?'][i], to: 'test/' + id, art }));
     }
     for (const p of window.Photos || []) both((i, lang) => ({ id: 'live-' + p.id, text: D.byId(p.phrases[0])[lang], about: ['Живой кот и подпись к нему', 'A live cat with a caption'][i], to: 'live/' + p.id, k: 'live', img: '.netlify/images?url=/live/' + p.id + '.webp&w=960&fm=jpg', w: 960, h: 720 }));
     return out;
@@ -73,7 +73,7 @@ async function poster({ art, title, about, bg }) {
       const j = jobs[i], base = path.join(ROOT, 'c', j.lang === 'en' ? 'en' : '', j.id);
       fs.writeFileSync(base + '.html', page(j));
       if (j.img) continue;
-      const b64 = j.art ? await tab.evaluate(poster, { art: j.art, title: j.text, about: j.about, bg: j.bg }) : await tab.evaluate(async o => (await Card.scene(o)).toDataURL('image/png').split(',')[1], j);
+      const b64 = j.art ? await tab.evaluate(poster, { art: j.art, title: j.text, about: j.about }) : await tab.evaluate(async o => (await Card.scene(o)).toDataURL('image/png').split(',')[1], j);
       const png = await sharp(Buffer.from(b64, 'base64')).png({ palette: true, colours: 64, dither: 0, effort: 8 }).toBuffer();
       bytes += png.length; n++; fs.writeFileSync(base + '.png', png);
     }
