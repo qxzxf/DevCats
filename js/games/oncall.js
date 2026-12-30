@@ -182,7 +182,7 @@
         var q = WHO[cur[0]]; $('.oc-who i').innerHTML = head(cur[0]); $('.oc-who b').textContent = L(q); $('.oc-who time').textContent = at(T).s; $('.oc-card p').textContent = L([cur[2], cur[3]]);
         bt.forEach(function (b, k) {
           var a = cur[4 + k], hit = [0, 1, 2, 3].filter(function (i) { return a[i + 2]; });
-          b.innerHTML = '<span>' + esc(L(a)) + '</span><small aria-hidden="true">' + hit.map(function (i) { return '<i class="' + (Math.abs(a[i + 2]) >= 11 ? 'big' : '') + '">' + icon(i) + '</i>'; }).join('') + '</small>';
+          b.innerHTML = '<span>' + esc(L(a)) + '</span>' + (hit.length ? '<small aria-hidden="true">' + hit.map(function (i) { return '<i class="' + (Math.abs(a[i + 2]) >= 11 ? 'big' : '') + '">' + icon(i) + '</i>'; }).join('') + '</small>' : '');
           b.setAttribute('aria-label', L(a) + (hit.length ? '. ' + L(['Сдвинет: ', 'Moves: ']) + hit.map(function (i) { return L(NAME[i]).toLowerCase(); }).join(', ') : ''));
         });
         clock(); gauges();
@@ -207,13 +207,13 @@
         api.after(api.reduced ? 120 : 300, next);
       }
       function again() { // следующие выходные: шкалы подотдохнули, но ответы бьют сильнее
-        week++; used = { 0: 1 }; flags = {}; G = G.map(function (v) { return 50 + (v - 50) * .45; }); T = WEEK * week; api.toast(L(['Выходные номер ' + (week + 1) + '. Теперь всё серьёзнее', 'Weekend number ' + (week + 1) + '. It gets rougher'])); api.sfx.win(); api.cat('laptop'); api.after(420, next);
+        week++; used = { 0: 1 }; flags = {}; G = G.map(function (v) { return 50 + (v - 50) * .45; }); T = WEEK * week; api.toast(L([(['Вторые', 'Третьи', 'Четвёртые'][week - 1] || 'Очередные') + ' выходные подряд. Теперь всё серьёзнее', (['Second', 'Third', 'Fourth'][week - 1] || 'Another') + ' weekend in a row. It gets rougher'])); api.sfx.win(); api.cat('laptop'); api.after(420, next);
       }
       function done(i) {
         var n = Math.floor(T), last = log.slice(-6), h = hours(n);
         if (i < 0) return api.end({
-          score: n, pose: 'belly', coat: 'white', log: last, title: ['Смена сдана', 'Shift over'], text: [week ? 'Уже ' + (week + 1) + '-е выходные подряд. Прод стоит, кот сыт, а тебя зовут по имени даже серверы.' : 'Прод стоит, кот сыт, начальник не звонит. Телефон можно убрать подальше.', week ? 'Weekend number ' + (week + 1) + ' in a row. Prod is up, the cat is fed, and the servers know you by name.' : 'Prod is up, the cat is fed, the boss isn’t calling. You can put the phone away.'],
-          rows: [[['Решений принято', 'Decisions made'], log.length]], share: ['Дежурство: ' + h[0] + ', смена сдана, прод стоит', 'On call for ' + h[1] + '. Shift over, prod is up']
+          score: n, pose: 'belly', coat: 'white', log: last, title: ['Смена сдана', 'Shift over'], text: [week ? 'И так ' + (week + 1) + ' ' + D.plural(week + 1, ['выходные', 'выходных', 'выходных']) + ' подряд. Прод жив, кот сыт, а серверы узнают тебя по шагам.' : 'Прод жив, кот сыт, начальник не звонит. Телефон можно убрать подальше.', week ? (week + 1) + ' weekends in a row. Prod is up, the cat is fed, and the servers know your footsteps.' : 'Prod is up, the cat is fed, the boss isn’t calling. You can put the phone away.'],
+          rows: [[['Решений принято', 'Decisions made'], log.length]], share: ['Дежурство: ' + h[0] + ', смена сдана, прод жив', 'On call for ' + h[1] + '. Shift over, prod is up']
         });
         var e = END[i][G[i] >= 100 ? 1 : 0], w = when(T, true), left = hours(Math.max(1, Math.ceil(WEEK * (week + 1) - T)));
         api.end({
