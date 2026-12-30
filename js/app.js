@@ -128,8 +128,29 @@
   catEl.addEventListener('click', function (e) {
     if (!e.isTrusted && !e.clientX) return;
     if (shown.pose === 'push' && !catEl.classList.contains('pushed')) { catEl.classList.add('pushed'); setTimeout(function () { noise(.25, 1800, .25); }, 720); return; }
-    say(lang === 'ru' ? ['мяу', 'мяу?', 'мр?', 'не сейчас', 'я работаю'] : ['meow', 'meow?', 'mrp?', 'not now', 'I’m working'], e); chirp();
+    if (shown.pose === 'missing') return;
+    bubble(answer()); chirp();
   });
+  var pokes = 0, pokeT, lastSaid = '';
+  function answer() {
+    var d = new Date(), h = d.getHours(), a = C.CATSAYS.any.slice();
+    clearTimeout(pokeT); pokeT = setTimeout(function () { pokes = 0; }, 6000);
+    if (++pokes > 4) a = C.CATSAYS.poke;
+    else { if (d.getDay() === 5) a = a.concat(C.CATSAYS.friday); if (d.getDay() % 6 === 0) a = a.concat(C.CATSAYS.weekend); if (h >= 23 || h < 6) a = a.concat(C.CATSAYS.night); if (h > 11 && h < 15) a = a.concat(C.CATSAYS.lunch); }
+    a = a.map(L).filter(function (x) { return x !== lastSaid; });
+    return lastSaid = a[Math.floor(Math.random() * a.length)];
+  }
+  /* бумажное облачко у головы кота */
+  var bubT;
+  function bubble(s, ms) {
+    var b = $('bubble'), h = catEl.querySelector('.head') || catEl.firstChild, q = h.getBoundingClientRect();
+    if (!b) { b = document.createElement('div'); b.id = 'bubble'; b.className = 'bubble'; b.setAttribute('role', 'status'); room.appendChild(b); }
+    b.textContent = s; b.classList.remove('on', 'left'); void b.offsetWidth;
+    var w = b.offsetWidth, right = q.right + w < innerWidth - 6; // справа не влезло, ставим слева
+    b.classList.toggle('left', !right);
+    b.style.left = Math.max(6, right ? q.right - 6 : q.left - w + 6) + 'px'; b.style.top = Math.max(6, q.top - b.offsetHeight * .4) + 'px';
+    b.classList.add('on'); clearTimeout(bubT); bubT = setTimeout(function () { b.classList.remove('on'); }, ms || 2200);
+  }
   function buzz(p) { if (navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
   function purr(on) {
     catEl.classList.toggle('purr', on);
@@ -214,8 +235,9 @@
   function path(s) { $('path').textContent = s; }
   function seenText() { return t('seen', { n: mem.seen.length, m: PH.length }); }
 
+  var said = '';
   function phrase(s, instant) {
-    clearInterval(typing);
+    clearInterval(typing); said = s;
     view.innerHTML = '<div class="phrase"><p></p></div>';
     var box = view.firstChild, p = box.firstChild, cs, sizes = [80, 64, 56, 48, 40, 32, 24, 20, 16], i = 0;
     p.textContent = s;
@@ -249,28 +271,33 @@
     room.toggleAttribute('data-focus', !!o.focus); room.toggleAttribute('data-play', !!o.play);
     room.classList.remove('off');
     if (o.path) path(o.path);
-    if (o.hash != null) setHash(o.hash, changed);
+    if (o.hash != null) setHash(o.hash, changed || o.push);
     nav(o.nav || m); syncHit(); emit('mode', m);
   }
   function setHash(h, push) {
     var u = h ? '#' + h : location.pathname + location.search;
     if (h ? location.hash === u : !location.hash) return;
-    try { history[push && !routing ? 'pushState' : 'replaceState'](null, '', u); } catch (e) {}
+    var add = push && !routing, i = (history.state && history.state.i || 0) + (add ? 1 : 0);
+    try { history[add ? 'pushState' : 'replaceState']({ i: i }, '', u); } catch (e) {}
   }
+  function prev() { if (history.state && history.state.i > 0) history.back(); }
 
   function showCat(p, coat, opts) {
     opts = opts || {};
     var isDay = p.id === today().id && opts.day;
     cur = { p: p, coat: coat, day: opts.day };
     sawPhrase(p.id);
-    setMode('cat', { hash: opts.day ? '' : p.id + '/' + coat });
+    setMode('cat', { hash: opts.day ? '' : p.id + '/' + coat, push: true });
     if (!opts.keep) setCat(p.pose, coat, prop(p)); else drawCat(p.pose, coat, prop(p));
     path(isDay ? t('today') : 'C:\\DEVCATS\\' + p.id + '.cat');
     var c = Cat.COATS[coat];
     status(p.pose === 'missing' ? '—' : c[lang] + (c.rare ? ' <span class="rare">' + t('rare') + '</span>' : ''), seenText());
     phrase(text(p), opts.keep);
   }
-  function next() { showCat(rollPhrase(), rollCoat()); }
+  function next() {
+    if (!mem.all && mem.seen.length >= PH.length) { mem.all = 1; save(); message(t('seenAll'), 'senior'); return; }
+    showCat(rollPhrase(), rollCoat());
+  }
 
   /* ---------- баги ползают по экрану ---------- */
   var bugEl = null, bugT;
@@ -359,7 +386,8 @@
   var exitN = 0;
   function showExit() {
     setMode('exit', { hash: '', path: 'C:\\' }); setCat(['judge', 'butt', 'loaf', 'hide', 'judge'][exitN % 5], rollCoat()); status('', '');
-    phrase(t('exit')[exitN++ % t('exit').length]);
+    var list = t('exit').filter(function (s) { return !matchMedia('(hover:none)').matches || !/:q!/.test(s); });
+    phrase(list[exitN++ % list.length]);
   }
   function message(s, pose) { setMode('exit', { path: 'DEVCATS' }); setCat(pose, rollCoat()); status('', ''); phrase(s); }
 
@@ -378,17 +406,20 @@
     var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); toast(t('saved'));
   }
+  /* телефон: системное окно. Компьютер: картинка в буфере, осталось вставить в чат */
   function sendFile(b, name, txt, url) {
     var file = new File([b], name, { type: 'image/png' }), data = { files: [file], text: txt + ' ' + url };
     if (navigator.canShare && navigator.canShare(data) && matchMedia('(pointer:coarse)').matches)
       return navigator.share(data).catch(function (e) { if (e && e.name !== 'AbortError') download(b, name); });
-    download(b, name);
-    if (navigator.clipboard) navigator.clipboard.writeText(txt + ' ' + url).then(function () { toast(t('saved') + '. ' + t('copied')); }, function () {});
+    var acts = [[t('asLink'), function () { copy(txt + ' ' + url, t('copied')); }], [t('asFile'), function () { download(b, name); }]];
+    if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) { download(b, name); toast(t('saved'), 6000, acts.slice(0, 1)); return Promise.resolve(); }
+    return navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function () { toast(t('copiedPic'), 7000, acts); }, function () { download(b, name); toast(t('saved'), 6000, acts.slice(0, 1)); });
   }
   function share() {
     var c = current(); if (!c) { if (!cur) return; c = { id: cur.p.id, c: cur.coat }; }
     var p = byId(c.id), url = link(), img = c.f && view.querySelector('.live img');
-    (img ? Card.photo(img, text(p)) : Card.scene({ pose: p.pose, coat: c.c, text: text(p), prop: prop(p) }))
+    if (c.f) url = base() + 'c/' + (lang === 'en' ? 'en/' : '') + 'live-' + c.f + '.html#' + c.id;
+    (img ? Card.photo(img, text(p), live.credit) : Card.scene({ pose: p.pose, coat: c.c, text: text(p), prop: prop(p), acc: Season.on ? 'santa' : '' }))
       .then(Card.blob).then(function (b) { return sendFile(b, 'devcats-' + p.id + '.png', t('shareText') + ':', url); }).catch(function () { copy(url, t('copied')); });
   }
   function markdown() {
@@ -397,7 +428,12 @@
   }
 
   var tt;
-  function toast(s, ms) { var e = $('toast'); e.textContent = s; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('on'); }, ms || 2200); }
+  function toast(s, ms, acts) {
+    var e = $('toast'), host = document.querySelector('dialog[open]') || room; // под открытым окном сообщения не видно
+    if (e.parentNode !== host) host.appendChild(e);
+    e.textContent = s; (acts || []).forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.textContent = q[0]; b.addEventListener('click', q[1]); e.append(' ', b); });
+    e.classList.toggle('acts', !!acts); e.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('on'); }, ms || 2200);
+  }
 
   /* ---------- меню и подгрузка ---------- */
   var loaded = {};
@@ -412,11 +448,12 @@
     }));
   }
   /* режим: files подгрузить, show(аргумент) показать */
+  var PASS = ['css/play.css', 'css/pass.css', 'js/pass.js'];
   var modes = {
     cat: { show: function () { if (mode === 'cat' || !cur) next(); else showCat(cur.p, cur.coat, { day: cur.day }); } },
     wall: { files: ['js/photos.js'], show: showWall },
     exit: { show: showExit },
-    pass: { files: ['css/pass.css', 'js/pass.js'] }, exam: { files: ['css/pass.css', 'js/pass.js'] }, github: { files: ['css/pass.css', 'js/pass.js'] }, hall: { files: ['css/pass.css', 'js/pass.js'] },
+    pass: { files: PASS }, exam: { files: PASS }, github: { files: PASS }, hall: { files: PASS },
     live: { files: ['css/live.css', 'js/photos.js', 'js/live.js'] },
     games: { files: ['css/play.css', 'js/play.js'] }, play: { files: ['css/play.css', 'js/play.js'] },
     tests: { files: ['css/play.css', 'css/quiz.css', 'js/quiz.js'] }, test: { files: ['css/play.css', 'css/quiz.css', 'js/quiz.js'] }
@@ -454,6 +491,13 @@
   });
   function advance() { if (mode === 'live') go('live'); else next(); }
   $('kNext').addEventListener('click', function () { click(); advance(); });
+  var sx = null, sy;
+  $('screen').addEventListener('pointerdown', function (e) { sx = e.pointerType === 'mouse' || mode !== 'cat' && mode !== 'live' ? null : e.clientX; sy = e.clientY; });
+  $('screen').addEventListener('pointerup', function (e) {
+    if (sx === null) return; var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.6) { click(); if (dx < 0) advance(); else prev(); }
+  });
+  $('screen').addEventListener('pointercancel', function () { sx = null; });
   $('kHit').addEventListener('click', function () { click(); hit(); });
   $('kShare').addEventListener('click', function () { click(); share(); });
   $('kMd').addEventListener('click', function () { click(); markdown(); });
@@ -461,7 +505,9 @@
   $('kLang').addEventListener('click', function () { click(); lang = mem.lang = lang === 'ru' ? 'en' : 'ru'; save(); labels(); nav(navAt); emit('lang', lang); refresh('lang'); });
   $('calendar').addEventListener('click', function () { showCat(today(), defaultCoat(today().id), { day: 1 }); });
   $('duck').addEventListener('click', function () { var d = C.DUCK[Math.floor(Math.random() * C.DUCK.length)]; noise(.09, 900, .5); toast(L(d), 3200); });
-  $('power').addEventListener('click', function () {
+  $('screen').addEventListener('click', function () { if (room.classList.contains('off')) $('power').click(); });
+  $('power').addEventListener('click', function (e) {
+    e.stopPropagation();
     click();
     if (room.classList.contains('off')) { room.classList.remove('off'); restoreCat(true); refresh('on'); return; }
     emit('off'); room.classList.add('off'); drawCat('judge', shown.coat); toast(t('off'), 3000);
@@ -486,6 +532,7 @@
     if (keyFn && keyFn(e)) { e.preventDefault(); return; }
     if (e.key === 'Escape' && mode !== 'cat') { e.preventDefault(); go(up); return; }
     if (field) return;
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && (mode === 'cat' || mode === 'live')) { e.preventDefault(); if (!e.repeat) { click(); if (e.key === 'ArrowRight') advance(); else prev(); } return; }
     if (e.key === ' ' && !el.closest('button,a,label,input')) {
       if (mode !== 'cat' && mode !== 'live' && mode !== 'exit') return;
       e.preventDefault(); if (e.repeat) return; $('kNext').classList.add('down'); click(); advance(); return;
@@ -551,7 +598,7 @@
   window.DevCats = {
     mem: mem, save: save, lang: function () { return lang; }, t: t, L: L, esc: esc, plural: plural, reduced: reduced,
     hash: hash, rng: rng, shuffle: shuffle, day: dayNo, tomorrow: tomorrow, today: today, byId: byId, text: text, prop: prop, saw: sawPhrase,
-    plain: PLAIN, defaultCoat: defaultCoat, rollCoat: rollCoat, setCat: setCat, catEl: catEl, say: say, lookAt: lookAt, buzz: buzz,
+    plain: PLAIN, defaultCoat: defaultCoat, rollCoat: rollCoat, setCat: setCat, catEl: catEl, say: say, bubble: bubble, lookAt: lookAt, buzz: buzz,
     sound: { on: function () { return !!mem.sound; }, audio: audio, noise: noise, tone: tone, click: click, chirp: chirp },
     view: view, room: room, setMode: setMode, setHash: setHash, path: path, status: status, phrase: phrase, message: message, bar: bar,
     mode: function () { return mode; }, define: define, go: go, load: load, on: on, emit: emit,
@@ -568,7 +615,7 @@
     if (mem.hall && /^https?:/.test(location.protocol)) load(['js/pass.js']).then(function () { DevCats.checkDuty(); }, function () {});
   });
   addEventListener('popstate', route);
-  var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { pins(); if (mode === 'cat') phrase(text(cur.p), true); emit('resize'); }, 150); });
+  var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { pins(); if (view.querySelector('.phrase')) phrase(said, true); emit('resize'); }, 150); });
 
   console.log('%c /\\_/\\ \n( o.o )  ' + (lang === 'ru' ? 'Котов рисует js/cat.js. Без единой картинки.' : 'The cats are drawn by js/cat.js. No image files.') + '\n > ^ <', 'font: 16px monospace');
 })();

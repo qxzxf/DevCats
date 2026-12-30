@@ -3,14 +3,13 @@
 .exam li { break-inside: avoid; }
 .exam label { position: relative; display: flex; gap: 8px; padding: 7px 4px; line-height: 18px; cursor: pointer; color: var(--vga-aqua); }
 .exam label::before { content: '[ ]'; flex: none; white-space: pre; }
-.exam label:hover { background: var(--vga-cyan); color: #000; }
+@media (hover: hover) { .exam label:hover, .exam label:has(:checked):hover { background: var(--vga-cyan); color: #000; } }
 .exam input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .exam label:has(:checked) { color: var(--vga-yellow); }
 .exam label:has(:checked)::before { content: '[x]'; }
-.exam label:has(:checked):hover { color: #000; }
 .exam label:has(:focus-visible) { outline: 2px solid var(--vga-yellow); }
 .examfoot { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 2px solid var(--vga-aqua); }
-.examfoot output { font-size: 32px; line-height: 32px; margin-right: auto; color: var(--vga-yellow); white-space: nowrap; }
+.examfoot output { font-size: 32px; line-height: 32px; color: var(--vga-yellow); white-space: nowrap; } .examfoot span { margin-right: auto; color: var(--vga-aqua); }
 .ghform { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin: 6px 0 14px; }
 .ghform input { font: inherit; font-size: 24px; width: 13em; max-width: 100%; background: #000; color: var(--vga-yellow); border: 2px solid var(--vga-aqua); padding: 5px 8px; border-radius: 0; }
 .ghform input::placeholder { color: #8a8ab8; }
@@ -32,13 +31,23 @@
 .mine > div { flex: 1; min-width: 0; line-height: 21px; } .mine b { font-weight: 400; color: var(--vga-yellow); } .mine p { margin: 0; }
 .mine .cnt { display: inline-flex; gap: 6px; align-items: center; margin-right: 14px; } .mine .dos { padding: 0; min-height: 26px; white-space: normal; text-align: left; }
 
-/* ---------- паспорт ---------- */
+/* страница паспорта */
+.ps { display: grid; grid-template: auto 1fr / auto minmax(0, 560px); gap: 0 32px; justify-content: center; align-content: safe center; }
+.ps-card { grid-row: 1 / 3; align-self: center; } .ps-card canvas { display: block; height: min(38dvh, 460px); width: auto; border: 4px solid var(--ink); border-radius: 8px; transform: rotate(-2.5deg); transition: transform .12s; } .ps-card:hover canvas { transform: rotate(0) scale(1.03); }
+.ps-rows { list-style: none; margin: 0; padding: 0; align-self: start; } .ps-rows button { width: 100%; display: flex; gap: 14px; align-items: center; text-align: left; min-height: 40px; padding: 4px 10px 4px 0; border-top: 2px solid var(--vga-cyan); line-height: 17px; } .ps-rows li:last-child button { border-bottom: 2px solid var(--vga-cyan); }
+.ps-rows b { font: inherit; color: var(--vga-yellow); flex: 0 0 82px; padding-left: 8px; } .ps-rows span { flex: 1; } .ps-rows button::after { content: '►'; color: var(--vga-aqua); } .ps-rows button:hover { background: var(--vga-cyan); color: #000; } .ps-rows button:hover b, .ps-rows button:hover::after { color: #000; } .ps-rows .go { background: var(--vga-yellow); color: #000; } .ps-rows .go b, .ps-rows .go::after { color: #000; }
+.mine.out { justify-content: space-between; padding: 10px 18px 14px 12px; } .mine.out .dos { padding: 9px 14px; } .mine.out p + p { max-width: 60ch; }
+.pcard .vs { font-size: 16px; padding: 0 4px 7px; color: #2a4fb5; } .pcard .rk:not(:has(+ .acts)) { padding-bottom: 2px; }
+
+/* ---------- бумажный паспорт ---------- */
 .passport { border: 0; padding: 0; background: none; max-width: none; max-height: none; margin: auto; overflow: visible; }
 .passport::backdrop { background: #211b28b8; }
 .passport[open] { display: flex; flex-direction: column; align-items: center; gap: 14px; animation: issue .5s cubic-bezier(.2, 1.1, .4, 1); }
 @keyframes issue { from { transform: translateY(60vh) rotate(-7deg); } }
-.passport canvas { display: block; height: min(calc(100dvh - 116px), calc(94vw * 1.32)); width: auto; border: var(--line) solid var(--ink); border-radius: 14px; }
+.passport canvas { display: block; max-height: calc(100dvh - 116px); max-width: 94vw; width: auto; height: auto; border: var(--line) solid var(--ink); border-radius: 14px; }
 .passport form { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 94vw; }
+.passport .toast { bottom: auto; top: 16px; }
+#passClose { position: absolute; right: -12px; top: -12px; min-height: 0; width: 46px; height: 48px; padding: 0 0 7px; font-size: 26px; line-height: 1; }
 
 
 @media (max-width: 720px) {
@@ -46,5 +55,10 @@
   .mine { gap: 10px; align-items: flex-start; } .mine > svg { flex-basis: 84px; height: 72px; }
   .exam label { padding: 9px 2px; }
   .examfoot { padding: 8px 6px; gap: 4px; } .examfoot output { font-size: 24px; } .examfoot .dos { padding: 12px 8px; box-shadow: none; }
-  .passport .key { padding-inline: 14px; }
+  .passport .key { padding-inline: 14px; } #passClose { right: 2px; top: -4px; } .passport canvas { max-height: calc(100dvh - 96px); }
+  .examfoot span { display: none; } .examfoot output { margin-right: auto; }
+  .ps { grid-template: auto auto / 104px 1fr; gap: 12px 14px; align-content: start; } .ps-card { grid-row: 1; align-self: start; } .ps-card canvas { width: 104px; height: auto; border-width: 3px; border-radius: 5px; }
+  .ps .ps-head p { margin-bottom: 0; line-height: 18px; } .ps-rows { grid-column: 1 / 3; } .ps-rows button { min-height: 46px; gap: 8px; padding-right: 6px; } .ps-rows b { flex-basis: 74px; padding-left: 4px; }
+  .mine.out { flex-direction: column; align-items: stretch; padding: 10px; } .mine.out .dos { min-height: 44px; text-align: center; box-shadow: none; }
 }
+@media (max-height: 480px) and (min-width: 481px) { .ps-card canvas { height: 140px; border-width: 3px; } .ps-rows button { min-height: 32px; } .examfoot { padding: 5px 12px; } .examfoot output { font-size: 24px; line-height: 24px; } .passport[open] { flex-direction: row; } .passport canvas { max-height: calc(100dvh - 20px); } .passport form { flex-direction: column; } }
