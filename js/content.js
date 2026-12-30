@@ -434,7 +434,7 @@
   };
 
   /* Игры в том порядке, в каком стоят в списке. Файл игры: js/games/<id>.js */
-  var GAMES = { daily: ['case', 'regex', 'wires'], arcade: ['tree', 'merge', 'lgtm', 'snake', 'stack'] };
+  var GAMES = { daily: ['case', 'regex', 'wires'], arcade: ['oncall', 'tree', 'merge', 'lgtm', 'snake', 'stack'] };
 
   root.Content = { GAMES: GAMES, CATSAYS: CATSAYS, PHRASES: PHRASES, EXAM: EXAM, RANKS: RANKS, MARKS: MARKS, DUCK: DUCK, NAMES: NAMES, STACKS: STACKS, TOPICS: TOPICS, FINDS: FINDS, UI: UI };
 })(window);
