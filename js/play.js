@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var D = window.DevCats, mem = D.mem, t = D.t, L = D.L, esc = D.esc, view = D.view;
-  var DAILY = ['case', 'regex', 'word', 'wires', 'mines'], ARCADE = ['oncall', 'merge', 'lgtm', 'snake', 'stack', 'tree'];
+  var DAILY = window.Content.GAMES.daily, ARCADE = window.Content.GAMES.arcade;
   var ALL = DAILY.concat(ARCADE), G = {}, run = null;
 
   function add(g) { G[g.id] = g; }

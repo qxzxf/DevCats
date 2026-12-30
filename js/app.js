@@ -23,7 +23,7 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   /* 1 кот, 2 кота, 5 котов */
   function plural(n, ru, en) {
-    if (lang !== 'ru') return n === 1 ? en[0] : en[1];
+    if (lang !== 'ru' && en) return n === 1 ? en[0] : en[1]; // без английских форм считаем по-русски: так пишут пары [ru, en]
     var a = n % 10, b = n % 100;
     return a === 1 && b !== 11 ? ru[0] : a > 1 && a < 5 && (b < 12 || b > 14) ? ru[1] : ru[2];
   }
@@ -481,7 +481,7 @@
   }
 
   var NAV = [['1', 'f1', 'cat'], ['2', 'f2', 'games'], ['3', 'f3', 'tests'], ['4', 'f4', 'pass'], ['5', 'f5', 'hall'], ['6', 'f6', 'live'], ['7', 'f7', 'wall'], ['0', 'f0', 'exit']];
-  var navAt = 'cat', DAILY = 5;
+  var navAt = 'cat', DAILY = window.Content.GAMES.daily.length;
   function fresh() { var p = mem.play.today; return !p || p.d !== dayNo() || p.n < DAILY; }
   function nav(m) {
     var at = NAV.findIndex(function (q) { return q[2] === (navAt = m); });

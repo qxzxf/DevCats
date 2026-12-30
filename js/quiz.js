@@ -1,7 +1,8 @@
 /* Тесты по стекам. Вопросы лежат в js/quiz/<id>.js и подгружаются, когда стек выбран */
 (function () {
   'use strict';
-  var D = window.DevCats, mem = D.mem, t = D.t, L = D.L, esc = D.esc, view = D.view, S = window.Content.STACKS, B = {};
+  var D = window.DevCats, mem = D.mem, t = D.t, L = D.L, esc = D.esc, view = D.view, ALL = window.Content.STACKS, S = {}, B = {};
+  Object.keys(ALL).forEach(function (id) { if (!ALL[id].off) S[id] = ALL[id]; });
   var ASK = 5, PASS = 4;
   var GROUPS = [['qWeb', 'js ts react vue css node php'], ['qLang', 'py java kotlin cs go rust cpp swift 1c'], ['qData', 'sql algo ds'], ['qOps', 'git linux docker net qa']];
   var FACE = [['ginger', 'wide', 'bow'], ['tabby', 'closed', ''], ['british', 'half', 'phones'], ['tux', 'half', 'glasses']];

@@ -147,7 +147,7 @@
       }
       function done(win) {
         var n = fell, t = ['ёлку', 'ёлки', 'ёлок'];
-        function ru(k, a) { var z = k % 10, x = k % 100; return z === 1 && x !== 11 ? a[0] : z > 1 && z < 5 && (x < 12 || x > 14) ? a[1] : a[2]; }
+        var ru = D.plural;
         var A = n ? 'Уронил ' + n + ' ' + ru(n, t) : 'Ёлка устояла', E = n ? 'You brought down ' + n + (n === 1 ? ' tree' : ' trees') : 'The tree is still up';
         api.end({
           score: sum, title: [A, E], pose: n > 2 ? 'fat' : win ? 'butt' : 'cone', coat: coat,

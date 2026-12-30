@@ -1,0 +1,23 @@
+/* Карьерная лестница */
+.g-merge { display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; gap: 6px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.g-merge.wide { flex-direction: row; gap: clamp(12px, 3vw, 40px); }
+.mg-b { position: relative; flex: none; background: #211b28; border-radius: 6px; }
+.mg-bg, .mg-t { position: absolute; inset: 2px; } .mg-bg { display: grid; grid-template: repeat(4, 1fr) / repeat(4, 1fr); } .mg-bg i { margin: 3px; background: #0c1c78; border-radius: 6px; }
+.mg-c { position: absolute; width: 25%; height: 25%; transition: transform .1s cubic-bezier(.3, .1, .3, 1); }
+.mg-c > div { position: absolute; inset: 3px; border-radius: 6px; border: 3px solid #211b28; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; }
+.mg-c svg { flex: 1; min-height: 0; width: 100%; margin: 2px 0 -2px; } .mg-c b { flex: none; font: 700 calc(var(--c) * .175)/1.25 PTN, 'PT Sans Narrow', sans-serif; color: #211b28; white-space: nowrap; background: #fffdf4; width: 100%; text-align: center; border-top: 2px solid #211b28; }
+.mg-c .old b { background: #211b28; color: #f7f2e8; } .mini .mg-c b { display: none; } .mini .mg-c > div { inset: 2px; }
+.mg-c.new > div { animation: mgn .16s .02s backwards; } @keyframes mgn { from { transform: scale(.2); opacity: 0; } }
+.mg-c.pop { z-index: 2; } .mg-c.pop > div { animation: mgp .2s; } @keyframes mgp { 0% { transform: scale(.9); } 45% { transform: scale(1.16); } }
+.mg-c.dust > div { animation: mgd .26s forwards; } @keyframes mgd { 40% { transform: scale(1.1) rotate(6deg); } to { transform: scale(.3) rotate(-20deg); opacity: 0; } }
+.mg-b.no { animation: mgx .16s; } @keyframes mgx { 30% { transform: translateX(-4px); } 70% { transform: translateX(4px); } } .mg-b.dead .mg-c > div { filter: grayscale(.85); transition: filter .5s; }
+.mg-hint { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); margin: 0; width: max-content; max-width: 92%; background: var(--vga-yellow); color: #000; border: 3px solid #211b28; padding: 6px 12px; text-align: center; display: none; pointer-events: none; z-index: 3; } .mg-hint.on { display: block; }
+.mg-side { width: 100%; padding: 0 6px; min-width: 0; } .mg-lad { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: 4px; } .mg-lad .far { display: none; }
+.mg-lad li { flex: 1; min-width: 0; max-width: 78px; text-align: center; color: var(--vga-aqua); font: 700 13px/15px PTN, 'PT Sans Narrow', sans-serif; } .mg-lad b { display: block; white-space: nowrap; overflow: hidden; text-overflow: clip; font-weight: 700; }
+.mg-lad span { display: grid; place-items: center; height: 32px; width: 36px; margin: 0 auto 1px; border: 2px solid #211b28; border-radius: 5px; overflow: hidden; background: #0c1c78; color: var(--vga-aqua); font-size: 18px; } .mg-lad svg { width: 34px; height: 30px; }
+.mg-lad .now { color: var(--vga-yellow); } .mg-lad .now span { box-shadow: 0 0 0 2px var(--vga-yellow); } .mg-lad .lock span svg { filter: brightness(0) opacity(.45); } .mg-lad .lock span { filter: saturate(.4); }
+.mg-say { margin: 4px 0 0; text-align: center; color: #fff; min-height: 18px; font: 700 15px/17px PTN, 'PT Sans Narrow', sans-serif; } .mg-say.on { animation: mgs .3s; } @keyframes mgs { from { transform: translateY(6px); opacity: 0; } }
+.wide .mg-side { width: min(260px, 32%); height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 6px 0; } .wide .mg-lad { flex-direction: column-reverse; gap: 3px; min-height: 0; justify-content: flex-start; } .wide .mg-lad .far { display: flex; }
+.wide .mg-lad li { flex: 0 1 34px; min-height: 0; max-width: none; display: flex; align-items: center; gap: 10px; text-align: left; font-size: 17px; line-height: 20px; } .wide .mg-lad span { margin: 0; flex: none; height: calc(100% - 2px); min-height: 0; } .wide .mg-lad svg { height: 100%; }
+.wide .mg-say { text-align: left; min-height: 36px; font-size: 17px; line-height: 19px; margin-top: 8px; } .wide.mini .mg-lad .far { display: none; }
+@media (prefers-reduced-motion: reduce) { .mg-c { transition: none; } .mg-c > div, .mg-b, .mg-say { animation: none !important; } }
