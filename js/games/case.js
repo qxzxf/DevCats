@@ -151,12 +151,12 @@
         if (wrong.length > 2) return done(0); paint();
       }
       function done(score) {
-        var c = k.cats[k.g], nth = [['', ''], ['третьей', 'third'], ['второй', 'second'], ['первой', 'first']][score];
+        var c = k.cats[k.g], nth = [['', ''], ['с третьей', 'third'], ['со второй', 'second'], ['с первой', 'first']][score];
         api.end({
           win: score > 0, score: score, pose: 'cone', coat: c.coat,
-          title: score ? ['Раскрыто с ' + nth[0] + ' попытки', 'Solved on the ' + nth[1] + ' try'] : ['Виновный ушёл на обед', 'The culprit went to lunch'],
+          title: score ? ['Раскрыто ' + nth[0] + ' попытки', 'Solved on the ' + nth[1] + ' try'] : ['Виновный ушёл на обед', 'The culprit went to lunch'],
           text: ['Это ' + c.name[0] + '. ' + q[2], 'It was ' + c.name[1] + '. ' + q[3]],
-          share: [q[0] + (score ? ' Раскрыл с ' + nth[0] + ' попытки' : ' Виновный ушёл на обед'), q[1] + (score ? ' Solved on the ' + nth[1] + ' try' : ' The culprit went to lunch')],
+          share: [q[0] + (score ? ' Раскрыто ' + nth[0] + ' попытки' : ' Виновный ушёл на обед'), q[1] + (score ? ' Solved on the ' + nth[1] + ' try' : ' The culprit went to lunch')],
           marks: wrong.map(function () { return '❌'; }).join('') + (score ? '✅' : ''), k: k
         });
       }

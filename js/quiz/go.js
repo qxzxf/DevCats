@@ -16,8 +16,8 @@ Quiz.add({
       { q: ['Почему Go отказывается это собирать?', 'Why does Go refuse to build this?'],
         code: 'func main() {\n  cats := 3\n  fmt.Println("meow")\n}',
         a: [['Переменная cats не используется', 'The variable cats is never used'], ['У переменной cats не указан тип', 'The variable cats has no type'], ['В конце строк нужны точки с запятой', 'The lines need semicolons at the end'], ['main должна что-то вернуть', 'main has to return something']],
-        why: ['Лишняя переменная для Go ошибка: declared and not used. С ненужным import то же самое. Первую неделю бесит, потом спасает от опечаток.',
-          'To Go an unused variable is an error: declared and not used. An extra import gets the same treatment. Annoying in week one, a lifesaver against typos later.'] },
+        why: ['Неиспользуемая переменная внутри функции для Go ошибка: declared and not used. С ненужным import то же самое. Первую неделю бесит, потом спасает от опечаток.',
+          'To Go an unused variable inside a function is an error: declared and not used. An extra import gets the same treatment. Annoying in week one, a lifesaver against typos later.'] },
 
       { q: ['Как взять последнего кота из среза cats?', 'How do you get the last cat from the slice cats?'],
         a: ['cats[len(cats)-1]', 'cats[-1]', 'cats[len(cats)]', 'cats.get(len(cats) - 1)'],
@@ -100,8 +100,8 @@ Quiz.add({
       { q: ['Печатает то 981, то 994. Что укажет на виноватую строку?', 'It prints 981, then 994. What will point at the guilty line?'],
         code: 'count := 0\nfor i := 0; i < 1000; i++ {\n  go func() { count++ }()\n}\ntime.Sleep(time.Second)\nfmt.Println(count)',
         a: ['go run -race .', 'go vet .', 'go build -gcflags=-m .', 'gofmt -d .'],
-        why: ['count++ это три шага: прочитать, прибавить, записать. Две горутины читают одно и то же число, и один мяу теряется. -race ловит такое на ходу и показывает строку. Чинят через atomic или мьютекс.',
-          'count++ is three steps: read, add, write. Two goroutines read the same number, and one meow is lost. -race catches this live and shows the line. The fix is atomic or a mutex.'] }
+        why: ['count++ это три шага: прочитать, прибавить, записать. Две горутины читают одно и то же число, и одно прибавление теряется. -race ловит такое на ходу и показывает строку. Чинят через atomic или мьютекс.',
+          'count++ is three steps: read, add, write. Two goroutines read the same number, and one increment is lost. -race catches this live and shows the line. The fix is atomic or a mutex.'] }
     ],
 
     // 2. Мидл
@@ -170,19 +170,19 @@ Quiz.add({
       { q: ['Под нагрузкой в ответах всплывают куски чужих страниц. Почему?', 'Under load, replies contain pieces of other people’s pages. Why?'],
         code: 'func render(c Cat) []byte {\n  b := pool.Get().(*bytes.Buffer)\n  defer pool.Put(b)\n  b.Reset()\n  page.Execute(b, c)\n  return b.Bytes()\n}',
         a: [['Буфер вернули в пул, а его байты ещё читают снаружи', 'The buffer is back in the pool while its bytes are in use'], ['sync.Pool без мьютекса выдаёт один буфер двоим', 'Without a mutex sync.Pool gives one buffer to two'], ['Сборщик мусора чистит пул посреди ответа', 'The garbage collector empties the pool mid-reply'], ['page.Execute нельзя звать из разных горутин', 'page.Execute is not safe to call concurrently']],
-        why: ['b.Bytes() не копирует, срез смотрит в память буфера. После Put её берёт другой запрос и пишет поверх. Верни bytes.Clone(b.Bytes()) или отправь ответ раньше, чем отдашь буфер.',
-          'b.Bytes() does not copy, the slice points into the buffer’s memory. After Put another request takes it and writes over it. Return bytes.Clone(b.Bytes()), or send the reply before giving the buffer back.'] },
+        why: ['b.Bytes() не копирует, срез смотрит в память буфера. После Put её берёт другой запрос и пишет поверх. Верни bytes.Clone(b.Bytes()) или отправь ответ раньше, чем отдашь буфер. Сам sync.Pool потокобезопасен, Execute у шаблона тоже.',
+          'b.Bytes() does not copy, the slice points into the buffer’s memory. After Put another request takes it and writes over it. Return bytes.Clone(b.Bytes()), or reply before giving the buffer back. sync.Pool and a template’s Execute are safe to share.'] },
 
       { q: ['Go 1.24, контейнер с лимитом 2 CPU на 64-ядерном сервере. Нагрузка средняя, но ответы замирают на десятки мс. Почему?', 'Go 1.24, a container limited to 2 CPUs on a 64-core server. Load is moderate, yet replies freeze for tens of ms. Why?'],
         a: [['Толпа потоков разом сжигает квоту CPU и ждёт новую', 'A crowd of threads burns the CPU quota at once, then waits'], ['Лимит CPU снижает тактовую частоту ядер', 'A CPU limit lowers the clock speed of the cores'], ['Горутины привязаны к ядрам и ждут своё', 'Goroutines are pinned to cores and wait for theirs'], ['Go 1.24 умеет занимать только одно ядро', 'Go 1.24 can only use a single core']],
         why: ['Рантайм видит 64 ядра и держит до 64 потоков. Квота на 2 CPU сгорает в начале периода, и до следующего стоит весь процесс. Раньше GOMAXPROCS ставили руками. С go 1.25 в go.mod рантайм сам берёт его из лимита.',
           'The runtime sees 64 cores and runs up to 64 threads. The 2 CPU quota is gone early in the period, and the whole process stands still until the next one. People set GOMAXPROCS by hand. With go 1.25 in go.mod the runtime reads the limit itself.'] },
 
-      { q: ['Чужой сервис начал отвечать 500, и у нас копятся открытые соединения. Какая строка стоит не на своём месте?', 'Their service started replying 500, and our open connections pile up. Which line is in the wrong place?'],
-        code: 'resp, err := http.Get(url)\nif err != nil {\n  return err\n}\nif resp.StatusCode != 200 {\n  return errors.New(resp.Status)\n}\ndefer resp.Body.Close()\nreturn parse(resp.Body)',
-        line: 8,
-        why: ['При ответе 500 функция выходит раньше, чем доберётся до defer, и тело остаётся открытым вместе с соединением. defer resp.Body.Close() ставят сразу после проверки err.',
-          'On a 500 the function returns before it ever reaches the defer, so the body stays open, and the connection with it. Put defer resp.Body.Close() right after the err check.'] },
+      { q: ['Сто горутин ходят в один сервис по HTTP/1.1. Тела дочитаны и закрыты, а соединения всё равно плодятся. Почему?', 'A hundred goroutines call one service over HTTP/1.1. Bodies are read and closed, yet new connections keep piling up. Why?'],
+        code: '// runs in each of 100 goroutines\nfor url := range urls {\n  resp, err := http.Get(url)\n  if err != nil {\n    continue\n  }\n  io.Copy(io.Discard, resp.Body)\n  resp.Body.Close()\n}',
+        a: [['На хост хранят лишь два свободных соединения', 'Only two idle connections per host are kept'], ['http.Get каждый раз заводит клиента со своим пулом', 'http.Get sets up a new client with its own pool every time'], ['Body.Close() рвёт соединение, даже если тело дочитано', 'Body.Close() cuts the connection even after a full read'], ['По HTTP/1.1 соединение живёт ровно один запрос', 'In HTTP/1.1 a connection lives for exactly one request']],
+        why: ['Клиент у http.Get общий, и дочитанное тело возвращает соединение в пул. Но по умолчанию Transport держит на хост два свободных: лишние закрываются, а следующим запросам открывают новые. Подними MaxIdleConnsPerHost в своём Transport.',
+          'http.Get shares one client, and a body read to the end puts the connection back in the pool. But by default Transport keeps two idle ones per host: the extras are closed, and the next requests open new ones. Raise MaxIdleConnsPerHost in your own Transport.'] },
 
       { q: ['Сработал таймаут. Что станет с горутиной, когда slow() закончит?', 'The timeout fired. What happens to the goroutine when slow() is done?'],
         code: 'ch := make(chan int)\ngo func() { ch <- slow() }()\nselect {\ncase n := <-ch:\n  return n, nil\ncase <-ctx.Done():\n  return 0, ctx.Err()\n}',
@@ -193,8 +193,8 @@ Quiz.add({
       { q: ['От каждого файла храним 16 байт, а память растёт на размер файлов. Какая строка держит лишнее?', 'We keep 16 bytes of each file, but memory grows by the whole file. Which line holds on to the rest?'],
         code: 'func top(p string) ([]byte, error) {\n  data, err := os.ReadFile(p)\n  if err != nil {\n    return nil, err\n  }\n  n := min(16, len(data))\n  return data[:n], nil\n}',
         line: 7,
-        why: ['Маленький срез смотрит в большой массив и держит его целиком, сборщик мусора ничего не отпустит. Верни копию: bytes.Clone(data[:n]). ReadFile не виноват, его память ушла бы сразу.',
-          'A small slice points into the big array and keeps all of it alive, so the garbage collector frees nothing. Return a copy: bytes.Clone(data[:n]). ReadFile is innocent, its memory would go right away.'] },
+        why: ['Маленький срез смотрит в большой массив и держит его целиком, сборщик мусора ничего не отпустит. Верни копию: bytes.Clone(data[:n]). ReadFile не виноват: его память забрала бы ближайшая уборка.',
+          'A small slice points into the big array and keeps all of it alive, so the garbage collector frees nothing. Return a copy: bytes.Clone(data[:n]). ReadFile is innocent: its memory would go at the next collection.'] },
 
       { q: ['Маленькие ответы читаются, большие обрываются: context canceled. Какая строка их обрывает?', 'Small replies are read fine, big ones break off: context canceled. Which line cuts them off?'],
         code: 'func open(req *http.Request) (\n  io.ReadCloser, error) {\n  ctx, stop := context.WithTimeout(\n    req.Context(), time.Minute)\n  defer stop()\n  resp, err := client.Do(\n    req.WithContext(ctx))\n  if err != nil {\n    return nil, err\n  }\n  return resp.Body, nil\n}',

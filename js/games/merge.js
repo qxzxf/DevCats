@@ -29,7 +29,7 @@
   Play.add({
     id: 'merge', name: ['Карьерная лестница', 'Career Ladder'],
     about: ['Слей двух джунов и получи одного мидла.', 'Merge two juniors, get one mid.'],
-    rules: [['Смахни или жми стрелки: все коты едут в одну сторону.', 'Swipe or use the arrows: every cat slides one way.'], ['Два одинаковых столкнулись, вышел один, но грейдом выше.', 'Two of a kind collide and become one, a grade up.'], ['Легаси не сливается. Слей котов рядом с ним, и оно исчезнет.', 'Legacy never merges. Merge cats next to it to clear it.']],
+    rules: [['{Смахни|Жми стрелки}: все коты едут в одну сторону.', '{Swipe|Use the arrows}: every cat slides one way.'], ['Два одинаковых столкнулись, вышел один, но грейдом выше.', 'Two of a kind collide and become one, a grade up.'], ['Легаси не сливается. Слей котов рядом с ним, и оно исчезнет.', 'Legacy never merges. Merge cats next to it to clear it.']],
     pose: 'kittens',
     ranks: [[0, ['Отдел кадров', 'HR']], [700, ['Рекрутер', 'Recruiter']], [2200, ['Тимбилдер', 'Team builder']], [5000, ['Карьерный лифт', 'Career elevator']], [11000, ['Директор по котам', 'Chief Cat Officer']], [24000, ['Познал кота', 'Achieved cat']]],
     format: function (n) { return [n.toLocaleString('ru') + ' ' + D.plural(n, ['очко', 'очка', 'очков']), n.toLocaleString('en') + (n === 1 ? ' point' : ' points')]; },

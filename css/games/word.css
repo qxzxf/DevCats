@@ -20,6 +20,10 @@
 @keyframes wd-in { to { transform: scaleY(0); } } @keyframes wd-out { from { transform: scaleY(0); } }
 @keyframes wd-no { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 @keyframes wd-win { 40% { transform: translateY(-9px); } }
+/* буквы в правилах: те же три вида, что и в игре */
+.wd-t { font-weight: 400; display: inline-grid; place-items: center; width: 24px; height: 22px; box-sizing: border-box; position: relative; vertical-align: 1px; line-height: 1; color: #fff; }
+.wd-t.s2 { background: #54fc54; color: #000; } .wd-t.s1 { border: 2px solid var(--vga-yellow); color: var(--vga-yellow); } .wd-t.s1::before { content: ''; position: absolute; right: -1px; top: -1px; border: 4px solid transparent; border-top-color: var(--vga-yellow); border-right-color: var(--vga-yellow); }
+.wd-t.s0 { border: 2px solid #3c3cc4; color: #a8a8f4; background: linear-gradient(to top right, #0000 calc(50% - 1.5px), #4a4ad4 0 calc(50% + 1.5px), #0000 0); }
 /* воробей сидит на названии стенда */
 .wd-bird { position: absolute; left: 0; top: 0; width: calc(var(--env) - 8px); height: calc(var(--c) - 13px); transform: translateY(calc((var(--c) + var(--g)) * var(--r))); transition: transform .34s cubic-bezier(.4, 0, .3, 1); pointer-events: none; display: flex; justify-content: flex-end; }
 .wd-bird svg { height: 100%; width: auto; max-height: 40px; align-self: flex-end; }

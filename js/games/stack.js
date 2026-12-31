@@ -23,7 +23,7 @@
   Play.add({
     id: 'stack', name: ['Стек котов', 'Cat Stack'],
     about: ['Отпусти кота ровно над башней.', 'Drop each cat right on top.'],
-    rules: [['Рука носит кота. Коснись экрана или нажми пробел: отпустит.', 'The hand carries a cat. Tap or press Space to let go.'], ['Криво можно, но башня кренится. Клади следующего в другую сторону.', 'Crooked is fine, but the tower leans. Balance it out.'], ['Мимо башни: кот обиделся. Трое обиделись, и всё.', 'Miss the tower and he walks off. Three walk off and it’s over.']],
+    rules: [['Рука носит кота. {Коснись экрана|Нажми пробел}: отпустит.', 'The hand carries a cat. {Tap|Press Space} to let go.'], ['Криво можно, но башня кренится. Клади следующего в другую сторону.', 'Crooked is fine, but the tower leans. Balance it out.'], ['Мимо башни: кот обиделся. Трое обиделись, и всё.', 'Miss the tower and he walks off. Three walk off and it’s over.']],
     pose: 'stack',
     ranks: [[0, ['Одинокий кот', 'Lone cat']], [5, ['Кучка', 'Pile']], [10, ['Очередь за кормом', 'Dinner queue']], [18, ['Рекурсия', 'Recursion']], [28, ['Переполнение стека', 'Stack overflow']], [42, ['Кошачий небоскрёб', 'Catscraper']]],
     format: function (n) { return [n + ' ' + D.plural(n, ['кот', 'кота', 'котов']), n + (n === 1 ? ' cat' : ' cats')]; },

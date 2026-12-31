@@ -244,8 +244,8 @@
     about: NY ? ['Зажги гирлянду до самой звезды.', 'Get the lights back on.'] : ['Верни свет в серверную.', 'Get the power back on.'],
     rules: [
       NY ? ['Касайся плиток, они крутятся. Зажги всю гирлянду.', 'Tap a tile to turn it. Light the whole string.'] : ['Касайся плиток, они крутятся. Включи все приборы.', 'Tap a tile to turn it. Power up every device.'],
-      NY ? ['Кот не слезет с плитки, пока не загорится шарик.', 'A cat won’t leave his tile until a bauble lights up.'] : ['Кот не слезет с плитки, пока не согреется сервер.', 'A cat won’t leave his tile until a server warms up.'],
-      ['Повороты считаем. Зажми плитку, чтобы закрепить.', 'We count the turns. Hold a tile to tape it down.']
+      NY ? ['Плитку под котом не повернуть. Зажги шарик, и кот уйдёт.', 'You can’t turn a tile with a cat on it. Light a bauble and he’ll leave.'] : ['Плитку под котом не повернуть. Включи сервер, и кот уйдёт греться.', 'You can’t turn a tile with a cat on it. Power up a server and he’ll go there.'],
+      ['Меньше поворотов, выше счёт. Долгое нажатие закрепит плитку.', 'Fewer turns, higher score. A long press tapes a tile down.']
     ],
     ranks: NY ? [[0, ['Кот с гирляндой в зубах', 'Cat with lights in his teeth']], [5, ['Дежурный по ёлке', 'Tree duty officer']], [8, ['Главный по гирляндам', 'Head of lights']], [10, ['Дед Мороз с допуском до 1000 вольт', 'Santa, licensed electrician']]]
       : [[0, ['Кот с проводом в зубах', 'Cat with a cable in his teeth']], [5, ['Монтажник', 'Cable guy']], [8, ['Сисадмин', 'Sysadmin']], [10, ['Хозяин серверной', 'Keeper of the server room']]],
@@ -558,7 +558,7 @@
           score: score, title: e[1], pose: score > 9 ? 'belly' : score > 7 ? 'sleep' : score > 4 ? 'loaf' : 'judge',
           text: ['Поворотов ' + t + (x < 1 ? ', и меньше не бывает. ' : ', можно было за ' + P.min + '. ') + e[2][0], t + ' turns' + (x < 1 ? ', and it can’t be done in fewer. ' : ', and it could be done in ' + P.min + '. ') + e[2][1]],
           rows: [[['Поворотов', 'Turns'], t], [['Минимум', 'Fewest possible'], P.min], [['Время', 'Time'], Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2)]],
-          share: [(NY ? 'Зажёг гирлянду за ' : 'Вернул свет за ') + times(t) + (x < 1 ? ', меньше нельзя' : ', можно было за ' + P.min), (NY ? 'Got the lights on in ' : 'Got the power back in ') + t + ' turns' + (x < 1 ? ', the fewest possible' : '. It could be done in ' + P.min)],
+          share: [(NY ? 'Гирлянда зажглась за ' : 'Свет вернулся за ') + times(t) + (x < 1 ? ', меньше нельзя' : ', можно было за ' + P.min), (NY ? 'Got the lights on in ' : 'Got the power back in ') + t + ' turns' + (x < 1 ? ', the fewest possible' : '. It could be done in ' + P.min)],
           marks: marks + (NY && score > 9 ? '🌟' : ''), b: { n: n, m: P.sol, k: P.kind, s: P.src, x: spent.map(function (q, i) { return q - price(P.sol[i], P.sol[i] === P.start[i] ? 0 : [1, 2, 3].filter(function (k) { return turn(P.start[i], k) === P.sol[i]; })[0]); }) }
         });
       }

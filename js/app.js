@@ -475,10 +475,9 @@
     var m = modes[id], n = ++going, slow;
     if (!m) return;
     if (!m.files) return m.show(arg);
-    slow = setTimeout(function () { if (n === going) toast(t('loading'), 6000); }, 400);
-    return load(m.files).then(function () {
-      clearTimeout(slow); if (n !== going) return; $('toast').classList.remove('on'); return modes[id].show(arg);
-    }, function () { clearTimeout(slow); if (n === going) toast(t('loadErr'), 4000); });
+    slow = setTimeout(function () { if (n === going) toast(t('loading'), 20000); }, 400);
+    function done() { clearTimeout(slow); if ($('toast').textContent === t('loading')) $('toast').classList.remove('on'); }
+    return load(m.files).then(function () { if (n === going) return modes[id].show(arg); }).then(done, function (e) { done(); if (e instanceof Error) console.error(e); if (n === going) toast(t('loadErr'), 4000); });
   }
 
   var NAV = [['1', 'f1', 'cat'], ['2', 'f2', 'games'], ['3', 'f3', 'tests'], ['4', 'f4', 'pass'], ['5', 'f5', 'hall'], ['6', 'f6', 'live'], ['7', 'f7', 'wall'], ['0', 'f0', 'exit']];
@@ -614,7 +613,7 @@
     plain: PLAIN, defaultCoat: defaultCoat, rollCoat: rollCoat, setCat: setCat, showCat: function (id) { showCat(byId(id), defaultCoat(id)); }, next: next, catEl: catEl, say: say, bubble: bubble, lookAt: lookAt, buzz: buzz,
     sound: { on: function () { return !!mem.sound; }, audio: audio, noise: noise, tone: tone, click: click, chirp: chirp },
     view: view, room: room, setMode: setMode, setHash: setHash, path: path, status: status, phrase: phrase, message: message, bar: bar,
-    mode: function () { return mode; }, define: define, go: go, load: load, on: on, emit: emit,
+    mode: function () { return mode; }, define: define, go: go, ticket: function () { return going; }, load: load, on: on, emit: emit,
     /* fn выполнится при уходе из режима; keys(fn): fn(e) → true, если клавиша обработана */
     leave: function (fn) { bye = fn; }, keys: function (fn) { keyFn = fn; }, stay: function (fn) { stayFn = fn; }, nav: nav, me: me, api: api, online: ONLINE,
     toast: toast, copy: copy, sendFile: sendFile, base: base, share: share, hit: hit, syncHit: syncHit, setLive: function (x) { live = x; syncHit(); }, photo: photo

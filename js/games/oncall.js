@@ -128,7 +128,7 @@
   Play.add({
     id: 'oncall', name: ['Дежурство', 'On Call'],
     about: ['Продержись с пятницы до понедельника.', 'Make it from Friday to Monday.'],
-    rules: [['Жми на ответ или смахни карточку в его сторону.', 'Tap an answer, or swipe the card its way.'], ['Значки на ответе: какие шкалы сдвинутся. А куда, догадайся.', 'Icons on an answer: which gauges move. Which way is up to you to guess.'], ['Упёрлась шкала в край, и дежурство кончилось. Плохи оба края.', 'If a gauge hits an edge, your shift is over. Both edges are bad.']],
+    rules: [['{Жми на ответ или смахни карточку в его сторону|Выбери ответ мышкой или стрелкой}.', '{Tap an answer, or swipe the card its way|Pick an answer with the mouse or an arrow key}.'], ['Значки на ответе: какие шкалы сдвинутся. А куда, догадайся.', 'Icons on an answer: which gauges move. Which way is up to you to guess.'], ['Упёрлась шкала в край, и дежурство кончилось. Плохи оба края.', 'If a gauge hits an edge, your shift is over. Both edges are bad.']],
     pose: 'laptop',
     ranks: [[0, ['Телефон в холодильнике', 'Phone in the fridge']], [13, ['Дожил до утра', 'Saw the sunrise']], [30, ['Дотянул до воскресенья', 'Made it to Sunday']], [48, ['Понедельник уже видно', 'Monday in sight']], [64, ['Сдал смену', 'Shift done']], [128, ['Незаменимый', 'Irreplaceable']]],
     format: hours,

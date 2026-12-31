@@ -304,9 +304,9 @@
   Play.add({
     id: 'mines', name: ['Не разбуди кота', 'Let Sleeping Cats Lie'], about: ['Подними тряпки с пола. Под некоторыми спят коты.', 'Lift the rags off the floor. Some have cats under them.'], pose: 'sleep',
     rules: [
-      ['Подними пустые тряпки.', 'Lift all the empty rags.'],
+      ['Подними все пустые тряпки. Под остальными спят.', 'Lift every empty rag. Leave the rest alone.'],
       ['Цифра: сколько котов спит в восьми плитках вокруг.', 'Numbers count cats in the eight tiles around them.'],
-      ['Трое встанут, прод ляжет.', 'Three cats up, prod down.']
+      ['Трое встанут, прод ляжет. Нашёл кота, ставь табличку.', 'Three cats up, prod down. Found one? Leave a sign.']
     ],
     ranks: [[0, ['Пылесос', 'Vacuum cleaner']], [3, ['Тапки', 'Flip-flops']], [6, ['Шерстяные носки', 'Wool socks']], [10, ['Кот', 'Cat']]],
     cover: function () {
@@ -375,7 +375,7 @@
           : ['Левая кнопка поднимает тряпку, правая ставит табличку. Щелчок по цифре поднимает остальные вокруг неё, если все её коты найдены. С клавиатуры: стрелки, Enter и F.', 'Left-click lifts a rag, right-click leaves a sign. Click a number whose cats are all found to lift the rest around it. Keyboard: arrows, Enter and F.']);
         floor.setAttribute('aria-label', T(['Пол серверной', 'Server room floor'])); bar();
       }
-      function bar() { api.bar([['M', T(['Табличка', 'Sign']), mode], ['H', T(['Подсказка', 'Hint']), hint]]); }
+      function bar() { api.bar([['M', T(['Табличка', 'Sign']), mode], ['H', S.h ? T(['Подсказки нет', 'No hints']) : T(['Подсказка −1', 'Hint −1']), hint]]); }
       function mode() {
         if (dead) return; S.m = S.m ? 0 : 1; S.q = 1; wrap.classList.toggle('mn-sign', !!S.m); bar(); api.sfx.tick(); clean(); keep();
         tell(S.m ? ['Теперь ставим таблички. Нажми ещё раз, чтобы снова поднимать тряпки.', 'Now leaving signs. Press again to go back to lifting rags.'] : ['Теперь поднимаем тряпки.', 'Now lifting rags.']);
@@ -420,7 +420,7 @@
       }
       function hint() {
         if (dead) return; if (!S.go) return tell(['Начни с коврика. Там точно никого.', 'Start at the doormat. Nobody there.']);
-        if (S.h) { if (!tip) tell(['Подсказка одна на игру, и ты её уже взял.', 'One hint per game, and you’ve had yours.']); return; }
+        if (S.h) { if (!tip) tell(['Подсказка одна на игру, и она уже потрачена.', 'One hint per game, and it’s gone.']); return; }
         clean(); S.h = 1; show(advise()); api.sfx.good(); keep();
       }
 
@@ -500,10 +500,10 @@
             : w === 1 ? ['Он ' + e.d[0] + '. Потом лёг обратно. Остальные ничего не заметили.', 'He ' + e.d[1] + '. Then he went back to sleep. The others never noticed.']
             : [y.n[0] + ' ' + y.d[0] + '. ' + e.n[0] + ' ' + e.d[0] + '. Потом оба легли обратно.', y.n[1] + ' ' + y.d[1] + '. ' + e.n[1] + ' ' + e.d[1] + '. Then they both went back to sleep.'],
           rows: [
-            [['Разбудил', 'Woken up'], [['никого', 'nobody'], ['одного, минус 3', 'one, minus 3'], ['двоих, минус 6', 'two, minus 6'], [0, 1].map(function (l) { return a.map(function (q) { return q.n[l]; }).join(', '); })][w]], [['Подсказка', 'Hint'], S.h ? win ? ['была, минус 1', 'used, minus 1'] : ['была', 'used'] : win ? ['не понадобилась', 'not needed'] : ['не брал', 'never used']],
+            [['Проснулись', 'Woken up'], [['никто', 'nobody'], ['один, минус 3', 'one, minus 3'], ['двое, минус 6', 'two, minus 6'], [0, 1].map(function (l) { return a.map(function (q) { return q.n[l]; }).join(', '); })][w]], [['Подсказка', 'Hint'], S.h ? win ? ['была, минус 1', 'used, minus 1'] : ['была', 'used'] : win ? ['не понадобилась', 'not needed'] : ['лежит целая', 'never used']],
             [['Счёт', 'Score'], [score + ' из 10', score + ' of 10']], [['Время', 'Time'], ti]
           ],
-          share: !win ? ['Разбудил троих. ' + e.n[0] + ' уронил прод', 'Woke three cats. ' + e.n[1] + ' took prod down'] : w ? ['Разбудил котов: ' + w + ', прод устоял. Время ' + ti, 'Woke ' + cats(w) + ', prod survived. Time ' + ti] : ['Поднял все пустые тряпки, никто не проснулся. Время ' + ti, 'Lifted every empty rag and nobody woke up. Time ' + ti],
+          share: !win ? ['Проснулись трое. ' + e.n[0] + ' уронил прод', 'Woke three cats. ' + e.n[1] + ' took prod down'] : w ? ['Проснулось котов: ' + w + ', прод устоял. Время ' + ti, 'Woke ' + cats(w) + ', prod survived. Time ' + ti] : ['Все пустые тряпки подняты, никто не проснулся. Время ' + ti, 'Lifted every empty rag and nobody woke up. Time ' + ti],
           marks: spots.map(function (i, q) { return q < P.total - w ? '😴' : '🙀'; }).join(''),
           q: { w: P.w, h: P.h, num: P.num.join(''), tail: P.tail, f: flip ? 1 : 0, wk: a, all: spots.map(function (i) { return { i: i, n: who[i].n, c: who[i].c, s: who[i].s }; }) }
         });

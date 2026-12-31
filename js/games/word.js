@@ -601,10 +601,11 @@
     about: ['Слово из пяти букв летит на прод. Поймай раньше.', 'A five-letter word is on its way to prod. Catch it.'],
     rules: [
       ['Угадай слово из словаря программиста.', 'Guess a word programmers use.'],
-      ['Залито: на месте. Уголок: есть, но не тут.', 'Solid: right spot. Corner: wrong spot.'],
+      ['[К2] на месте, [О1] есть, но не тут, [Т0] нет в слове.', '[C2] right spot, [A1] wrong spot, [T0] not in the word.'],
       ['Промах, и слово ближе к проду. Попыток шесть.', 'A miss moves it closer to prod. Six tries.']
     ],
     ranks: [[0, ['Конечный пользователь', 'End user']], [5, ['Дежурный по проду', 'On call']], [7, ['Тестировщик', 'QA']], [9, ['Телепат', 'Mind reader']]],
+    ink: function (s) { return s.replace(/\[(.)(\d)\]/g, '<b class="wd-t s$2">$1</b>'); },
     lab: { book: BOOK, entry: entry, pick: pick, check: check, refuse: refuse, letter: letter, known: KNOWN, say: SAY },
     cover: function () {
       var tile = function (x, y, f, b, r, more) { return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(.8)"><path d="M-7 16v9M7 16v9" stroke="' + INK + '" stroke-width="4.5" stroke-linecap="round"/><path d="M-17 -3l-12 -10v16z" fill="' + b + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/><rect x="-18" y="-19" width="36" height="36" rx="6" fill="' + f + '" stroke="' + INK + '" stroke-width="5"/>' + (more || '') + '<path d="M18 -7l12 6l-12 5z" fill="#ff9d1c" stroke="' + INK + '" stroke-width="4.5" stroke-linejoin="round"/><circle cx="8" cy="-6" r="3.8" fill="' + INK + '"/></g>'; };
@@ -742,7 +743,7 @@
           win: won, score: won ? 11 - n : 0, pose: won ? e[3] : 'butt', coat: 'tabby',
           title: won ? [e[0][0] + ': ' + w, e[0][1] + ': ' + w] : ['Улетело на прод: ' + w, 'Escaped to production: ' + w],
           text: won ? e[1] : ['Слово прошло все шесть стендов, теперь оно у пользователей. Осталась запись в словаре.', 'It got through all six environments. The users have it now. All we kept is the dictionary entry.'],
-          share: won ? ['Поймал слово ' + e[2][0] + ', попытка ' + n + ' из 6', 'Caught the word ' + e[2][1] + ', try ' + n + ' of 6'] : ['Слово улетело на прод, я не поймал', 'The word got past me and into prod'],
+          share: won ? ['Слово поймано ' + e[2][0] + ', попытка ' + n + ' из 6', 'Caught the word ' + e[2][1] + ', try ' + n + ' of 6'] : ['Слово улетело на прод', 'The word got past me and into prod'],
           marks: g.map(function (s) { return check(s, ans).map(function (m) { return ['⬛', '🟨', '🟩'][m]; }).join(''); }).join('\n'),
           c: W[l], g: g
         });

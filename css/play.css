@@ -5,6 +5,7 @@
 .gcard > * { margin: 0 8px; } .gcard .gpic { margin: 0 0 8px; }
 .gcard b { font: inherit; color: var(--vga-yellow); margin-bottom: 4px; } .gcard span { flex: 1; }
 .gcard em { font-style: normal; margin-top: 8px; color: var(--vga-aqua); } .gcard em.new { color: #fff; } .gcard em.new::before { content: '■ '; color: #fc5454; } .gcard em.ok::before { content: '► '; color: var(--vga-yellow); }
+.games .gday { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; max-width: none; } .gday .dos { color: #000; }
 .gcard:hover { border-color: var(--vga-yellow); background: #0000d0; }
 .gpic { display: block; aspect-ratio: 8 / 5; background: #000; overflow: hidden; flex: none; } .gpic svg { display: block; width: 100%; height: 100%; }
 

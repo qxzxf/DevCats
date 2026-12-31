@@ -49,7 +49,7 @@
   Play.add({
     id: 'tree', name: ['Ёлка должна упасть', 'The Tree Must Fall'],
     about: ['Лезь, пока человек смотрит в монитор.', 'Climb while the human watches the monitor.'],
-    rules: [['Держи палец или пробел: кот лезет. Отпусти: замрёт.', 'Hold a finger or Space to climb. Let go to freeze.'], ['Обернулся, а ты шевелишься? Снимет с ёлки. На третий раз запрёт.', 'If he turns and you’re moving, you’re off. Third time, you’re locked up.'], ['Доберись до звезды, пока не кончился деплой.', 'Reach the star before his deploy is done.']],
+    rules: [['Держи {палец|пробел}: кот лезет. Отпусти: замрёт.', 'Hold {a finger|Space} to climb. Let go to freeze.'], ['Обернулся, а ты шевелишься? Снимет с ёлки. На третий раз запрёт.', 'If he turns and you’re moving, you’re off. Third time, you’re locked up.'], ['Доберись до звезды, пока не кончился деплой.', 'Reach the star before his deploy is done.']],
     pose: 'hang',
     ranks: [[0, ['Котёнок в мишуре', 'Tangled kitten']], [900, ['Хулиган', 'Hooligan']], [2600, ['Стихийное бедствие', 'Act of God']], [4600, ['Причина купить искусственную', 'Why they went artificial']], [7000, ['Причина не ставить вообще', 'Why there’s no tree this year']], [10000, ['Легенда подъезда', 'Legend of the stairwell']]],
     format: function (n) { return [n.toLocaleString('ru') + ' ₽ ущерба', '$' + Math.round(n / 50).toLocaleString('en') + ' damage']; },

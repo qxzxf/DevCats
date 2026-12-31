@@ -18,7 +18,7 @@
   Play.add({
     id: 'snake', name: ['Длиннокот', 'Longcat'],
     about: ['Ешь баги, тянись, не кусай себя за хвост.', 'Eat bugs, get longer, don’t bite your tail.'],
-    rules: [['Смахивай или жми стрелки. Съел баг, стал длиннее на 10 см.', 'Swipe or use the arrows. Every bug adds 10 cm of cat.'], ['В свой хвост и в уток нельзя. За край экрана можно.', 'Avoid your tail and the ducks. The screen edge is fine.'], ['Коробка node_modules даёт 60 см разом. Ножницы укорачивают.', 'A node_modules box adds 60 cm at once. Scissors trim you.']],
+    rules: [['{Смахивай, куда ползти|Жми стрелки}. Съел баг, стал длиннее на 10 см.', '{Swipe to steer|Use the arrows}. Every bug adds 10 cm of cat.'], ['В свой хвост и в уток нельзя. За край экрана можно.', 'Avoid your tail and the ducks. The screen edge is fine.'], ['Коробка node_modules даёт 60 см разом. Ножницы укорачивают.', 'A node_modules box adds 60 cm at once. Scissors trim you.']],
     pose: 'long',
     ranks: [[0, ['Обычный кот', 'Regular cat']], [120, ['Диванный валик', 'Bolster']], [260, ['Удлинитель', 'Extension cord']], [450, ['Длиннокот', 'Longcat']], [750, ['Оптоволокно', 'Fibre optic']], [1200, ['Кот до серверной', 'Cat5e, literally']]],
     format: function (n) { return metres(n); },
