@@ -1,2 +1,0 @@
-const sharp = require('sharp'), fs = require('fs'), L = '/home/user/DevCats/live/', O = '/tmp/claude-0/s/163042597848/scratchpad/avif/';
-sharp.concurrency(1); (async () => { const f = fs.readdirSync(L).filter(x => x.endsWith('.webp')); let n = 0; for (const x of f) { const o = O + x.replace('.webp', '.avif'); if (fs.existsSync(o)) continue; const b = await sharp(L + x).avif({ quality: 50, effort: 5 }).toBuffer(); fs.writeFileSync(o + '.tmp', b); fs.renameSync(o + '.tmp', o); n++; } console.log('готово', n); })();
