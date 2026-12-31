@@ -42,7 +42,7 @@
 @keyframes dc-note { to { transform: translate(-50%, -190%); opacity: 0; } }
 
 .dc-box { position: absolute; top: 3px; height: 34px; display: flex; align-items: center; justify-content: center; gap: 2px; background: #4c5563; color: #fffdf4; border: 3px solid var(--ink); border-radius: 7px; box-shadow: inset 0 -5px 0 #343b47; padding: 0 0 4px; font-size: 18px; line-height: 1; }
-.dc-box::before { content: ''; position: absolute; inset: -6px -5px -10px; } .dc-gar.under .dc-box { pointer-events: auto; } .dc-gar.under .dc-box::before { inset: -5px -5px -12px; } .dc-box svg { width: 17px; height: 17px; } @media (hover: hover) { .dc-box:hover { background: #5b6575; } } .dc-box:active { transform: translateY(2px); }
+.dc-box::before { content: ''; position: absolute; inset: -6px -5px -10px; } .dc-gar.under .dc-box { pointer-events: auto; } .dc-gar.calm .dc-box { visibility: hidden; } .dc-gar.under .dc-box::before { inset: -5px -5px -12px; } .dc-box svg { width: 17px; height: 17px; } @media (hover: hover) { .dc-box:hover { background: #5b6575; } } .dc-box:active { transform: translateY(2px); }
 .dc-box.sm { height: 30px; font-size: 16px; gap: 0; } .dc-box.sm svg { width: 15px; height: 15px; }
 
 .cat.dc-bob .head { animation: dc-bob var(--beat, 600ms) ease-in-out infinite alternate; }

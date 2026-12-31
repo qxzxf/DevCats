@@ -167,11 +167,12 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       // подменяем системное окно и смотрим, что ушло бы в чат: в каждом тексте один адрес, и он открывается
       const p = await open('', { w: 390, h: 664, mem: { exam: [1, 4, 9] }, before: p => p.addInitScript(() => { window.sent = []; Navigator.prototype.canShare = () => true; Navigator.prototype.share = async d => { const f = (d.files || [])[0], i = f && await createImageBitmap(f); window.sent.push([d.text || '', d.url || '', i ? i.width + 'x' + i.height : ''].join(' ')); }; }) });
       const live = fs.readdirSync(path.join(ROOT, 'live')).filter(f => f.endsWith('.webp'))[0].slice(0, -5), got = async () => { await p.waitForFunction(() => window.sent.length); return p.evaluate(() => window.sent.pop()); };
-      for (const [hash, key] of [['merge-conflict/tux', '#kShare'], ['live/' + live, '.lv [data-a=share]'], ['pass', '.gfoot [data-a=share]']]) {
+      for (const [hash, key] of [['merge-conflict/tux', '#kShare'], ['live/' + live, '.lv [data-a=share]'], ['pass', '.gfoot [data-a=share]'], ['exit', '#kShare']]) {
         await p.evaluate(h => { location.hash = h; }, hash); await p.waitForSelector(key); await p.click(key);
         const s = await got(), url = (s.match(/https:\/\/devcats\.netlify\.app\/\S*/g) || [])[0]; assert.ok(url && !/undefined|null|NaN/.test(s), hash + ': ' + s); assert.match(s, hash.startsWith('live') ? / 1080x\d+$/ : / \d+x\d+$/, hash + ': не та картинка');
         const f = new URL(url); assert.ok(f.pathname === '/' || fs.existsSync(path.join(ROOT, f.pathname)), hash + ' ведёт в никуда: ' + url);
       }
+      await p.click('#kHit'); assert.match(await p.textContent('#bubble.on'), /только котов/, '«В точку» на экране выхода молчит'); assert.equal(await p.evaluate(() => DevCats.mem.wall.length), 0);
     },
     async 'ссылки: из браузера внутри соцсети копируется адрес, а не картинка'() {
       const c = await b.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, locale: 'ru-RU', permissions: ['clipboard-read', 'clipboard-write'], userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-S911B; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36 Barcelona 361.0.0.0' }), p = await c.newPage(), files = []; p.setDefaultTimeout(8000); p.on('download', d => files.push(d)); p.on('pageerror', e => errors.push('соцсеть: ' + e.message));

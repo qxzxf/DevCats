@@ -434,7 +434,7 @@
     [].forEach.call(document.querySelectorAll('.k-hit'), function (b) { b.setAttribute('aria-pressed', on); var s = b.querySelector('span'); if (s) s.textContent = t(on ? 'unhit' : 'hit'); b.setAttribute('aria-label', t(on ? 'unhit' : 'hit')); });
   }
   function hit() {
-    var c = current(), i = wallIndex(); if (!c) return;
+    var c = current(), i = wallIndex(); if (!c) { bubble(t('noPin'), 3400); chirp(); return; } // на экране сообщение, а не кот
     if (i >= 0) mem.wall.splice(i, 1); else mem.wall = [{ id: c.id, c: c.c, f: c.f }].concat(mem.wall).slice(0, 60);
     save(); pins(); syncHit(); toast(t(i >= 0 ? 'unpinned' : 'pinned'));
   }
@@ -478,10 +478,15 @@
     return navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function () { toast(t('copiedPic'), 7000, acts); }, function () { download(b, name); toast(t('saved'), 6000, acts.slice(0, 1)); });
   }
   function share() {
-    var c = current(); if (!c) { if (!cur) return; c = { id: cur.p.id, c: cur.coat }; }
+    var c = current(), hat = Season.on ? 'santa' : '';
+    if (!c && mode === 'exit') { // уходит то, что на экране: сама шутка и адрес сайта
+      Card.scene({ pose: shown.pose, coat: shown.coat, text: said, prop: shown.prop, acc: hat }).then(Card.blob).then(function (b) { return sendFile(b, 'devcats.png', t('shareText') + ':', base()); }).catch(function () { copy(base(), t('copied')); });
+      return;
+    }
+    if (!c) { if (!cur) return; c = { id: cur.p.id, c: cur.coat }; }
     var p = byId(c.id), url = link(), img = c.f && view.querySelector('.lv img');
     if (c.f) url = base() + 'c/' + (lang === 'en' ? 'en/' : '') + 'live-' + c.f + '.html#' + c.id;
-    (img ? Card.photo(img, text(p), live.credit) : Card.scene({ pose: p.pose, coat: c.c, text: text(p), prop: prop(p), acc: Season.on ? 'santa' : '' }))
+    (img ? Card.photo(img, text(p), live.credit) : Card.scene({ pose: p.pose, coat: c.c, text: text(p), prop: prop(p), acc: hat }))
       .then(Card.blob).then(function (b) { return sendFile(b, 'devcats-' + p.id + '.png', t('shareText') + ':', url); }).catch(function () { copy(url, t('copied')); });
   }
   function markdown() {
