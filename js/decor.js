@@ -35,7 +35,7 @@
     cat: [['ещё', 'more'], ['мр-р', 'mrr'], ['в ноты попал, уже хорошо', 'you hit the notes, that’s something']],
     waltz: ['«Собачий вальс». В Японии он называется «Наступил на кошку». Кот в курсе', 'In Russia this is the Dog Waltz. In Japan it’s “I Stepped on the Cat”. The cat knows'],
     ow: ['АЙ', 'OW'], hurt: ['Собачий. При мне', 'A dog waltz. In front of me'],
-    days: ['ещё {n} {d}', '{n} {d} left'], dayRu: ['день', 'дня', 'дней'], dayEn: ['day', 'days'], hours: ['ещё {n} ч', '{n} h left'], secRu: ['секунда', 'секунды', 'секунд'], secEn: ['second', 'seconds'], till: ['До Нового года: ', 'Until New Year: '],
+    days: ['ещё {n} {d}', '{n} {d} left'], dayRu: ['день', 'дня', 'дней'], dayEn: ['day', 'days'], hours: ['ещё {n} ч', '{n} h left'], secRu: ['секунда', 'секунды', 'секунд'], secEn: ['second', 'seconds'], till: [' до Нового года', ' until New Year'],
     setup: ['Устанавливаем {y}', 'Installing {y}'], wait: ['Не выключайте компьютер', 'Do not turn off your computer'],
     hello: ['С Новым годом. Версия {y} установлена', 'Happy New Year. Version {y} is installed'], notes: ['Что нового: мелкие исправления', 'What’s new: minor fixes'], boot: ['Перезагрузка не нужна', 'No reboot needed'],
     busy: ['С Новым годом. Салют ждёт на главном экране.', 'Happy New Year. The fireworks are waiting on the main screen.'], see: ['Смотреть', 'Watch'], title: ['{y} уже установлен', '{y} is installed'],
@@ -378,17 +378,19 @@
     if (d.getMonth() === 0 && d.getDate() <= (D.lang() === 'ru' ? 8 : 1)) c.add('red');
     if (!on && !n) { row.remove(); return; }
     if (!row.parentNode) calEl.appendChild(row);
-    if (n) calEl.setAttribute('aria-label', dayLabel(d) + '. ' + put(T.read, { v: s }));
+    if (n) calEl.setAttribute('aria-label', dayLabel(d, s, put(T.read, { v: s })));
     if (row.textContent === s) return;
-    row.textContent = s; row.dataset.u = on && ms <= 6e4 ? D.plural(+s, T.secRu, T.secEn) : ''; if (on && ms > EVE) calEl.setAttribute('aria-label', dayLabel(d) + '. ' + L(T.till) + s);
+    row.textContent = s; row.dataset.u = on && ms <= 6e4 ? D.plural(+s, T.secRu, T.secEn) : '';
+    s = dayLabel(d, (ms > EVE ? s : put(T.hours, { n: Math.ceil(ms / 36e5) })) + L(T.till)); if (on && calEl.getAttribute('aria-label') !== s) calEl.setAttribute('aria-label', s); // секунды вслух не читаем
   }
   function fmt(d, o) { return d.toLocaleDateString(D.lang() === 'ru' ? 'ru' : 'en-GB', o); }
-  function dayLabel(d) { return D.t('calendar') + ', ' + fmt(d, { day: 'numeric', month: 'long' }); }
+  /* имя листка начинается с того, что на нём написано: так его находят голосом */
+  function dayLabel(d, s, what) { return fmt(d, { day: 'numeric', month: 'long' }) + ', ' + s + '. ' + (what || D.t('calendar')); }
   /* новый листок: те же строки, что пишет app.js, только без перезагрузки */
   function page(d) {
     $('calDay').textContent = d.getDate(); $('calWeek').textContent = fmt(d, { weekday: 'long' });
     $('calMonth').textContent = D.lang() === 'ru' ? fmt(d, { day: 'numeric', month: 'long' }).split(' ')[1] : fmt(d, { month: 'long' });
-    calEl.classList.toggle('red', d.getDay() % 6 === 0); calEl.setAttribute('aria-label', dayLabel(d));
+    calEl.classList.toggle('red', d.getDay() % 6 === 0); calEl.setAttribute('aria-label', dayLabel(d, $('calWeek').textContent));
   }
   function tear() {
     if (reduced || !calEl.offsetWidth) return;

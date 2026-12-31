@@ -285,14 +285,12 @@
       p.style.fontSize = sizes[i] + 'px';
       if (p.offsetHeight <= h && (longest * sizes[i] / 2 <= w || sizes[i] <= 24)) break;
     }
-    // читалка получает фразу целиком, а глазу она печатается
-    p.setAttribute('aria-label', s);
     p.innerHTML = esc(s) + '<u></u>'; if (p.getBoundingClientRect().left + p.scrollWidth > box.getBoundingClientRect().right - 2) box.classList.add('tight'); // курсор наехал бы на рамку
     if (instant || reduced) return;
     var n = 0, step = Math.max(1, Math.round(s.length / 34));
     typing = setInterval(function () {
       n = Math.min(s.length, n + step);
-      p.innerHTML = '<span aria-hidden="true">' + esc(s.slice(0, n)) + '<u></u><i>' + esc(s.slice(n)) + '</i></span>';
+      p.innerHTML = esc(s.slice(0, n)) + '<u></u><i>' + esc(s.slice(n)) + '</i>'; // ненапечатанное прозрачное: место занято, а читалка получает фразу целиком
       if (n >= s.length) clearInterval(typing);
     }, 18);
   }
@@ -646,7 +644,7 @@
     var d = new Date(), loc = lang === 'ru' ? 'ru' : 'en-GB', f = function (o) { return d.toLocaleDateString(loc, o); };
     $('calDay').textContent = d.getDate(); $('calWeek').textContent = f({ weekday: 'long' });
     $('calMonth').textContent = lang === 'ru' ? f({ day: 'numeric', month: 'long' }).split(' ')[1] : f({ month: 'long' });
-    $('calendar').classList.toggle('red', d.getDay() % 6 === 0); $('calendar').setAttribute('aria-label', t('calendar') + ', ' + f({ day: 'numeric', month: 'long' }));
+    $('calendar').classList.toggle('red', d.getDay() % 6 === 0); $('calendar').setAttribute('aria-label', f({ day: 'numeric', month: 'long' }) + ', ' + f({ weekday: 'long' }) + '. ' + t('calendar'));
     syncHit(); pins();
   }
   /* показать текущий режим заново: сменился язык или включили монитор.

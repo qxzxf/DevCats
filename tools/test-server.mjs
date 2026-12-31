@@ -1,6 +1,6 @@
 /* Проверка серверных функций на настоящем хранилище Blobs во временной папке */
 import { BlobsServer } from '@netlify/blobs/server';
-import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import assert from 'node:assert';
+import fs from 'node:fs'; import vm from 'node:vm'; import os from 'node:os'; import path from 'node:path'; import assert from 'node:assert';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hall-')), srv = new BlobsServer({ directory: dir, token: 't' }), { port } = await srv.start();
 const edge = `http://localhost:${port}`;
 process.env.NETLIFY_BLOBS_CONTEXT = Buffer.from(JSON.stringify({ siteID: 's', token: 't', edgeURL: edge, uncachedEdgeURL: edge })).toString('base64');
@@ -51,4 +51,13 @@ try {
   assert.equal((await say(P(3), { game: 'case', day: no, score: 1 }, { origin: 'https://evil.example' })).s, 403);
   assert.equal((await say({ id: 'x', key: 'y' }, { game: 'case', day: no, score: 1 })).s, 400);
   console.log('ok   сервер игр');
+
+  // картинка к ссылке на сайт: новогодняя ровно в те дни, когда на сайте праздник
+  const { default: card, inside } = await import('../netlify/edge-functions/card.js'), season = fs.readFileSync(new URL('../js/season.js', import.meta.url), 'utf8');
+  for (let i = 0; i < 366; i++) {
+    const d = new Date(Date.UTC(2026, 11, 1 + i, 12)), window = {}; vm.runInNewContext(season, { window, location: { search: '' }, Date: class extends Date { constructor() { super(d); } } });
+    assert.equal(inside(d), window.Season.on, 'сроки праздника разошлись: ' + d.toISOString().slice(0, 10));
+  }
+  assert.equal(String(card(new Request(O + '/card.png')) || ''), inside(new Date()) ? O + '/c/ny.png' : '');
+  console.log('ok   картинка к ссылке');
 } finally { await srv.stop(); fs.rmSync(dir, { recursive: true, force: true }); }

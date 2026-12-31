@@ -11,6 +11,7 @@ const squeeze = (s, loader) => transformSync(s, { loader, minify: true, charset:
 
 fs.rmSync(D, { recursive: true, force: true });
 for (const f of ['index.html', 'favicon.svg', 'css', 'js', 'fonts', 'live', 'c']) fs.cpSync(path.join(R, f), path.join(D, f), { recursive: true });
+fs.copyFileSync(path.join(R, 'c/works-dont-touch.png'), path.join(D, 'card.png')); // к ссылке на сам сайт; на праздниках её подменяет netlify/edge-functions/card.js
 
 for (const f of walk('fonts', '.woff2')) V[f] = tag(fs.readFileSync(path.join(D, f)));
 for (const f of walk('css', '.css')) { write(f, squeeze(read(f).replace(/fonts\/[\w-]+\.woff2/g, of), 'css')); V[f] = tag(read(f)); }

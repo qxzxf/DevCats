@@ -141,7 +141,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 
 .phrase { flex: 1; min-height: 0; display: grid; place-items: center; padding: 34px 22px 10px; text-align: center; }
 .phrase p { margin: 0; line-height: 1.12; overflow-wrap: anywhere; max-width: 100%; text-wrap: balance; }
-.phrase p i { font-style: normal; visibility: hidden; } .phrase.tight u { display: none; }
+.phrase p i { font-style: normal; color: transparent; } .phrase.tight u { display: none; }
 .phrase p u { text-decoration: none; display: inline-block; width: 0; height: 0; position: relative; }
 .phrase p u::after { content: ''; position: absolute; left: 0; bottom: -.16em; width: .5em; height: .14em; background: currentColor; animation: cur 1s steps(1) infinite; }
 @keyframes cur { 50% { opacity: 0; } }
@@ -197,7 +197,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 /* ---------- стена ---------- */
 .calendar { position: absolute; z-index: 1; left: calc((100% - var(--mw)) / 4 - 58px); top: 13%; width: 116px; background: #fffdf4; border: var(--line) solid var(--ink); border-top-width: 18px; display: flex; flex-direction: column; text-align: center; padding: 6px 4px 8px; line-height: 1.1; }
 .calendar:hover { transform: rotate(-3deg); transform-origin: 50% 0; }
-.cal-month { font-size: 18px; } .cal-day { font-size: 66px; font-weight: 700; line-height: .95; } .cal-week { font-size: 17px; }
+.cal-month { order: -1; font-size: 18px; } .cal-day { font-size: 66px; font-weight: 700; line-height: .95; } .cal-week { font-size: 17px; }
 .calendar.red .cal-day, .calendar.red .cal-week { color: #d0342c; }
 .switch { position: absolute; z-index: 1; right: calc((100% - var(--mw)) / 4 - 32px); top: 40%; width: 64px; height: 92px; background: #fbf8ee; border: var(--line) solid var(--ink); border-radius: 9px; }
 .switch i { position: absolute; left: 15px; right: 15px; top: 18px; bottom: 18px; border: 3px solid var(--ink); border-radius: 5px; background: linear-gradient(#fff 50%, #cfc9b8 50%); }

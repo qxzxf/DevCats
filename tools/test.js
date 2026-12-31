@@ -132,6 +132,7 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       await p.unroute(/js\/content\.js/); await p.click('.late'); await p.waitForSelector('#cat svg'); assert.equal(await p.locator('.late').count(), 0); await c.close();
     },
     async 'ссылки: markdown и страницы для мессенджеров'() {
+      assert.ok(fs.existsSync(path.join(ROOT, 'c/ny.png')) && (!process.env.DIST || fs.existsSync(path.join(ROOT, 'card.png'))), 'нет картинки к ссылке на сайт');
       const p = await open('merge-conflict/tux'); await p.click('#kMd');
       assert.match(await clip(p), /c\/merge-conflict\.png\)\]\(.*c\/merge-conflict\.html\)$/);
       const cats = await p.evaluate(() => Content.PHRASES.map(f => f.id).concat('exam')), own = cats.concat(ids('js/games').map(i => 'play-' + i), ids('js/quiz').map(i => 'test-' + i));
@@ -302,7 +303,7 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
         if (hash) { await p.locator('.big').dispatchEvent('click'); await p.clock.runFor(500); }
         await p.clock.runFor(26000); await p.waitForTimeout(300);
         if (hash) { assert.equal(await p.locator('.gbox, .gpause').count() > 0, true, 'игру не выбросило'); await c.close(); return; }
-        assert.match(await p.textContent('#view'), /Версия 2027/); assert.match(await p.textContent('#calendar'), /января\s*1/); assert.ok(await wide(p) <= 0); await c.close();
+        assert.match(await p.textContent('#view'), /Версия 2027/); assert.match(await p.textContent('#calendar'), /1\s*января/); assert.ok(await wide(p) <= 0); await c.close();
       }));
     },
     async 'стол: баг ловится, лазер ведёт кота'() {

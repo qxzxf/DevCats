@@ -40,6 +40,23 @@ async function poster({ art, title, about }) {
   return c.toDataURL('image/png').split(',')[1];
 }
 
+/* Новогодняя картинка к ссылке на сам сайт: настоящая страница, без десяти полночь, снежный кот уже слеплен.
+   Отдаёт её netlify/edge-functions/card.js, пока идут праздники */
+const SNOWCAT = '1jhlrisipinikiiigieici8i6i7iuizk0igici9i7i7icikipirisisirhyi0g0dwkbdqi2h0hmi2j0hmi2i0iihzi0i0i0i0i0i0i0i0hzi0i0i5i1veiui0i0';
+async function newYear(browser) {
+  const p = await browser.newPage({ viewport: { width: 900, height: 800 }, deviceScaleFactor: 4 / 3, locale: 'ru-RU', timezoneId: 'Europe/Moscow', reducedMotion: 'reduce' }), at = Date.parse('2026-12-31T20:50Z');
+  await p.clock.setFixedTime(new Date(at));
+  await p.addInitScript(m => {
+    let n = 7; Math.random = () => (n = n * 48271 % 2147483647) / 2147483647; // снег каждый раз ложится одинаково, чтобы файл не менялся зря
+    localStorage.devcats2 = JSON.stringify(m);
+  }, { lang: 'ru', night: true, shut: 1, built: 1, decor: { y: 2027, got: [], ask: 1, seen: 1, patch: 3 }, snow: { c: SNOWCAT, t: Math.round(at / 6e4), m: 0, d: 3 } });
+  await p.goto('file://' + path.join(ROOT, 'index.html') + '?ny=1#new-year-duty/ginger');
+  await p.waitForFunction(() => window.DevCats && DevCats.snow && DevCats.snow.state().me && document.querySelector('.dc-gar'));
+  await p.evaluate(() => { const s = document.createElement('style'); s.textContent = '.sn-tag,.sn-v>g>g:nth-child(5){display:none!important}'; document.head.append(s); }); // ярлык и запчасти на картинке лишние
+  await p.waitForTimeout(2500);
+  const png = await p.screenshot({ clip: { x: 0, y: 0, width: 900, height: 472.5 } }); await p.close(); return png;
+}
+
 (async () => {
   const browser = await chromium.launch();
   const tab = await browser.newPage();
@@ -92,6 +109,7 @@ async function poster({ art, title, about }) {
       bytes += png.length; n++; fs.writeFileSync(base + '.png', png);
     }
   }));
+  fs.writeFileSync(path.join(ROOT, 'c/ny.png'), await sharp(await newYear(browser)).resize(1200, 630).png({ palette: true, colours: 256, dither: .6, effort: 8 }).toBuffer());
   await browser.close();
   console.log(`${jobs.length} страниц, ${n} картинок, ${(bytes / 1e6).toFixed(1)} МБ`);
 })();
