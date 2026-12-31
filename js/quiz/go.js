@@ -93,11 +93,11 @@ Quiz.add({
 
       { q: ['Напечаталось только bye, кот не мяукнул. Почему?', 'It printed only bye, the cat never meowed. Why?'],
         code: 'func main() {\n  go fmt.Println("meow")\n  fmt.Println("bye")\n}',
-        a: [['main закончилась, не дождавшись горутины', 'main ended without waiting for the goroutine'], ['go работает только с func() { … }()', 'go only works with func() { … }()'], ['Два Println не могут печатать сразу', 'Two Printlns cannot print at once'], ['Горутины выводят текст в stderr', 'Goroutines print to stderr']],
+        a: [['main вышла, не дождавшись горутины', 'main did not wait for the goroutine'], ['go работает только с func() { … }()', 'go only works with func() { … }()'], ['Два Println не могут печатать сразу', 'Two Printlns cannot print at once'], ['Горутины выводят текст в stderr', 'Goroutines print to stderr']],
         why: ['Когда заканчивается main, заканчивается всё, и ждать горутины никто не станет. Изредка кот успевает. Чтобы успевал всегда, жди явно: sync.WaitGroup или канал.',
           'When main ends, everything ends, and nobody waits for goroutines. Once in a while the cat makes it. To make it every time, wait on purpose: a sync.WaitGroup or a channel.'] },
 
-      { q: ['Печатает то 981, то 994. Что укажет на виноватую строку?', 'It prints 981, then 994. What will point at the guilty line?'],
+      { q: ['Печатает то 981, то 994. Что укажет на виноватую строку?', 'It prints 981 on one run and 994 on the next. What will point at the guilty line?'],
         code: 'count := 0\nfor i := 0; i < 1000; i++ {\n  go func() { count++ }()\n}\ntime.Sleep(time.Second)\nfmt.Println(count)',
         a: ['go run -race .', 'go vet .', 'go build -gcflags=-m .', 'gofmt -d .'],
         why: ['count++ это три шага: прочитать, прибавить, записать. Две горутины читают одно и то же число, и одно прибавление теряется. -race ловит такое на ходу и показывает строку. Чинят через atomic или мьютекс.',
@@ -157,7 +157,7 @@ Quiz.add({
 
     // 3. Сеньор
     [
-      { q: ['Горутин на тысячу больше каждый час, процессор скучает. Какой профиль pprof покажет, где они застряли?', 'A thousand more goroutines every hour, and the CPU is idle. Which pprof profile shows where they are stuck?'],
+      { q: ['Тысячи запросов висят, процессор скучает. Какой профиль pprof покажет, на какой строке они стоят прямо сейчас?', 'Thousands of requests hang while the CPU idles. Which pprof profile shows the line they are stuck on right now?'],
         a: ['goroutine', 'profile (CPU)', 'heap', 'block'],
         why: ['goroutine снимает стеки всех живых горутин и складывает одинаковые вместе: виновники наверху толпой. CPU-профиль спящих не видит, а block записывает ожидание, только когда оно кончилось. В Go 1.27 есть и goroutineleak, там одни безнадёжные.',
           'goroutine takes the stacks of all live goroutines and groups the same ones, so the culprits sit on top in a crowd. The CPU profile misses sleepers, and block records a wait only once it is over. Go 1.27 adds goroutineleak: just the hopeless ones.'] },
@@ -169,24 +169,24 @@ Quiz.add({
 
       { q: ['Под нагрузкой в ответах всплывают куски чужих страниц. Почему?', 'Under load, replies contain pieces of other people’s pages. Why?'],
         code: 'func render(c Cat) []byte {\n  b := pool.Get().(*bytes.Buffer)\n  defer pool.Put(b)\n  b.Reset()\n  page.Execute(b, c)\n  return b.Bytes()\n}',
-        a: [['Буфер вернули в пул, а его байты ещё читают снаружи', 'The buffer is back in the pool while its bytes are in use'], ['sync.Pool без мьютекса выдаёт один буфер двоим', 'Without a mutex sync.Pool gives one buffer to two'], ['Сборщик мусора чистит пул посреди ответа', 'The garbage collector empties the pool mid-reply'], ['page.Execute нельзя звать из разных горутин', 'page.Execute is not safe to call concurrently']],
+        a: [['Буфер уже в пуле, а его байты ещё читают', 'The pool got the buffer back while it was in use'], ['sync.Pool без мьютекса выдаёт один буфер двоим', 'Without a mutex sync.Pool gives one buffer to two'], ['Сборщик мусора чистит пул посреди ответа', 'The garbage collector empties the pool mid-reply'], ['page.Execute нельзя звать из разных горутин', 'page.Execute is not safe to call concurrently']],
         why: ['b.Bytes() не копирует, срез смотрит в память буфера. После Put её берёт другой запрос и пишет поверх. Верни bytes.Clone(b.Bytes()) или отправь ответ раньше, чем отдашь буфер. Сам sync.Pool потокобезопасен, Execute у шаблона тоже.',
           'b.Bytes() does not copy, the slice points into the buffer’s memory. After Put another request takes it and writes over it. Return bytes.Clone(b.Bytes()), or reply before giving the buffer back. sync.Pool and a template’s Execute are safe to share.'] },
 
       { q: ['Go 1.24, контейнер с лимитом 2 CPU на 64-ядерном сервере. Нагрузка средняя, но ответы замирают на десятки мс. Почему?', 'Go 1.24, a container limited to 2 CPUs on a 64-core server. Load is moderate, yet replies freeze for tens of ms. Why?'],
-        a: [['Толпа потоков разом сжигает квоту CPU и ждёт новую', 'A crowd of threads burns the CPU quota at once, then waits'], ['Лимит CPU снижает тактовую частоту ядер', 'A CPU limit lowers the clock speed of the cores'], ['Горутины привязаны к ядрам и ждут своё', 'Goroutines are pinned to cores and wait for theirs'], ['Go 1.24 умеет занимать только одно ядро', 'Go 1.24 can only use a single core']],
+        a: [['Потоки разом сжигают квоту и ждут новую', 'Threads burn the quota at once, then wait for more'], ['Лимит CPU снижает тактовую частоту ядер', 'A CPU limit lowers the clock speed of the cores'], ['Горутины привязаны к ядрам и ждут своё', 'Goroutines are pinned to cores and wait for theirs'], ['Go 1.24 умеет занимать только одно ядро', 'Go 1.24 can only use a single core']],
         why: ['Рантайм видит 64 ядра и держит до 64 потоков. Квота на 2 CPU сгорает в начале периода, и до следующего стоит весь процесс. Раньше GOMAXPROCS ставили руками. С go 1.25 в go.mod рантайм сам берёт его из лимита.',
           'The runtime sees 64 cores and runs up to 64 threads. The 2 CPU quota is gone early in the period, and the whole process stands still until the next one. People set GOMAXPROCS by hand. With go 1.25 in go.mod the runtime reads the limit itself.'] },
 
       { q: ['Сто горутин ходят в один сервис по HTTP/1.1. Тела дочитаны и закрыты, а соединения всё равно плодятся. Почему?', 'A hundred goroutines call one service over HTTP/1.1. Bodies are read and closed, yet new connections keep piling up. Why?'],
-        code: '// runs in each of 100 goroutines\nfor url := range urls {\n  resp, err := http.Get(url)\n  if err != nil {\n    continue\n  }\n  io.Copy(io.Discard, resp.Body)\n  resp.Body.Close()\n}',
+        code: '// runs in each of 100 goroutines\nfor _, url := range urls {\n  resp, err := http.Get(url)\n  if err != nil {\n    continue\n  }\n  io.Copy(io.Discard, resp.Body)\n  resp.Body.Close()\n}',
         a: [['На хост хранят лишь два свободных соединения', 'Only two idle connections per host are kept'], ['http.Get каждый раз заводит клиента со своим пулом', 'http.Get sets up a new client with its own pool every time'], ['Body.Close() рвёт соединение, даже если тело дочитано', 'Body.Close() cuts the connection even after a full read'], ['По HTTP/1.1 соединение живёт ровно один запрос', 'In HTTP/1.1 a connection lives for exactly one request']],
         why: ['Клиент у http.Get общий, и дочитанное тело возвращает соединение в пул. Но по умолчанию Transport держит на хост два свободных: лишние закрываются, а следующим запросам открывают новые. Подними MaxIdleConnsPerHost в своём Transport.',
           'http.Get shares one client, and a body read to the end puts the connection back in the pool. But by default Transport keeps two idle ones per host: the extras are closed, and the next requests open new ones. Raise MaxIdleConnsPerHost in your own Transport.'] },
 
       { q: ['Сработал таймаут. Что станет с горутиной, когда slow() закончит?', 'The timeout fired. What happens to the goroutine when slow() is done?'],
         code: 'ch := make(chan int)\ngo func() { ch <- slow() }()\nselect {\ncase n := <-ch:\n  return n, nil\ncase <-ctx.Done():\n  return 0, ctx.Err()\n}',
-        a: [['Навсегда зависнет на записи: читать ch уже некому', 'It hangs on the send forever: nobody reads ch any more'], ['Её остановит отменённый контекст', 'The cancelled context stops it'], ['Её уберёт сборщик мусора вместе с ch', 'The garbage collector removes it along with ch'], ['Она запаникует: канал никто не читает', 'It panics: nobody reads the channel']],
+        a: [['Зависнет навсегда: читать ch уже некому', 'It hangs forever: nobody reads ch any more'], ['Её остановит отменённый контекст', 'The cancelled context stops it'], ['Её уберёт сборщик мусора вместе с ch', 'The garbage collector removes it along with ch'], ['Она запаникует: канал никто не читает', 'It panics: nobody reads the channel']],
         why: ['Без буфера запись ждёт читателя, а он уже ушёл. Ни контекст, ни сборщик мусора горутину не уберут. Хватит make(chan int, 1): ответ ляжет в буфер, и она спокойно закончится.',
           'With no buffer a send waits for a reader, and the reader has left. Neither the context nor the garbage collector will remove the goroutine. make(chan int, 1) is enough: the result lands in the buffer and it ends.'] },
 

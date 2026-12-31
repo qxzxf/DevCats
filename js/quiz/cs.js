@@ -7,11 +7,11 @@ Quiz.add({
 
     // 0. Котёнок
     [
-      { q: ['Ведём счёт мышей. Что выведет код?', 'We’re keeping a mouse score. What does this print?'],
+      { q: ['Ждали Murzik: 3, а вывелось {name}: {mice}. Чего не хватает?', 'We expected Murzik: 3 but got {name}: {mice}. What’s missing?'],
         code: 'var name = "Murzik";\nvar mice = 3;\nConsole.WriteLine("{name}: {mice}");',
-        a: ['{name}: {mice}', 'Murzik: 3', 'name: mice', ['Не скомпилируется', 'It won’t compile']],
-        why: ['Без знака $ перед кавычками это обычный текст, и скобки печатаются как есть. Значения подставит только $"{name}: {mice}". Ошибки не будет, поэтому скобки доедут до пользователя.',
-          'Without a $ before the quotes this is plain text, braces and all. Only $"{name}: {mice}" fills in the values. Nothing fails, so the user gets to read the braces.'] },
+        a: [['Знака $ перед кавычками', 'A $ before the quotes'], ['Буквы f перед кавычками', 'An f before the quotes'], ['Вторых скобок: {{name}}', 'A second pair of braces: {{name}}'], ['Обратных кавычек вместо обычных', 'Backticks instead of quotes']],
+        why: ['Без $ строка печатается буква в букву, вместе со скобками. Верно так: $"{name}: {mice}". Буква f нужна в Python, обратные кавычки в JavaScript. А двойные скобки в строке с $ печатают саму скобку.',
+          'Without the $ a string is printed letter for letter, braces and all. Write $"{name}: {mice}". The f belongs to Python, the backticks to JavaScript. And in a $ string doubled braces print a brace itself.'] },
 
       { q: ['Кот потерял одну жизнь. Что будет с этим кодом?', 'The cat has lost a life. What happens to this code?'],
         code: 'var lives = 9;\nlives = "eight";\nConsole.WriteLine(lives);',
@@ -34,8 +34,8 @@ Quiz.add({
       { q: ['Спрашиваем возраст кота, а программа не собирается. Какая строка виновата?', 'We ask for the cat’s age, but the program won’t build. Which line is to blame?'],
         code: 'Console.Write("Cat\'s age: ");\nint age = Console.ReadLine();\nint next = age + 1;\nConsole.WriteLine("Soon: " + next);',
         line: 2,
-        why: ['ReadLine всегда возвращает текст, даже если ввели цифру. В число его превращает int.Parse, а int.TryParse не упадёт и тогда, когда вместо возраста напишут «мяу».',
-          'ReadLine always returns text, even when a digit was typed. int.Parse turns it into a number, and int.TryParse survives the user who types “meow”.'] },
+        why: ['ReadLine возвращает текст, даже если ввели цифру. В число его превращает int.Parse, а int.TryParse не упадёт и тогда, когда вместо возраста напишут «мяу».',
+          'ReadLine returns text, even when a digit was typed. int.Parse turns it into a number, and int.TryParse survives the user who types “meow”.'] },
 
       { q: ['Корм стоит 19.99, заказов тысячи. В каком типе считать деньги?', 'Cat food costs 19.99, and there are thousands of orders. Which type do you use for money?'],
         a: ['decimal', 'double', 'float', 'string'],
@@ -72,7 +72,7 @@ Quiz.add({
       { q: ['Второй кот пришёл, когда запрос уже написали. Что выведет код?', 'The second cat arrived after the query was written. What does this print?'],
         code: 'var cats = new List<string> { "Tom" };\nvar found = cats.Where(c => c != "");\ncats.Add("Murzik");\nConsole.WriteLine(found.Count());',
         a: ['2', '1', '0', ['Ничего: список изменили, код упадёт', 'Nothing: the list changed, so it crashes']],
-        why: ['Where сразу ничего не ищет, он запоминает, откуда и что брать. Работа начинается на Count(), а в списке к тому времени уже двое. Нужен снимок на сейчас, допиши ToList().',
+        why: ['Where сразу ничего не ищет, он запоминает, откуда и что брать. Работа начинается на Count(), а в списке к тому времени уже двое. Если нужен снимок на сейчас, допиши ToList().',
           'Where doesn’t search right away, it only remembers what to take and from where. The work starts at Count(), and by then there are two cats. For a snapshot, add ToList().'] },
 
       { q: ['Тот, кто вызвал этот код, видит стек только с этого catch, место поломки пропало. Какая строка виновата?', 'The caller’s stack trace starts at this catch, and the real crash site is gone. Which line is to blame?'],
@@ -161,8 +161,8 @@ Quiz.add({
     [
       { q: ['На каждый запрос сервис создаёт new byte[200_000]. Почему растёт число сборок второго поколения?', 'Every request does new byte[200_000]. Why does the gen 2 collection count keep climbing?'],
         a: [['Большие объекты убирают только вместе с gen 2', 'Large objects are only cleaned up with gen 2'], ['Без Dispose массив ждёт финализатора', 'Without Dispose the array waits for a finalizer'], ['Серверный сборщик всегда начинает со второго поколения', 'The server GC always starts with gen 2'], ['Массив переезжает из поколения в поколение', 'The array moves up from generation to generation']],
-        why: ['Всё от 85 000 байт .NET кладёт в кучу больших объектов, и быстрой сборки для неё нет: мусор ждёт полной. Отсюда паузы. Бери буфер напрокат: ArrayPool<byte>.Shared.Rent(200_000).',
-          'Anything of 85,000 bytes or more goes to the large object heap, which has no quick collection: garbage waits for a full one. Hence the pauses. Rent the buffer: ArrayPool<byte>.Shared.Rent(200_000).'] },
+        why: ['Всё от 85 000 байт .NET кладёт в кучу больших объектов. Быстрой сборки у неё нет: кончился её бюджет, и сборщик запускает полную, gen 2. Dispose ни при чём, у массива его нет. Бери буфер напрокат: ArrayPool<byte>.Shared.Rent(200_000).',
+          'Anything of 85,000 bytes or more goes to the large object heap. It has no quick collection: once its budget runs out, the GC does a full one, gen 2. Dispose is beside the point, arrays have none. Rent the buffer: ArrayPool<byte>.Shared.Rent(200_000).'] },
 
       { q: ['ASP.NET Core. Пришла волна запросов: ответ идёт десять секунд, а процессор скучает. Почему?', 'ASP.NET Core. A wave of requests: each reply takes ten seconds while the CPU is bored. Why?'],
         code: 'app.MapGet("/cats/{id}", (int id) =>\n{\n  var cat = repo.GetAsync(id).Result;\n  return Results.Ok(cat);\n});',
@@ -182,17 +182,17 @@ Quiz.add({
         why: ['ExecuteUpdate меняет базу мимо контекста. Второй запрос привозит 8, но контекст узнаёт кота по ключу и отдаёт уже знакомый объект со старым числом. Помогут AsNoTracking() или свежий DbContext.',
           'ExecuteUpdate changes the database behind the context’s back. The second query does bring 8, but the context recognizes the cat by key and returns the object it already has. Use AsNoTracking() or a fresh DbContext.'] },
 
-      { q: ['Парсер без лишних копий, только вот не компилируется. Какую строку исправить?', 'A parser with no needless copies, except it won’t compile. Which line needs fixing?'],
+      { q: ['Парсер без лишних копий, только вот не компилируется. На какую строку укажет компилятор?', 'A parser with no needless copies, except it won’t compile. Which line will the compiler point at?'],
         code: 'class Packet\n{\n  readonly Memory<byte> body;\n  readonly Span<byte> head;\n\n  public Packet(byte[] data)\n  {\n    body = data.AsMemory(4);\n    head = data.AsSpan(0, 4);\n  }\n}',
         line: 4,
-        why: ['Span умеет смотреть прямо на стек метода, поэтому ему самому разрешено жить только на стеке. Поле класса лежит в куче и может пережить метод. Храни Memory<byte>, а Span бери на месте: body.Span.',
-          'A Span may point straight at a method’s stack, so it is only allowed to live on the stack itself. A class field sits on the heap and can outlive the method. Store Memory<byte> and take a Span on the spot: body.Span.'] },
+        why: ['Span умеет смотреть прямо на стек метода, поэтому ему самому разрешено жить только на стеке. Поле класса лежит в куче и может пережить метод. Храни Memory<byte>, а Span бери на месте: body.Span. Или сделай Packet ref struct.',
+          'A Span may point straight at a method’s stack, so it is only allowed to live on the stack itself. A class field sits on the heap and can outlive the method. Store Memory<byte> and take a Span on the spot: body.Span. Or make Packet a ref struct.'] },
 
-      { q: ['Остался один пакет корма, и за ним разом пришли два потока. До какого числа может упасть packs?', 'One pack of food is left, and two threads come for it at once. How low can packs go?'],
-        code: 'if (Volatile.Read(ref packs) > 0)\n{\n  Interlocked.Decrement(ref packs);\n  Ship();\n}',
-        a: ['-1', '0', '1', '-2'],
-        why: ['Каждая операция атомарна, а пара «проверил и вычел» уже нет: оба увидели 1 и оба вычли. Из одного пакета отправили два. Держи проверку и списание вместе: lock или цикл с Interlocked.CompareExchange.',
-          'Each operation is atomic, the check-and-subtract pair is not: both saw 1, both subtracted. One pack was shipped twice. Keep the check and the decrement together: a lock or an Interlocked.CompareExchange loop.'] },
+      { q: ['Конструктор Door занимает COM-порт. Два потока разом позвали Get(7), и один получил «порт занят». Почему?', 'Door’s constructor grabs a serial port. Two threads called Get(7) at once, and one got “port is busy”. Why?'],
+        code: 'readonly ConcurrentDictionary<\n  int, Door> doors = new();\n\nDoor Get(int id) => doors.GetOrAdd(\n  id, n => new Door(n));',
+        a: [['GetOrAdd зовёт фабрику без замка, и сработала она дважды', 'GetOrAdd runs the factory without a lock, so it ran twice'], ['ConcurrentDictionary безопасен для чтения, но не для записи', 'ConcurrentDictionary is safe for reads but not for writes'], ['Второй поток увидел ключ раньше, чем готово значение', 'The second thread saw the key before the value was ready'], ['GetOrAdd держит у каждого потока свою копию словаря', 'GetOrAdd keeps a separate copy of the dictionary per thread']],
+        why: ['Сам словарь цел, в нём останется одна дверь. Но фабрику GetOrAdd зовёт вне замка, и пока ключа нет, её могут запустить оба потока. Храни Lazy<Door>: обёрток может выйти две, но порт откроют один раз.',
+          'The dictionary itself is fine, and one door stays in it. But GetOrAdd calls the factory outside its lock, and while the key is missing both threads can run it. Store Lazy<Door>: two wrappers may appear, but the port opens once.'] },
 
       { q: ['Метод библиотеки зовут из окна WPF. Когда код после второго await вернётся в поток окна?', 'A WPF window calls this library method. When does the code after the second await run on the UI thread?'],
         code: 'async Task<Cat> LoadAsync(int id)\n{\n  var key = await cache.FindAsync(id)\n    .ConfigureAwait(false);\n  var cat = await db.LoadAsync(key);\n  return cat;\n}',
