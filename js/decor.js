@@ -52,7 +52,7 @@
     ['loaf', ['Дни недели временно отключены. Включим одиннадцатого', 'Days of the week are temporarily disabled. Back on Monday']],
     ['sleep', ['Баг «подъём в 8:00» не воспроизводится. Закрыли', 'Bug “up at 8:00” cannot be reproduced. Closed']],
     ['hide', ['Обещания на этот год перенесены в бэклог', 'New Year’s resolutions moved to the backlog']],
-    ['stare', ['Дедлайн «до Нового года» уточнён: до следующего', 'The “by New Year” deadline has been clarified: the next one']],
+    ['stare', ['Дедлайн «до Нового года» уточнён: до следующего', 'The “by New Year” deadline moved by exactly one New Year']],
     ['senior', ['Версия LTS. Поддержка до 31 декабря, потом только обновляться', 'LTS release. Supported until December 31, then you have to upgrade']]
   ];
   function patchNo() { var d = new Date(); return d.getMonth() === 0 && d.getFullYear() === YEAR && d.getDate() < 8 ? d.getDate() : 0; }
@@ -326,7 +326,7 @@
     [123, 134, '', ['Коннектор RJ-45', 'RJ-45 plug'], ['Обжато вручную. Пингуется через раз', 'Crimped it myself. Answers every other ping'], '<path d="M0 4v12" stroke-width="8"/><path d="M0 6v9" stroke="#4a9fe0" stroke-width="4"/><path d="M-10 -12h20v18h-20z" fill="#dcf0f7"/><path d="M-5.5 -10v7M-1.8 -10v7M1.8 -10v7M5.5 -10v7" stroke="#d9a514" stroke-width="2"/>'],
     [77, 152, '', ['Батарейка CR2032', 'CR2032 battery'], ['Когда она садится, компьютер каждый раз празднует 1 января 1980-го', 'When it dies, the computer celebrates January 1, 1980 at every boot'], '<circle r="13" fill="#d3d7dd"/><circle r="9" fill="#eceef1" stroke-width="1.6"/><path d="M-4 0h8M0 -4v8" stroke-width="2.4"/>'],
     [13, 172, '', ['Винтик', 'Screw'], ['Остался после сборки. Системник работает и без него', 'Left over after assembly. The PC works without it'], '<path d="M-3.5 -4h7v13l-3.5 6l-3.5 -6z" fill="#c3c8d0"/><path d="M-4 1l8 3M-4 6l8 3" stroke-width="1.8"/><path d="M-10 -5Q-9 -13 0 -13Q9 -13 10 -5Z" fill="#dfe3e8"/>'],
-    [138, 180, 'dud', ['Сгоревшая лампочка', 'Burnt-out bulb'], ['Та самая. Выбросить жалко', 'That very one. Couldn’t bring myself to throw it out'], '<path d="M-5 -15h10v8h-10z" fill="#3d7367"/><path d="M0 15Q-11 6 -9 -3Q-8 -8 0 -8Q8 -8 9 -3Q11 6 0 15Z" fill="#4a4552"/><path d="M-5 1l4 4l2 -5l4 5" stroke="#b9b2c2" stroke-width="2"/>'],
+    [138, 180, 'dud', ['Сгоревшая лампочка', 'Burnt-out bulb'], ['Та самая. Выбросить жалко', 'The dead one. Couldn’t bring myself to throw it out'], '<path d="M-5 -15h10v8h-10z" fill="#3d7367"/><path d="M0 15Q-11 6 -9 -3Q-8 -8 0 -8Q8 -8 9 -3Q11 6 0 15Z" fill="#4a4552"/><path d="M-5 1l4 4l2 -5l4 5" stroke="#b9b2c2" stroke-width="2"/>'],
     [75, 209, 'disk', ['Дискета', 'Floppy disk'], ['Установочных дискет тринадцать. Не читается седьмая', 'Thirteen setup disks. It’s always the seventh that won’t read'], '<path d="M-21 -20h38l5 5v36h-43z" fill="#e4502f"/><path d="M-10 -20h20v12h-20z" fill="#c9cdd6"/><path d="M4 -17v6" stroke-width="3"/><path d="M-14 1h28v20h-28z" fill="#fffdf4"/><text y="15" text-anchor="middle">7/13</text>']
   ];
   var RAIL = 'M75 26V200M75 40C75 60 46 56 46 78S75 92 75 108M75 48C75 68 105 64 105 86S75 100 75 116M75 74C75 98 28 94 28 124S75 140 75 160M75 82C75 106 122 102 122 132S75 148 75 168M75 112C75 142 13 138 13 168S75 180 75 196M75 120C75 150 138 146 138 174S75 184 75 200';

@@ -7,11 +7,36 @@
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- память ---------- */
-  var KEY = 'devcats2', mem = {};
-  try { mem = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-  ['seen', 'wall', 'exam'].forEach(function (k) { if (!Array.isArray(mem[k])) mem[k] = []; });
-  ['play', 'quiz'].forEach(function (k) { if (!mem[k] || typeof mem[k] !== 'object') mem[k] = {}; });
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} }
+  var KEY = 'devcats2', mem, last = raw(), snap;      // last: что лежит в браузере, snap: что мы об этом знаем
+  function raw() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function plain(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+  function eq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function parse(s) {
+    try { var o = JSON.parse(s); return plain(o) ? o : {}; } catch (e) { // запись оборвана: спасаем хотя бы серию
+      var m = /"streak":(\{"d":\d+,"n":\d+[^{}]*\})/.exec(s); try { return m ? { play: { streak: JSON.parse(m[1]) } } : {}; } catch (x) { return {}; }
+    }
+  }
+  function tidy() {
+    ['seen', 'wall', 'exam'].forEach(function (k) { if (!Array.isArray(mem[k])) mem[k] = []; });
+    ['play', 'quiz'].forEach(function (k) { if (!plain(mem[k])) mem[k] = {}; Object.keys(mem[k]).forEach(function (q) { if (!plain(mem[k][q])) delete mem[k][q]; }); });
+    if (!plain(mem.me) || !mem.me.id) delete mem.me; if (mem.lang !== 'ru' && mem.lang !== 'en') delete mem.lang;
+  }
+  mem = parse(last); tidy(); snap = JSON.stringify(mem);
+  /* В ту же память пишет соседняя вкладка. Берём у неё всё, чего сами не меняли, иначе старая вкладка сотрёт сегодняшний счёт.
+     Объекты правим на месте: на них уже смотрят другие файлы. Итог задачи остаётся тот, что записан первым */
+  function mix(my, was, its) {
+    if (my.day && its.day && my.day !== its.day) { if (my.day > its.day) return; was = JSON.parse(JSON.stringify(my)); }
+    Object.keys(my).forEach(function (k) { if (!(k in its) && eq(my[k], was[k])) delete my[k]; });
+    Object.keys(its).forEach(function (k) {
+      if (eq(my[k], its[k])) return;
+      if (k === 'res' || eq(my[k], was[k]) && !(plain(my[k]) && plain(its[k]))) my[k] = its[k];
+      else if (plain(my[k]) && plain(its[k])) mix(my[k], plain(was[k]) ? was[k] : {}, its[k]);
+      else if (k === 'seen') my[k] = its[k].concat(my[k].filter(function (x) { return its[k].indexOf(x) < 0; }));
+    });
+  }
+  function pull() { var now = raw(); if (!now || now === last) return false; mix(mem, JSON.parse(snap), parse(now)); tidy(); last = now; snap = JSON.stringify(mem); return true; }
+  /* true, если браузер запомнил */
+  function save() { var now = raw(), s; if (now && now !== last) { mix(mem, JSON.parse(snap), parse(now)); tidy(); } try { s = JSON.stringify(mem); localStorage.setItem(KEY, s); last = snap = s; return true; } catch (e) { return false; } }
 
   var lang = mem.lang || (/^(ru|uk|be|kk)/i.test(navigator.language || '') ? 'ru' : 'en');
   function t(k, v) {
@@ -150,8 +175,10 @@
   function bubble(s, ms) {
     var b = $('bubble'), h = catEl.querySelector('.head') || catEl.firstChild, q = h.getBoundingClientRect();
     if (!b) { b = document.createElement('div'); b.id = 'bubble'; b.className = 'bubble'; b.setAttribute('role', 'status'); room.appendChild(b); }
-    b.textContent = s; b.classList.remove('on', 'left'); void b.offsetWidth;
-    var w = b.offsetWidth, z = window.DevCats.snow && window.DevCats.snow.rect(), right = q.right + w < innerWidth - 6; // справа не влезло, ставим слева
+    b.textContent = s; b.classList.remove('on', 'left'); b.onclick = null; b.style.pointerEvents = b.style.maxWidth = ''; void b.offsetWidth;
+    var w = b.offsetWidth, free = Math.floor(Math.max(q.left, innerWidth - q.right));
+    if (w > free && free > 104) { b.style.maxWidth = free + 'px'; if (b.offsetHeight > 116) b.style.maxWidth = ''; w = b.offsetWidth; } // лучше уже и выше, чем поперёк морды
+    var z = window.DevCats.snow && window.DevCats.snow.rect(), right = q.right + w < innerWidth - 6; // справа не влезло, ставим слева
     if (z && right && q.right + w > z.left && q.left - w > 0) right = false; // справа стоит снежный кот, его не закрываем
     b.classList.toggle('left', !right);
     b.style.left = Math.max(6, right ? q.right - 6 : q.left - w + 6) + 'px'; b.style.top = Math.max(6, q.top - b.offsetHeight * .4) + 'px';
@@ -630,6 +657,21 @@
     else if (mode === 'exit') go('exit');
     else route();
   }
+  /* вернулись во вкладку: рядом могли играть, а за ночь мог начаться новый день. Идущую партию не трогаем */
+  var born = dayNo();
+  function sync() {
+    if (document.hidden) return; var news = pull(), turned = dayNo() !== born; if (!news && !turned) return;
+    if (turned) { born = dayNo(); labels(); } else pins();
+    if (turned && mode === 'cat' && cur.day) showCat(today(), defaultCoat(today().id), { day: 1 });
+    else if (/^(cat|games|pass|wall)$/.test(mode) || /^(intro|result)$/.test(mode) && C.GAMES.daily.indexOf(location.hash.split('/')[1]) >= 0) refresh('sync');
+  }
+  addEventListener('storage', function (e) { if (e.key === KEY) sync(); });
+  addEventListener('pageshow', sync); document.addEventListener('visibilitychange', sync);
+  /* тому, кто уже играл, кот сам говорит про новый день. Облачко ведёт к задачам */
+  function hello() {
+    var p = mem.play.today; if (mode !== 'cat' || !p || p.d >= dayNo()) return;
+    bubble(p.d === dayNo() - 1 && p.s != null ? t('backWas', { n: p.s, m: DAILY * 10 }) : t('back'), 7000); var b = $('bubble'); b.style.pointerEvents = 'auto'; b.onclick = function () { b.classList.remove('on'); go('games'); };
+  }
   var routing = false;
   function route() {
     var h = location.hash.slice(1).split('/'), p = byId(h[0]), r;
@@ -661,7 +703,7 @@
   labels(); nav('cat');
   var start = document.fonts ? Promise.race([document.fonts.load('32px VGA', 'Аa'), new Promise(function (r) { setTimeout(r, 1200); })]) : Promise.resolve();
   start.catch(function () {}).then(function () {
-    route(); idle(); planBug();
+    route(); idle(); planBug(); setTimeout(hello, 1500);
     if (Season.on) [['css/decor.css', 'js/decor.js'], ['css/snow.css', 'js/snow.js']].forEach(function (f) { try3(f, 2); });
     setTimeout(function () { warm(Object.keys(modes).reduce(function (a, k) { return a.concat((modes[k].files || []).filter(function (f) { return a.indexOf(f) < 0; })); }, ['js/games.js'])); }, 4000);
     if (mem.hall && /^https?:/.test(location.protocol)) load(['js/pass.js']).then(function () { DevCats.checkDuty(); }, function () {});

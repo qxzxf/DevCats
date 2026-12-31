@@ -182,7 +182,30 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       // остальные четыре считаем сыгранными: важен конец дня, а не каждая игра по отдельности
       await p.evaluate(() => { const m = DevCats.mem.play, one = JSON.parse(JSON.stringify(m.case)); Content.GAMES.daily.forEach(id => { if (id !== 'case') m[id] = Object.assign({}, m[id], one, { res: Object.assign({}, one.res, { night: ['Работало: ' + id, 'It worked: ' + id] }) }); }); DevCats.save(); });
       await p.reload(); await p.waitForSelector('.gres'); assert.match(await p.textContent('.gfoot .go'), /День закрыт: \d+ из 50/); await p.click('.gfoot .go'); await p.waitForSelector('.gpm');
-      assert.equal(await p.locator('.gpm li').count(), 5); assert.doesNotMatch(await p.innerText('.games'), /object Object|undefined|NaN/); await p.click('[data-day]'); assert.match(await clip(p), /постмортем дня \d+[\s\S]*Счёт \d+ из 50[\s\S]*#games$/);
+      assert.equal(await p.locator('.gpm li').count(), 5); await p.waitForFunction(() => /Завтрашнее дело: «Кто .+\?»/.test(document.querySelector('.gday').textContent)); const tom = (await p.innerText('.gday i')).match(/«(.+)»/)[1]; assert.doesNotMatch(await p.innerText('.games'), /object Object|undefined|NaN/); await p.click('[data-day]'); assert.match(await clip(p), /постмортем дня \d+[\s\S]*Счёт \d+ из 50[\s\S]*#games$/);
+      await p.clock.setFixedTime(new Date('2027-02-04T12:00')); await p.goto(U + '?ny=0&t=1#play/case'); await p.click('.big'); await p.waitForSelector('.cs-list'); assert.ok((await p.innerText('.gbox')).includes(tom), 'завтра обещали «' + tom + '»');
+    },
+    async 'игры: партия через полночь остаётся в своём дне'() {
+      const p = await open('play/case', { date: '2027-02-03T23:59:00+03:00' }), day = await p.evaluate(() => DevCats.day()); await p.click('.big'); await p.waitForSelector('.cs-list'); await p.clock.setFixedTime(new Date('2027-02-04T00:01:00+03:00'));
+      for (let i = 0; i < 7 && !await p.locator('.gres').count(); i++) { const c = p.locator('.cs-cat:not(.no)').first(); if (!await c.count()) break; await c.click(); await p.click('.cs-go'); await p.waitForTimeout(300); }
+      await p.waitForSelector('.gres'); assert.deepEqual(await p.evaluate(() => [DevCats.day(), DevCats.mem.play.case.day, DevCats.mem.play.streak.d]), [day + 1, day, day]); assert.match(await p.textContent('#path'), new RegExp('день ' + day));
+      await p.click('[data-a=list]'); await p.waitForSelector('.glist'); assert.equal(await p.locator('.gcard em.new').count(), 5, 'после полуночи все пять задач новые');
+    },
+    async 'память: две вкладки, битая запись, хранилище закрыто'() {
+      const c = await b.newContext({ viewport: { width: 390, height: 664 }, locale: 'ru-RU' }), tab = async () => { const p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push('память: ' + e.message)); await p.goto(U + '?ny=0'); await p.waitForSelector('#cat svg'); return p; };
+      // задачу решили в новой вкладке, потом в старой полистали котов
+      const old = await tab(), now = await tab(); await now.evaluate(() => { const d = DevCats.day(), m = DevCats.mem.play; m.case = { day: d, res: { score: 7, win: true, title: ['Раскрыто', 'Solved'] } }; m.streak = { d, n: 3 }; m.today = { d, n: 1, w: 1, s: 7 }; DevCats.save(); });
+      for (let i = 0; i < 3; i++) await old.click('#kNext'); await now.click('#kNext');
+      assert.deepEqual(await old.evaluate(() => { const m = JSON.parse(localStorage.devcats2); return [m.play.streak.n, m.play.case.res.score, m.seen.length > 2]; }), [3, 7, true]);
+      await old.keyboard.press('2'); await old.waitForSelector('.glist'); assert.match(await old.innerText('.status'), /Решено 1 из 5[\s\S]*Дней подряд: 3/);
+      for (const bad of ['5', '"мяу"', '{"play":{"case":5},"quiz":7,"wall":{}}', '{"seen":["a"],"play":{"streak":{"d":' + await old.evaluate(() => DevCats.day()) + ',"n":12},"case":{"da']) {
+        await old.evaluate(s => { localStorage.devcats2 = s; }, bad); await old.goto(U + '?ny=0&' + Math.random() + '#games'); await old.waitForSelector('.glist'); if (/12/.test(bad)) assert.match(await old.innerText('.status'), /Дней подряд: 12/, 'из оборванной записи спасаем серию');
+      }
+      await c.close();
+      const q = await b.newContext({ viewport: { width: 390, height: 664 }, locale: 'ru-RU' }), p = await q.newPage(); p.on('pageerror', e => errors.push('без памяти: ' + e.message)); p.setDefaultTimeout(8000);
+      await p.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('нельзя', 'SecurityError'); } })); await p.goto(U + '?ny=0#play/case'); await p.click('.big'); await p.waitForSelector('.cs-list');
+      for (let i = 0; i < 7 && !await p.locator('.gres').count(); i++) { const c = p.locator('.cs-cat:not(.no)').first(); if (!await c.count()) break; await c.click(); await p.click('.cs-go'); await p.waitForTimeout(300); }
+      await p.waitForSelector('.gres'); assert.match(await p.innerText('.gres'), /ничего не запоминает/); await q.close();
     },
     async 'игры: дежурство и лестница продолжаются с того же места, тупик даёт откат'() {
       const p = await open('play/oncall', { w: 390, h: 664 }); await p.click('.big'); await p.waitForSelector('.oc-card.in');
@@ -255,7 +278,7 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       await p.click('.pcard[data-id=aaaaaaaaaaaa] [data-pet]'); await p.waitForSelector('[data-pet][disabled]'); await p.click('.pcard[data-id=aaaaaaaaaaaa] [data-fish]');
       await p.waitForFunction(() => /2/.test(statR.textContent));
       days = 3; got = { [new Date().toISOString().slice(0, 10)]: [4, 1] };
-      await p.reload(); await p.waitForFunction(() => /погладили 4, рыбок 1.*бубенчик/.test(toast.textContent));
+      await p.reload(); await p.waitForFunction(() => /♥ 4, рыбок 1.*бубенчик/.test(toast.textContent));
       await p.keyboard.press('5'); await p.click('[data-leave]'); assert.ok(!calls.includes('leave'), 'сначала переспросить'); await p.click('[data-leave]'); await p.waitForSelector('[data-in]'); assert.ok(calls.includes('leave'));
     },
     async 'праздник: включается сам и сам кончается'() {

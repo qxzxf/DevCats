@@ -16,7 +16,7 @@
   /* ---------- слова ---------- */
   var W = {
     open: ['Открыть форточку', 'Open the window'], shut: ['Закрыть форточку', 'Close the window'],
-    cold: [['Дует', 'Draughty in here'], ['Не май месяц', 'Chilly, isn’t it'], ['О, снег', 'Oh, snow']],
+    cold: [['Дует', 'Drafty in here'], ['Не май месяц', 'Chilly, isn’t it'], ['О, снег', 'Oh, snow']],
     roll: ['Катай', 'Roll it'], next: ['Теперь голову', 'Now the head'], top: ['Эту сверху', 'This one on top'],
     hit: [['Я запомнил', 'Noted'], ['Это было лишнее', 'Uncalled for'], ['Ну всё', 'Right, that’s it']],
     usb: [['Не той стороной', 'Wrong way up'], ['Теперь обратно', 'Now flip it back']],

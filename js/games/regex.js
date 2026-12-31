@@ -120,7 +120,7 @@
     [/yes|no/, 'it depends', 'Это сеньор. А правило знает только «да» и «нет».', 'That’s a senior. The rule only knows yes and no.', 'alt'],
     [/works( on my machine)?/, 'works on my machine', 'Скобка необязательна. Для правила «работает» и «работает у меня» одно и то же.', 'The group is optional. To the rule, “works” and “works on my machine” are the same.', 'opt'],
     [/Java.*/, 'JavaScript', '.* съедает любой хвост, и JavaScript прошёл как Java. Рекрутеры делают так же.', '.* takes any ending, so JavaScript got in as Java. Recruiters do the same.', 'any'],
-    [/[object Object]/, '[object Object]', 'Скобки это один знак из набора. А тут пятнадцать, и кто-то забыл JSON.stringify.', 'Brackets mean one character. This is fifteen, and somebody forgot JSON.stringify.', 'one'],
+    [/[object Object]/, '[object Object]', 'Скобки берут один знак из набора. А тут пятнадцать, и кто-то забыл JSON.stringify.', 'Brackets mean one character. This is fifteen, and somebody forgot JSON.stringify.', 'one'],
     [/C+/, 'C++', '+ в правиле значит «ещё C». Настоящие плюсы не подошли, им не привыкать.', 'In a rule, + means “more C”. Real pluses don’t fit. They’re used to it.', 'esc', 'C+', [1, 3]],
     [/.{8,}/, 'password', 'Восемь любых знаков есть. Больше правило ни о чём не спросило.', 'Eight characters of any kind. That’s all the rule asked for.', 'sense'],
     [/\d{4}-\d{2}-\d{2}/, '2026-13-45', 'Тринадцатый месяц, сорок пятое число. Правило считает цифры, дни его не волнуют.', 'Month thirteen, day forty-five. The rule counts digits. Days aren’t its job.', 'sense', '\\d{2}-\\d{2}'],
@@ -207,7 +207,7 @@
 
   /* Одна мысль на память */
   var KEEP = {
-    dot: ['Точка в правиле это любой знак. Нужна настоящая, пиши \\.', 'A dot in a rule means any character. For a real one, write \\.'],
+    dot: ['Точка в правиле берёт любой знак. Нужна настоящая, пиши \\.', 'A dot in a rule means any character. For a real one, write \\.'],
     'case': ['Регистр важен. [a-z] больших букв не видит.', 'Case matters. [a-z] can’t see capitals.'],
     tail: ['Пробел с краю тоже знак. Сначала trim, потом проверка.', 'A space at the edge is a character too. Trim first, then check.'],
     end: ['Сойтись должна вся строка, до последнего знака.', 'The whole string has to match, down to the last character.'],
@@ -216,18 +216,18 @@
     plus: ['+ просит хотя бы один раз. Ноль его не устроит.', '+ wants at least one. Zero won’t do.'],
     last: ['+ и {} повторяют только то, что прямо перед ними. Чтобы повторялось слово, возьми его в скобки.', '+ and {} repeat only what’s right before them. To repeat a word, put it in parentheses.'],
     alt: ['Палка | делит всё правило, пока её не остановят скобки.', 'A pipe | splits the whole rule until parentheses stop it.'],
-    one: ['Квадратные скобки это один знак, сколько бы в них ни написали.', 'Square brackets are one character, however much you put in them.'],
-    num: ['Диапазон в скобках идёт по знакам. [1-31] это 1, 2 и 3, до тридцати одного он не дойдёт.', 'A range in brackets goes by characters. [1-31] is 1, 2 and 3. It never gets to 31.'],
+    one: ['Квадратные скобки берут один знак, сколько бы в них ни написали.', 'Square brackets are one character, however much you put in them.'],
+    num: ['Диапазон в скобках идёт по знакам. [1-31] берёт 1, 2 и 3, до тридцати одного не дойдёт.', 'A range in brackets goes by characters. [1-31] is 1, 2 and 3. It never gets to 31.'],
     az: ['[A-z] кроме букв пускает [ \\ ] ^ _ и `. Пиши [A-Za-z].', '[A-z] also lets in [ \\ ] ^ _ and `. Write [A-Za-z].'],
     rng: ['Дефис посередине набора значит «от и до». Нужен просто дефис, ставь его последним.', 'A hyphen in the middle of a set means a range. For a plain one, put it last.'],
-    word: ['\\w это буквы, цифры и подчёркивание. Дефиса, точки и апострофа там нет.', '\\w is letters, digits and the underscore. No hyphens, dots or apostrophes.'],
+    word: ['\\w берёт буквы, цифры и подчёркивание. Дефиса, точки и апострофа там нет.', '\\w is letters, digits and the underscore. No hyphens, dots or apostrophes.'],
     any: ['.* и .+ берут всё подряд, пробелы тоже. Проси точнее.', '.* and .+ take everything, spaces included. Ask for something narrower.'],
     lazy: ['Ленивый +? длинное не запрещает. Он только начинает с короткого.', 'A lazy +? doesn’t forbid long matches. It just starts short.'],
     ref: ['\\1 требует ровно то, что поймала скобка, буква в букву.', '\\1 wants exactly what the group caught, letter for letter.'],
     look: ['(?=…) и (?!…) только заглядывают вперёд и ничего не съедают.', '(?=…) and (?!…) only peek ahead. They don’t consume anything.'],
-    esc: ['Обратная черта или набор снимают со знака силу: \\+ и [+] это просто плюс.', 'A backslash or a set takes the power away: \\+ and [+] are just a plus.'],
+    esc: ['Обратная черта или набор снимают со знака силу: \\+ и [+] ищут обычный плюс.', 'A backslash or a set takes the power away: \\+ and [+] are just a plus.'],
     sense: ['Правило видит только форму. Смысл проверяй кодом.', 'A rule only sees the shape. Check the meaning in code.'],
-    count: ['{3} это ровно три, {3,} это три или больше.', '{3} is exactly three, {3,} is three or more.'],
+    count: ['{3}: ровно три. {3,}: три или больше.', '{3} is exactly three, {3,} is three or more.'],
     not: ['[^…] пускает всё, чего нет в списке. Пробелы и знаки тоже.', '[^…] lets in everything that isn’t on the list. Spaces and symbols too.'],
     bound: ['\\b стоит на краю слова, а цифры и _ для него тоже буквы.', '\\b sits at the edge of a word, and digits and _ count as letters.'],
     empty: ['Звёздочка согласна и на пустоту. Нужен хоть один знак, ставь +.', 'The star is fine with nothing at all. If you need at least one, use +.'],
@@ -475,8 +475,8 @@
       }
       else if (cnt) {
         q = src.slice(cnt.y.f, cnt.y.e); var ru = amount(cnt.y), en = amount(cnt.y, 1);
-        if (c == null) put('count', cnt.y, b.i, b.i, q + ' это ' + ru.t + ', а тут только ' + cnt.n + '.', q + ' is ' + en.t + ', but there' + (cnt.n > 1 ? ' are' : '’s') + ' only ' + cnt.n + ' here.');
-        else put('count', cnt.y, b.i, b.i + 1, q + ' это ' + ru.t + ', а тут есть ' + ru.one + '.', q + ' is ' + en.t + ', and here’s ' + en.one + '.');
+        if (c == null) put('count', cnt.y, b.i, b.i, q + ': ' + ru.t + ', а тут только ' + cnt.n + '.', q + ' is ' + en.t + ', but there' + (cnt.n > 1 ? ' are' : '’s') + ' only ' + cnt.n + ' here.');
+        else put('count', cnt.y, b.i, b.i + 1, q + ': ' + ru.t + ', а тут есть ' + ru.one + '.', q + ' is ' + en.t + ', and here’s ' + en.one + '.');
       }
       else if (b.i >= s.length) {
         if (x.t === 'any') x = b.x.filter(function (y) { return y.t === 'lit'; })[0] || x;
@@ -494,8 +494,8 @@
       if (!n && rule.no && o.k !== 'case' && o.k !== 'tail' && rule.no[0] !== 'look') { note = rule.no; n = note[0]; }
       if (n) o.k = n;
       if (n === 'alt') { q = find(tree, 'alt'); o.r = [q.a[0].e, q.a[0].e + 1]; c = q.a.map(function (y) { return src.slice(y.f, y.e); }); o.t = ['Палка делит всё правило: или «' + c.join('», или «') + '».', 'The pipe splits the whole rule: “' + c.join('” or “') + '”.']; }
-      if (n === 'one') { q = find(tree, 'set'); o.r = [q.f, q.e]; o.s = [1, s.length]; o.t = ['Квадратные скобки это один знак, а тут ' + s.length + '.', 'Square brackets mean one character. This is ' + s.length + '.']; }
-      if (n === 'num') { q = find(tree, 'set'); o.r = [q.f, q.e]; x = '0123456789'.split('').filter(function (d) { return q.re.test(d); }); o.t = [q.s + ' это один знак: ' + join(x, 0) + '.', q.s + ' is one character: ' + join(x, 2) + '.']; }
+      if (n === 'one') { q = find(tree, 'set'); o.r = [q.f, q.e]; o.s = [1, s.length]; o.t = ['Квадратные скобки берут один знак, а тут ' + s.length + '.', 'Square brackets mean one character. This is ' + s.length + '.']; }
+      if (n === 'num') { q = find(tree, 'set'); o.r = [q.f, q.e]; x = '0123456789'.split('').filter(function (d) { return q.re.test(d); }); o.t = [q.s + ' берёт один знак: ' + join(x, 0) + '.', q.s + ' is one character: ' + join(x, 2) + '.']; }
       if (n === 'last') { q = find(tree, 'rep'); o.r = [q.f, q.e]; x = src.slice(0, q.q); c = src.slice(q.q, q.e); o.t = [c + ' повторяет только «' + q.x.c + '», а не всё «' + x + '».', c + ' repeats only “' + q.x.c + '”, not all of “' + x + '”.']; }
     }
     if (note) {
@@ -538,7 +538,7 @@
       });
     });
     guest({ src: text(z[0]), say: ['', ''] }, [z[1], z[4], z[2], z[3], z[5], z[6]], 3);
-    if (out[9].w.ok) out[9].bad = ['Свой, а его развернули.', 'He was fine, and you sent him away.'];
+    if (out[9].w.ok) out[9].bad = ['Свой, а его не пустили.', 'He was fine, and you sent him away.'];
     out[9].talk = LATE[rnd(LATE.length)]; out[9].coat = out[8].coat === 'siam' ? 'sphynx' : ['norton', 'sphynx'][rnd(2)]; out[9].eyes = 'big';
     return out;
   }
@@ -559,7 +559,7 @@
     id: 'regex', name: ['Вышибала', 'The Bouncer'], about: ['Кот-вышибала пускает по регулярке. Решай за него.', 'The bouncer goes by the regex. Make the call for him.'], pose: 'judge',
     rules: [
       ['У вышибалы на жетоне регулярка, у гостя на бейдже строка.', 'The bouncer has a regex. Each guest has a name tag.'],
-      ['Подходит вся строка, от края до края: пусти. Нет: разверни.', 'If the whole tag matches, let him in. If not, turn him away.'],
+      ['Подходит вся строка, от края до края: пусти. Нет: не пускай.', 'If the whole tag matches, let him in. If not, turn him away.'],
       ['Не понимаешь кусок правила? Дотронься до него.', 'Not sure about a piece of the rule? Touch it.']
     ],
     ranks: [[0, ['Турникет', 'Turnstile']], [6, ['Охранник', 'Doorman']], [8, ['Вышибала', 'Bouncer']], [10, ['Живой grep', 'Human grep']]],
@@ -660,7 +660,7 @@
         // без ошибок урок берём из самого коварного, что было
         if (!k) [9, 8, 7, 6, 5, 4].some(function (i) { return KEEP[G[i].w.k] && (k = G[i].w.k); });
         var lost = n < 6, tale = !inn && !out ? ['Все десять решений верные. Прод даже не проснулся.', 'Ten right calls out of ten. Prod never even woke up.']
-          : lost ? ['Верных решений меньше шести, смену не засчитали. Завтра придут другие гости.', 'Fewer than six right calls, so the shift doesn’t count. New guests tomorrow.']
+          : lost ? ['Верных решений меньше шести, вход не удержали. Очки за верные остались при тебе. Завтра придут другие гости.', 'Fewer than six right calls, so the door didn’t hold. You keep the points. New guests tomorrow.']
           : [(!inn ? 'Чужих внутри нет.' : inn > 1 ? 'Чужие внутри кое-что уронили, к утру подняли.' : 'Чужой внутри кое-что уронил, к утру подняли.') + (!out ? '' : out > 1 ? ' На бордюре сидят свои и пишут жалобы.' : ' На бордюре сидит свой и пишет жалобу.'),
             (!inn ? 'No strangers inside.' : inn > 1 ? 'Strangers broke a few things inside, all fixed by morning.' : 'A stranger broke a few things inside, all fixed by morning.') + (!out ? '' : out > 1 ? ' Some regulars are on the curb, writing complaints.' : ' A regular is on the curb, writing a complaint.')];
         var js = '/' + z.src.replace(/\//g, '\\/') + '/', last = z.s ? ['На жетоне ' + js + ', в дверях «' + z.s + '».', 'The rule says ' + js + ', the tag says “' + z.s + '”.'] : ['На жетоне ' + js + ', а бейдж пустой.', 'The rule says ' + js + ', and the tag is empty.'];
@@ -722,7 +722,7 @@
       function mark(s, a, cls) { return a ? D.esc(s.slice(0, a[0])) + '<mark class="' + cls + '">' + (D.esc(s.slice(a[0], a[1])) || '&nbsp;') + '</mark>' + D.esc(s.slice(a[1])) : D.esc(s); }
       return '<div class="rx-keep"><b>' + (ru ? 'Запомни одно' : 'Keep one thing') + '</b> ' + D.esc(o.keep[la]) + '</div><ul class="rx-log">' + o.log.map(function (q) {
         var g = q.g, good = g[2] === g[3], head = g[0] !== was ? '<li class="rule"><span>' + SHIFTS[q.h][la] + '</span> <code>' + D.esc(g[0]) + '</code></li>' : ''; was = g[0];
-        return head + '<li class="' + (good ? 'ok' : 'no') + '">' + face(g[4], g[5], g[6]) + '<p><code>' + (g[1] ? mark(g[1], q.s, (g[2] ? 'mk' : 'bad') + (q.s && q.s[0] === q.s[1] ? ' gap' : '')) : ru ? '(пусто)' : '(empty)') + '</code> <em>' + (g[3] ? ru ? 'внутри' : 'let in' : ru ? 'развёрнут' : 'turned away') + (good ? ru ? ', верно' : ', right' : g[2] ? ru ? ', а надо было пустить' : ', should have let in' : ru ? ', а надо было развернуть' : ', should have turned away') + '</em><br>' + D.esc(q.t[la]) + '</p></li>';
+        return head + '<li class="' + (good ? 'ok' : 'no') + '">' + face(g[4], g[5], g[6]) + '<p><code>' + (g[1] ? mark(g[1], q.s, (g[2] ? 'mk' : 'bad') + (q.s && q.s[0] === q.s[1] ? ' gap' : '')) : ru ? '(пусто)' : '(empty)') + '</code> <em>' + (g[3] ? ru ? 'внутри' : 'let in' : ru ? 'на улице' : 'turned away') + (good ? ru ? ', верно' : ', right' : g[2] ? ru ? ', а надо было пустить' : ', should have let in' : ru ? ', а пускать было нельзя' : ', should have turned away') + '</em><br>' + D.esc(q.t[la]) + '</p></li>';
       }).join('') + '</ul>';
     }
   });

@@ -368,7 +368,7 @@
       }
       function hud() {
         var l = 3 - S.w.length; room.dataset.w = S.w.length;
-        api.hud(T(['Котов не найдено: ', 'Cats to find: ']) + (dead && S.w.length < 3 ? 0 : Math.max(0, P.total - 1 - S.w.length - sum(sign))), T(['Прод ', 'Prod ']) + '♥♥♥'.slice(0, l) + '···'.slice(0, 3 - l));
+        api.hud(T(['Осталось котов: ', 'Cats to find: ']) + (dead && S.w.length < 3 ? 0 : Math.max(0, P.total - 1 - S.w.length - sum(sign))), T(['Прод ', 'Prod ']) + '♥♥♥'.slice(0, l) + '···'.slice(0, 3 - l));
       }
       function words() {
         help.textContent = T(touch ? ['Касание поднимает тряпку, долгое ставит табличку. Касание цифры поднимает остальные вокруг неё, если все её коты найдены.', 'Tap lifts a rag, a long press leaves a sign. Tap a number whose cats are all found to lift the rest around it.']

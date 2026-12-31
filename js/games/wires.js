@@ -197,7 +197,7 @@
   /* первая реплика звучит первой, вторая — когда прибор погас и загорелся снова. Для тех, кого много, порядок случайный,
      только у лампочек первая всегда про ту, что горит с самого начала */
   var SAY = {
-    server: [['Сервер ответил на пинг', 'A server answered the ping'], ['Сервер проснулся и моргает', 'A server woke up blinking'], ['Сервер: аптайм одна секунда', 'Server uptime: one second'], ['Сервер поднялся. Сам удивился', 'A server came up, to its own surprise'], ['Сервер встал с первого раза. Подозрительно', 'A server booted first try. Suspicious']],
+    server: [['Сервер ответил на пинг', 'A server answered the ping'], ['Сервер проснулся и моргает', 'A server woke up blinking'], ['Сервер: аптайм одна секунда', 'Server uptime: one second'], ['Сервер поднялся. Сам удивился', 'A server came up, to its own surprise'], ['Сервер завёлся сразу. Подозрительно', 'A server booted first try. Suspicious']],
     router: [['Роутер нашёл сеть. И себя', 'The router found the network, and itself'], ['Роутер снова раздаёт', 'The router is back on the air']],
     kettle: [['Чайник шумит. Теперь можно работать', 'The kettle is on. Now we can work'], ['Чайник греется по второму разу', 'The kettle is warming up again']],
     lamp: [['Лампа над столом горит. Там крошки', 'Desk lamp on. So many crumbs'], ['Лампа снова горит. Крошки на месте', 'Lamp back on. The crumbs are still there']],
@@ -226,13 +226,13 @@
   function times(n) { return n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'поворот' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 'поворота' : 'поворотов'); }
   /* итог: порог счёта, заголовок, шутка */
   var ENDS = NY ? [
-    [10, ['Гирлянда горит, и ни одного лишнего поворота', 'Every light on, not a turn wasted'], ['Кот ищет, к чему придраться.', 'The cat is looking for something to criticise.']],
+    [10, ['Гирлянда горит, и ни одного лишнего поворота', 'Every light on, not a turn wasted'], ['Кот ищет, к чему придраться.', 'The cat is looking for something to criticize.']],
     [8, ['Горит вся, до последней лампочки', 'Lit, down to the last bulb'], ['Можно вешать. Снимем в апреле.', 'Ready to hang. They come down in April.']],
     [6, ['Распутано. В коробке запутается снова', 'Untangled, until they go back in the box'], ['Каждый год сворачиваем аккуратно, и каждый год вот это.', 'We pack them neatly every year. Every year, this.']],
-    [3, ['Горит. Перепробовал каждую лампочку', 'They’re on. You tried every single bulb'], ['Виновата была последняя, как всегда.', 'The bad one was the last one, as always.']],
+    [3, ['Горит. Проверена каждая лампочка', 'They’re on. You tried every single bulb'], ['Виновата была последняя, как всегда.', 'The bad one was the last one, as always.']],
     [0, ['Загорелась. Похоже, сама', 'They came on, possibly by themselves'], ['Провод в это время был у тебя в руках. Запишем на тебя.', 'You were turning things at the time, so you get the credit.']]
   ] : [
-    [10, ['Всё горит, и ни одного лишнего поворота', 'All on, not a turn wasted'], ['Кот ищет, к чему придраться.', 'The cat is looking for something to criticise.']],
+    [10, ['Всё горит, и ни одного лишнего поворота', 'All on, not a turn wasted'], ['Кот ищет, к чему придраться.', 'The cat is looking for something to criticize.']],
     [8, ['Всё горит, и ничего не дымит', 'Everything’s on, nothing’s smoking'], ['Кот проверил провода и одобрил. Погрызёт завтра.', 'The cat inspected the cables and approved. He’ll chew them tomorrow.']],
     [6, ['Починено, остались лишние винтики', 'Fixed, with a few screws left over'], ['Винтики сложи в банку к остальным.', 'The screws go in the jar with the others.']],
     [3, ['Починено методом тыка', 'Fixed by poking at it'], ['В отчёте напишем «диагностика».', 'The report will say “diagnostics”.']],
@@ -582,7 +582,7 @@
       for (i = 0; i < b.m.length; i++) s += svgTile(i % b.n * 50 + 28, (i / b.n | 0) * 50 + 28, 50, b.m[i], 1, i === b.s ? 'socket' : b.k[i], HUES[(i * 7 + (i / b.n | 0)) % 5], 0, i);
       for (i = 0; i < b.m.length; i++) if (b.x[i] > 0) { x = i % b.n * 50 + 40; y = (i / b.n | 0) * 50 + 40; s += '<circle cx="' + x + '" cy="' + y + '" r="12" fill="#fc5454" stroke="' + INK + '" stroke-width="3"/><text x="' + x + '" y="' + (y + 5.5) + '" text-anchor="middle" font-size="16" fill="#000" font-family="VGA,monospace">' + Math.min(99, b.x[i]) + '</text>'; }
       x = b.n * 50 + 6;
-      return '<figure class="wr-map"><svg viewBox="0 0 ' + x + ' ' + x + '" aria-hidden="true"><rect width="' + x + '" height="' + x + '" rx="8" fill="' + PAL.bed2 + '"/>' + s + '</svg><figcaption>' + D.L(big ? ['Красным отмечено, где крутил лишнее', 'Red marks the wasted turns'] : ['Ни одного лишнего поворота на всём поле', 'Not one wasted turn on the whole board']) + '</figcaption></figure>';
+      return '<figure class="wr-map"><svg viewBox="0 0 ' + x + ' ' + x + '" aria-hidden="true"><rect width="' + x + '" height="' + x + '" rx="8" fill="' + PAL.bed2 + '"/>' + s + '</svg><figcaption>' + D.L(big ? ['Красным отмечены лишние повороты', 'Red marks the wasted turns'] : ['Ни одного лишнего поворота на всём поле', 'Not one wasted turn on the whole board']) + '</figcaption></figure>';
     }
   });
 })();

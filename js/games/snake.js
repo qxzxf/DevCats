@@ -20,7 +20,7 @@
     about: ['Ешь баги, тянись, не кусай себя за хвост.', 'Eat bugs, get longer, don’t bite your tail.'],
     rules: [['{Смахивай, куда ползти|Жми стрелки}. Съел баг, стал длиннее на 10 см.', '{Swipe to steer|Use the arrows}. Every bug adds 10 cm of cat.'], ['В свой хвост и в уток нельзя. За край экрана можно.', 'Avoid your tail and the ducks. The screen edge is fine.'], ['Коробка node_modules даёт 60 см разом. Ножницы укорачивают.', 'A node_modules box adds 60 cm at once. Scissors trim you.']],
     pose: 'long',
-    ranks: [[0, ['Обычный кот', 'Regular cat']], [120, ['Диванный валик', 'Bolster']], [260, ['Удлинитель', 'Extension cord']], [450, ['Длиннокот', 'Longcat']], [750, ['Оптоволокно', 'Fibre optic']], [1200, ['Кот до серверной', 'Cat5e, literally']]],
+    ranks: [[0, ['Обычный кот', 'Regular cat']], [120, ['Диванный валик', 'Bolster']], [260, ['Удлинитель', 'Extension cord']], [450, ['Длиннокот', 'Longcat']], [750, ['Оптоволокно', 'Fiber optic']], [1200, ['Кот до серверной', 'Cat5e, literally']]],
     format: function (n) { return metres(n); },
     cover: function () {
       var d = 'M-20 112H70Q92 112 92 92V74Q92 52 114 52H150', q = Cat.COATS.ginger;
@@ -85,10 +85,10 @@
       function done() {
         var like = LONG.filter(function (x) { return cm < x[0]; })[0][1], m = metres(cm), ru = D.plural;
         api.end({
-          score: cm, title: ['Кот вытянулся до ' + m[0].replace(' м', ' метра'), 'The cat grew to ' + m[1].replace(' m', ' metres')], pose: cm > 450 ? 'long' : deadBy === 'duck' ? 'cone' : 'liquid', coat: coat,
-          text: [(deadBy === 'duck' ? 'Кот врезался в утку. Утка цела. ' : 'Кот укусил себя за хвост и обиделся. ') + like[0], (deadBy === 'duck' ? 'He ran into a duck. The duck is fine. ' : 'He bit his own tail and took offence. ') + like[1]],
+          score: cm, title: ['Кот вытянулся до ' + m[0].replace(' м', ' метра'), 'The cat grew to ' + m[1].replace(' m', ' meters')], pose: cm > 450 ? 'long' : deadBy === 'duck' ? 'cone' : 'liquid', coat: coat,
+          text: [(deadBy === 'duck' ? 'Кот врезался в утку. Утка цела. ' : 'Кот укусил себя за хвост и обиделся. ') + like[0], (deadBy === 'duck' ? 'He ran into a duck. The duck is fine. ' : 'He bit his own tail and took offense. ') + like[1]],
           rows: [[['Съел багов', 'Bugs eaten'], bugs], [['Съел node_modules', 'node_modules eaten'], [mods + ' ' + ru(mods, ['раз', 'раза', 'раз']), mods + (mods === 1 ? ' time' : ' times')]], [['Подстригли хвост', 'Tail trims'], [cuts + ' ' + ru(cuts, ['раз', 'раза', 'раз']), cuts + (cuts === 1 ? ' time' : ' times')]]],
-          share: ['Мой кот вытянулся до ' + m[0].replace(' м', ' метра') + ' и съел ' + bugs + ' ' + ru(bugs, ['баг', 'бага', 'багов']) + '. ' + like[0], 'My cat grew to ' + m[1].replace(' m', ' metres') + ' and ate ' + bugs + (bugs === 1 ? ' bug. ' : ' bugs. ') + like[1]]
+          share: ['Мой кот вытянулся до ' + m[0].replace(' м', ' метра') + ' и съел ' + bugs + ' ' + ru(bugs, ['баг', 'бага', 'багов']) + '. ' + like[0], 'My cat grew to ' + m[1].replace(' m', ' meters') + ' and ate ' + bugs + (bugs === 1 ? ' bug. ' : ' bugs. ') + like[1]]
         });
       }
 

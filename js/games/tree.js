@@ -6,7 +6,7 @@
   /* чем человек укрепил ёлку: растёт с каждым падением */
   var FELL = ['Упала', 'Упали', 'Упало'];
   var FIX = [null, ['Привязал к батарее', 'Tied it to the radiator'], ['Обмотал низ фольгой', 'Wrapped the base in foil'], ['Прикрутил саморезом', 'Screwed it to the floor'], ['Поставил забор', 'Put up a fence'], ['Поставил всё сразу', 'Did all of the above'], ['Купил ещё одну. Упрямый', 'Bought another one. Stubborn']];
-  var CALM = [['Показалось', 'Must be nothing'], ['Сквозняк', 'Just a draught'], ['Красивый шарик', 'Nice ornament'], ['Это я вешал?', 'Did I hang that?'], ['Старая ёлка, скрипит', 'Creaky old tree'], ['Кис-кис? Нет, тихо', 'Kitty? No, all quiet'], ['Странный шарик. Моргнул', 'Odd ornament. It blinked']];
+  var CALM = [['Показалось', 'Must be nothing'], ['Сквозняк', 'Just a draft'], ['Красивый шарик', 'Nice bauble'], ['Это я вешал?', 'Did I hang that?'], ['Старая ёлка, скрипит', 'Creaky old tree'], ['Кис-кис? Нет, тихо', 'Kitty? No, all quiet'], ['Странный шарик. Моргнул', 'Odd ornament. It blinked']];
   var MAD = [['А ну слезь!', 'Get down!'], ['Опять ты!', 'You again!'], ['Всё. На кухню', 'That’s it. Kitchen']];
 
   function p(d, f, w) { return '<path d="' + d + '" fill="' + f + '" stroke="' + INK + '" stroke-width="' + (w || 4) + '" stroke-linejoin="round" stroke-linecap="round"/>'; }
@@ -50,7 +50,7 @@
   Play.add({
     id: 'tree', name: ['Ёлка должна упасть', 'The Tree Must Fall'],
     about: ['Лезь, пока человек смотрит в монитор.', 'Climb while the human watches the monitor.'],
-    rules: [['Держи {палец|пробел}: кот лезет. Отпусти: замрёт.', 'Hold {a finger|Space} to climb. Let go to freeze.'], ['Обернулся, а ты шевелишься? Снимет с ёлки. На третий раз запрёт.', 'If he turns and you’re moving, you’re off. Third time, you’re locked up.'], ['Доберись до звезды, пока не кончился деплой.', 'Reach the star before his deploy is done.']],
+    rules: [['Держи {палец|пробел}: кот лезет. Отпусти: замрёт.', 'Hold {a finger|Space} to climb. Let go to freeze.'], ['Человек обернулся, а кот лезет? Снимет. На третий раз запрёт.', 'Human turns while you climb? You’re off. Third time, you’re locked up.'], ['Доберись до звезды, пока не кончился деплой.', 'Reach the star before his deploy is done.']],
     pose: 'hang',
     ranks: [[0, ['Котёнок в мишуре', 'Tangled kitten']], [900, ['Хулиган', 'Hooligan']], [2600, ['Стихийное бедствие', 'Act of God']], [4600, ['Причина купить искусственную', 'Why they went artificial']], [7000, ['Причина не ставить вообще', 'Why there’s no tree this year']], [10000, ['Легенда подъезда', 'Legend of the stairwell']]],
     format: function (n) { return [n.toLocaleString('ru') + ' ₽ ущерба', '$' + Math.round(n / 50).toLocaleString('en') + ' damage']; },
@@ -147,12 +147,12 @@
         who = 'look'; M.classList.add('mad'); word(fell === 1 ? ['Да что ж такое!', 'Oh, come on!'] : fell === 2 ? ['Деплой! Розетка!', 'The deploy! The socket!'] : ['…', '…'], 1600); plus('+' + money(900), TX, FL * .5);
       }
       function done(win) {
-        var n = fell, t = ['ёлку', 'ёлки', 'ёлок'];
+        var n = fell, t = ['ёлка', 'ёлки', 'ёлок'];
         var ru = D.plural;
         var A = n ? ru(n, FELL) + ' ' + n + ' ' + ru(n, t) : 'Ёлка устояла', E = n ? 'You brought down ' + n + (n === 1 ? ' tree' : ' trees') : 'The tree is still up';
         api.end({
           score: sum, title: [A, E], pose: n > 2 ? 'fat' : win ? 'butt' : 'cone', coat: coat,
-          text: win ? ['Деплой прошёл, человек обернулся и всё увидел. Виноватым назначили пылесос.', 'The deploy went through, he turned round and saw it all. The vacuum cleaner took the blame.'] : ['Третий раз не простил. Праздник встречаешь на кухне, рядом с холодильником.', 'Third strike. You’re seeing the New Year in from the kitchen, next to the fridge.'],
+          text: win ? ['Деплой прошёл, человек обернулся и всё увидел. Виноватым назначили пылесос.', 'The deploy went through, he turned around and saw it all. The vacuum cleaner took the blame.'] : ['Третий раз не простил. Праздник встречаешь на кухне, рядом с холодильником.', 'Third strike. You’re seeing the New Year in from the kitchen, next to the fridge.'],
           rows: [[['Ёлок на полу', 'Trees down'], n], [['Разбито шариков', 'Baubles broken'], broke], [['Поймали', 'Caught'], [3 - lives + ' ' + ru(3 - lives, ['раз', 'раза', 'раз']), 3 - lives + (lives === 2 ? ' time' : ' times')]]],
           share: [(n ? ru(n, FELL) + ' ' + n + ' ' + ru(n, t) + ', шариков разбито: ' : 'Ёлка устояла, шариков разбито: ') + broke + '. Ущерб ' + sum.toLocaleString('ru') + ' ₽, ни о чём не жалею', (n ? 'Brought down ' + n + (n === 1 ? ' tree' : ' trees') + ' and broke ' : 'Broke ') + broke + (broke === 1 ? ' bauble' : ' baubles') + '. $' + Math.round(sum / 50) + ' of damage, no regrets']
         });

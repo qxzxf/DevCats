@@ -83,7 +83,7 @@
           score: n, coat: 'ginger', pose: n >= 18 ? 'stack' : t ? 'liquid' : 'judge',
           title: t ? ['Стек из ' + n + ' ' + ru(n, kotov) + ' рухнул', 'A stack of ' + n + (n === 1 ? ' cat' : ' cats') + ' came down'] : ['Стек из ' + n + ' ' + ru(n, kotov) + ' устоял', 'A stack of ' + n + (n === 1 ? ' cat' : ' cats') + ' still stands'],
           text: t ? [(bad ? 'Не удержал кот №' + (bad.n + 1) + ', ' + bad.name + '(): верх перевесило ' : 'Всю башню перевесило ') + (side > 0 ? 'вправо' : 'влево') + '. Все приземлились на лапы.', (bad ? 'Cat #' + (bad.n + 1) + ', ' + bad.name + '(), couldn’t hold it: too much weight on the ' : 'The whole tower had too much weight on the ') + (side > 0 ? 'right' : 'left') + '. Everyone landed on their feet.'] : ['Трое промахнулись мимо башни и ушли. Остальные сидят, им нормально.', 'Three missed the tower and walked off. The rest are sitting there, quite happy.'],
-          rows: [[['Идеально ровно', 'Placed dead centre'], [perfect + ' ' + ru(perfect, ['раз', 'раза', 'раз']), perfect + (perfect === 1 ? ' time' : ' times')]], [['Обиделись и ушли', 'Walked off'], [3 - lives + ' ' + ru(3 - lives, kots), 3 - lives + (lives === 2 ? ' cat' : ' cats')]]],
+          rows: [[['Идеально ровно', 'Placed dead center'], [perfect + ' ' + ru(perfect, ['раз', 'раза', 'раз']), perfect + (perfect === 1 ? ' time' : ' times')]], [['Обиделись и ушли', 'Walked off'], [3 - lives + ' ' + ru(3 - lives, kots), 3 - lives + (lives === 2 ? ' cat' : ' cats')]]],
           share: ['Стек из ' + n + ' ' + ru(n, kotov) + (t ? ', и он переполнился' : ', стоит до сих пор'), 'Built a stack of ' + n + (n === 1 ? ' cat' : ' cats') + (t ? ' and it overflowed' : ', still standing')], trace: last, crash: t ? 1 : 0
         });
       }

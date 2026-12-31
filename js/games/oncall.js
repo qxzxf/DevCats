@@ -5,7 +5,7 @@
   var D = window.DevCats, INK = Cat.INK, WEEK = 64;                  // часов от вечера пятницы до утра понедельника
   var WHO = {
     boss: ['Начальник', 'The boss', 'british', 'half'], jun: ['Джун', 'The junior', 'ginger', 'wide'], pm: ['Менеджер', 'The PM', 'siam', 'big', 'bow'], ops: ['Админ', 'Sysadmin', 'tux', 'half', 'glasses'],
-    cli: ['Клиент', 'A client', 'norton', 'angry'], cat: ['Твой кот', 'Your cat', 'white', 'big', 'bell'], mom: ['Мама', 'Mum', 'calico', 'happy', 'scarf'], hr: ['Рекрутер', 'A recruiter', 'sphynx', 'happy'],
+    cli: ['Клиент', 'A client', 'norton', 'angry'], cat: ['Твой кот', 'Your cat', 'white', 'big', 'bell'], mom: ['Мама', 'Mom', 'calico', 'happy', 'scarf'], hr: ['Рекрутер', 'A recruiter', 'sphynx', 'happy'],
     fri: ['Друзья', 'Friends', 'norton', 'happy', 'phones'], sup: ['Поддержка', 'Support', 'tabby', 'open', 'phones'], you: ['Внутренний голос', 'Your inner voice', 'black', 'squint'],
     mon: ['Мониторинг', 'Monitoring'], bot: ['Бот', 'The bot']
   };
@@ -52,7 +52,7 @@
     ['pm', '', 'Сколько займёт? Просто назови число.', 'How long will it take? Just give me a number.', ['Два дня', 'Two days', 0, -12, 10, 0], ['Сорок два', 'Forty-two', 0, 5, -10, 0]],
     ['pm', '', 'Переименуй «ОК» в «Хорошо». Срочно.', 'Rename “OK” to “Okay”. Urgent.', ['Срочно так срочно', 'Urgent it is', -5, -7, 10, 0], ['Хорошо', 'OK', 0, 5, -7, 0]],
 
-    ['ops', '56', 'Сертификат протухнет в воскресенье. А я в отпуске.', 'The certificate expires on Sunday. And I’m on holiday.', ['Продлить сейчас', 'Renew it now', 13, -9, 0, 0], ['Напомни потом', 'Remind me later', 0, 6, 0, 0, 'cert']],
+    ['ops', '56', 'Сертификат протухнет в воскресенье. А я в отпуске.', 'The certificate expires on Sunday. And I’m on vacation.', ['Продлить сейчас', 'Renew it now', 13, -9, 0, 0], ['Напомни потом', 'Remind me later', 0, 6, 0, 0, 'cert']],
     ['mon', '0', 'Сертификат протух. Напоминаю, как просили.', 'The certificate has expired. A reminder, as requested.', ['Продлить', 'Renew it', -8, -10, -6, 0], ['«Так безопаснее»', '“It’s safer this way”', -20, 0, -10, 0], { need: 'cert', wait: 6 }],
     ['ops', '', 'Я перезагрузил сервер. Кажется, не тот.', 'I restarted a server. The wrong one, I think.', ['Поднимать вместе', 'Bring it back together', 8, -12, 0, 0], ['А какой?', 'Which one was it?', -13, 5, 0, 0]],
     ['ops', '', 'В серверной тепло. Пришёл кот и лёг на сервер.', 'It’s warm in the server room. A cat came in and lay on the server.', ['Пусть лежит', 'Let him lie', -9, 0, 0, 11], ['Включить холод', 'Turn the cooling on', 11, 0, 0, -11]],
@@ -63,7 +63,7 @@
     ['cli', '', 'Ничего не работает!!! Во вложении фото монитора.', 'NOTHING WORKS!!! Attached: a photo of the monitor.', ['Расспросить', 'Ask questions', 5, -9, 8, 0], ['У меня работает', 'Works for me', -5, 5, -12, 0]],
     ['cli', 'd', 'Верните как было. Как в 2014-м.', 'Put it back the way it was. In 2014.', ['Вернуть', 'Put it back', -12, 0, 10, 0], ['Объяснить', 'Explain', 0, -7, -8, 0]],
     ['cli', '', 'Я случайно всё удалил. Это вы виноваты.', 'I deleted everything by accident. This is your fault.', ['Восстановить', 'Restore it', -5, -9, 11, 0], ['Спросить, как', 'Ask how', 0, 0, -11, 0]],
-    ['cli', 'd', 'Мне снился ваш сайт. Перекрасьте.', 'I had a dream about your website. Repaint it.', ['В какой?', 'What colour?', 0, -8, 9, 0], ['Мне он тоже снится', 'I dream about it too', 0, 6, -9, 0]],
+    ['cli', 'd', 'Мне снился ваш сайт. Перекрасьте.', 'I had a dream about your website. Repaint it.', ['В какой?', 'What color?', 0, -8, 9, 0], ['Мне он тоже снится', 'I dream about it too', 0, 6, -9, 0]],
 
     ['sup', '', 'Деньги списывает дважды. Людям не очень нравится.', 'We charge people twice. They’re not thrilled.', ['Выключить оплату', 'Turn payments off', 8, 0, -14, 0], ['Чинить на живом', 'Fix it live', -9, -10, 8, 0]],
     ['sup', '', 'Сайт открывается, если держать F5.', 'The site works if you keep holding F5.', ['Разобраться', 'Look into it', 14, -12, 0, 0], ['Дописать в инструкцию', 'Add it to the manual', -13, 5, -5, 0]],
@@ -87,7 +87,7 @@
 
     ['boss', 'd', 'С наступающим. Прод не роняй, дед всё видит.', 'Happy holidays. Keep prod up, Santa reads the logs.', ['И вас', 'You too', 0, 0, 9, 0], ['Дед на удалёнке', 'Santa works remotely', 0, 5, -8, 0], { ny: 1 }],
     ['cat', '', 'Я на ёлке. Снимать не надо.', 'I’m up the tree. Don’t get me down.', ['Снять', 'Get him down', 0, -5, 0, -11], ['Теперь он звезда', 'He’s the star now', -5, 0, 0, 13], { ny: 1 }],
-    ['mon', 'n', 'За окном салют. Или это дата-центр.', 'Fireworks outside. Or it’s the data centre.', ['Проверить', 'Check', 13, -11, 0, 0], ['Загадать желание', 'Make a wish', -13, 8, 0, 0], { ny: 1 }],
+    ['mon', 'n', 'За окном салют. Или это дата-центр.', 'Fireworks outside. Or it’s the data center.', ['Проверить', 'Check', 13, -11, 0, 0], ['Загадать желание', 'Make a wish', -13, 8, 0, 0], { ny: 1 }],
     ['mom', 'd', 'Оливье готов. За стол без ноутбука.', 'Dinner’s ready. No laptop at the table.', ['Без ноутбука', 'No laptop', -12, 11, 0, 5], ['Он под столом', 'It’s under the table', 8, -7, 0, -5], { ny: 1 }]
   ];
   var MONDAY = ['boss', '', 'Понедельник, десять утра. Все живы. Возьмёшь и следующие выходные?', 'Monday, ten in the morning. Everyone’s alive. Take next weekend too?', ['Нет, спасибо', 'No, thanks', 0, 0, 0, 0], ['Беру', 'I’ll take it', 0, 0, 0, 0]];
@@ -130,7 +130,7 @@
     about: ['Продержись с пятницы до понедельника.', 'Make it from Friday to Monday.'],
     rules: [['{Жми на ответ или смахни карточку в его сторону|Выбери ответ мышкой или стрелкой}.', '{Tap an answer, or swipe the card its way|Pick an answer with the mouse or an arrow key}.'], ['Значки на ответе: какие шкалы сдвинутся. А куда, догадайся.', 'Icons on an answer: which gauges move. Which way is up to you to guess.'], ['Упёрлась шкала в край, и дежурство кончилось. Плохи оба края.', 'If a gauge hits an edge, your shift is over. Both edges are bad.']],
     pose: 'laptop',
-    ranks: [[0, ['Телефон в холодильнике', 'Phone in the fridge']], [13, ['Дожил до утра', 'Saw the sunrise']], [30, ['Дотянул до воскресенья', 'Made it to Sunday']], [48, ['Понедельник уже видно', 'Monday in sight']], [64, ['Сдал смену', 'Shift done']], [128, ['Незаменимый', 'Irreplaceable']]],
+    ranks: [[0, ['Телефон в холодильнике', 'Phone in the fridge']], [13, ['Кофе до утра', 'Saw the sunrise']], [30, ['Воскресенье без сна', 'Made it to Sunday']], [48, ['Понедельник уже видно', 'Monday in sight']], [64, ['Смена сдана', 'Shift done']], [128, ['Незаменимый', 'Irreplaceable']]],
     format: hours,
     cover: function () {
       return '<svg viewBox="0 0 240 150" aria-hidden="true"><path d="M0 0H240V150H0z" fill="#2b2f58"/><circle cx="52" cy="40" r="19" fill="#ffe9a8"/><circle cx="61" cy="34" r="17" fill="#2b2f58"/><path d="M100 26h2M22 74h2M134 48h2M88 60h2" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' +
@@ -158,7 +158,7 @@
       }
       function clock() {
         var t = T % WEEK; line.querySelector('i').style.left = (Math.min(1, t / WEEK) * 100).toFixed(1) + '%'; [].forEach.call(line.querySelectorAll('b'), function (b, i) { b.textContent = L(SHORT[i]); });
-        var left = Math.max(0, Math.ceil(WEEK - t)); api.hud(L(when(T, true)), cur === MONDAY ? '' : L(['до понедельника ' + hours(left)[0], hours(left)[1] + ' to Monday']));
+        var left = Math.max(0, Math.ceil(WEEK - t)); api.hud(L(when(T, true)), cur === MONDAY ? '' : L(['ещё ' + hours(left)[0], hours(left)[1] + ' to Monday']));
         var h = at(T).h; card.classList.toggle('dark', h < 7 || h >= 22);
       }
       /* подходит ли карточка: час, день недели, праздник, есть ли чему аукнуться */
@@ -218,7 +218,7 @@
       function done(i) {
         var n = Math.floor(T), last = log.slice(-6), h = hours(n);
         if (i < 0) return api.end({
-          score: n, pose: 'belly', coat: 'white', log: last, title: ['Смена сдана', 'Shift over'], text: [week ? 'И так ' + (week + 1) + ' ' + D.plural(week + 1, ['выходные', 'выходных', 'выходных']) + ' подряд. Прод жив, кот сыт, а серверы узнают тебя по шагам.' : 'Прод жив, кот сыт, начальник не звонит. Телефон можно убрать подальше.', week ? (week + 1) + ' weekends in a row. Prod is up, the cat is fed, and the servers know your footsteps.' : 'Prod is up, the cat is fed, the boss isn’t calling. You can put the phone away.'],
+          score: n, pose: 'belly', coat: 'white', log: last, title: ['Смена сдана', 'Shift over'], text: [week ? 'Дежурств подряд: ' + (week + 1) + '. Прод жив, кот сыт, а серверы узнают тебя по шагам.' : 'Прод жив, кот сыт, начальник не звонит. Телефон можно убрать подальше.', week ? (week + 1) + ' weekends in a row. Prod is up, the cat is fed, and the servers know your footsteps.' : 'Prod is up, the cat is fed, the boss isn’t calling. You can put the phone away.'],
           rows: [[['Решений принято', 'Decisions made'], log.length]], share: ['Дежурство: ' + h[0] + ', смена сдана, прод жив', 'On call for ' + h[1] + '. Shift over, prod is up']
         });
         var e = END[i][G[i] >= 100 ? 1 : 0], w = when(T, true), left = hours(Math.max(1, Math.ceil(WEEK * (week + 1) - T)));

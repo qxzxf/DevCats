@@ -8,7 +8,7 @@
   /* вопрос и мотив */
   var CASES = [
     ['Кто запушил прямо в main?', 'Who pushed straight to main?', 'Ветку создавать было лень, а Enter тёплый.', 'Making a branch felt like work, and Enter was warm.'],
-    ['Кто удалил таблицу users?', 'Who dropped the users table?', 'Думал, что это тестовая база. Приглашение консоли было одинаковым.', 'He thought it was staging. The prompts looked the same.'],
+    ['Кто удалил таблицу users?', 'Who dropped the users table?', 'Думал, что это тестовая база. В консоли они на одно лицо.', 'He thought it was staging. The prompts looked the same.'],
     ['Кто выключил мониторинг?', 'Who turned off monitoring?', 'Алерты мешали спать. Теперь спят все, включая сервер.', 'The alerts kept waking him up. Now everyone sleeps, the server included.'],
     ['Кто закоммитил .env?', 'Who committed the .env?', 'Написал git add . и пошёл есть.', 'He typed git add . and went to eat.'],
     ['Кто лёг на Enter во время деплоя?', 'Who lay down on Enter mid-deploy?', 'Скрипт спросил «Вы уверены?» 412 раз. Он был уверен.', 'The script asked “Are you sure?” 412 times. He was.'],
@@ -21,7 +21,7 @@
     ['Кто занял весь диск логами?', 'Who filled the disk with logs?', 'Оставил DEBUG включённым. Последняя запись в логе: «всё хорошо».', 'He left DEBUG on. The last line in the log says “all good”.'],
     ['Кто поменял пароль от прода на «кот»?', 'Who changed the prod password to “cat”?', 'Система просила восемь символов. Он ввёл четыре раза подряд.', 'It wanted at least eight characters. He typed it three times.'],
     ['Кто удалил код с пометкой «не трогать»?', 'Who deleted the code marked “do not touch”?', 'Комментарий был написан в 2009 году. Автор комментария уволился, код нет.', 'The comment was from 2009. Its author had left. The code hadn’t.'],
-    ['Кто поставил крон на каждую секунду?', 'Who set the cron job to run constantly?', 'Перепутал звёздочки. Их было пять, а внимания одно.', 'He mixed up the asterisks. There were five of them and one of him.'],
+    ['Кто поставил крон на каждую секунду?', 'Who set the cron job to run constantly?', 'Перепутал звёздочки. Их пять, а он один.', 'He mixed up the asterisks. There were five of them and one of him.'],
     ['Кто переименовал колонку на живой базе?', 'Who renamed a column in the live database?', 'Название было с опечаткой. На опечатке держались четыре сервиса.', 'The name had a typo. Four services depended on that typo.'],
     ['Кто нажал «обновить всё»?', 'Who clicked “update all”?', 'Обновилось 1100 пакетов. Работать осталось два, и те поссорились.', 'It updated 1,100 packages. Two still work, and they aren’t on speaking terms.'],
     ['Кто забыл продлить сертификат?', 'Who forgot to renew the certificate?', 'Напоминание приходило 30 дней. На почту человека, который уволился в 2021.', 'The reminders came for 30 days. To somebody who left in 2021.'],
@@ -101,7 +101,9 @@
   }
   function face(c) { return '<svg viewBox="-86 -92 172 172" aria-hidden="true">' + Cat.face(c.coat, c.eyes, c.acc) + '</svg>'; }
 
+  function nth(i) { return CASES[(i % CASES.length + CASES.length) % CASES.length]; }
   Play.add({
+    tease: function (day) { return nth(day * 7); }, // как называется дело в этот день
     id: 'case', name: ['Кто уронил прод', 'Who broke prod'], about: ['Коты дают показания. Один врёт, он и виноват.', 'The cats testify. One is lying, and he did it.'], pose: 'judge',
     rules: [
       ['Прочитай, что говорит каждый кот.', 'Read what each cat has to say.'],
@@ -114,9 +116,9 @@
       return '<svg viewBox="0 0 240 150" aria-hidden="true"><path d="M0 0h240v150H0z" fill="#8fc3ce"/><path d="M0 26h240M0 56h240M0 86h240" stroke="#5a9a8c" stroke-width="4"/><path d="M160 46q34 -44 66 -10q-8 22 -42 18l-12 12z" fill="#fffdf4" stroke="#211b28" stroke-width="4" stroke-linejoin="round"/><path d="M184 32h26M186 43h18" stroke="#211b28" stroke-width="4" stroke-linecap="round"/>' + g(44, 'ginger', 'closed', 'bow') + g(120, 'british', 'half', 'glasses') + g(196, 'tux', 'wide', '') + '<path d="M0 126h240v24H0z" fill="#ddd3b6" stroke="#211b28" stroke-width="4"/></svg>';
     },
     start: function (api) {
-      var box = api.box, day = api.day, wd = new Date().getDay(), n = [6, 4, 4, 5, 5, 5, 6][wd], hard = wd % 6 === 0 || wd === 5;
+      var box = api.box, day = api.day, wd = (day % 7 + 8) % 7, n = [6, 4, 4, 5, 5, 5, 6][wd], hard = wd % 6 === 0 || wd === 5;
       if (api.training) { n = 4 + api.rnd(3); hard = n > 4 && !!api.rnd(2); }
-      var k = make(api.rnd, n, hard), q = CASES[((api.training ? api.rnd(CASES.length) : day * 7) % CASES.length + CASES.length) % CASES.length], ru = api.lang === 'ru' ? 0 : 1;
+      var k = make(api.rnd, n, hard), q = nth(api.training ? api.rnd(CASES.length) : day * 7), ru = api.lang === 'ru' ? 0 : 1;
       var wrong = api.saved ? api.saved.w : [], pick = -1, tall = null;
       api.cat('judge', 'british');
       function draw() {
@@ -158,13 +160,13 @@
         if (wrong.length > 2) return done(0); paint();
       }
       function done(score) {
-        var c = k.cats[k.g], nth = [['', ''], ['с третьей', 'third'], ['со второй', 'second'], ['с первой', 'first']][score], was = [q[0].replace(/\?$/, ''), q[1].replace(/\?$/, '')];
+        var c = k.cats[k.g], nth = [['', ''], ['с третьей', 'third'], ['со второй', 'second'], ['с первой', 'first']][score], was = [q[0].replace(/\?$/, '').replace('К', 'к').replace('«', '„').replace('»', '“'), q[1].replace(/\?$/, '').replace('“', '‘').replace('”', '’')];
         api.end({
           win: score > 0, score: [0, 4, 7, 10][score], net: score, pose: score ? 'cone' : 'butt', coat: c.coat,
           title: score ? ['Раскрыто ' + nth[0] + ' попытки', 'Solved on the ' + nth[1] + ' try'] : ['Не раскрыто, три промаха', 'Case not solved, three misses'],
-          text: [(score ? 'Это ' : 'Пока шло следствие, виновный ушёл на обед. Это был ') + c.name[0] + '. ' + q[2], (score ? 'It was ' : 'The culprit went to lunch while you were busy. It was ') + c.name[1] + '. ' + q[3]],
+          text: [(score ? q[0] + ' ' : 'Пока шло следствие, виновный ушёл на обед. Это был ') + c.name[0] + '. ' + q[2], (score ? q[1] + ' ' : 'The culprit went to lunch while you were busy. It was ') + c.name[1] + '. ' + q[3]],
           rows: [[['Промахи', 'Wrong guesses'], [['три, дело ушло в архив', 'three, case closed'], ['два, минус 6', 'two, minus 6'], ['один, минус 3', 'one, minus 3'], ['ни одного', 'none']][score]]],
-          night: score ? ['Дело «' + was[0].toLowerCase() + '» раскрыто ' + nth[0] + ' попытки', '“' + was[1] + '”: solved on the ' + nth[1] + ' try'] : ['Дело «' + was[0].toLowerCase() + '» ушло в архив', '“' + was[1] + '”: case not solved'],
+          night: score ? ['Дело «' + was[0] + '» раскрыто ' + nth[0] + ' попытки', '“' + was[1] + '”: solved on the ' + nth[1] + ' try'] : ['Дело «' + was[0] + '» ушло в архив', '“' + was[1] + '”: case not solved'],
           share: [q[0] + (score ? ' Раскрыто ' + nth[0] + ' попытки' : ' Не раскрыто: виновный ушёл на обед'), q[1] + (score ? ' Solved on the ' + nth[1] + ' try' : ' Not solved: the culprit went to lunch')],
           marks: wrong.map(function () { return '❌'; }).join('') + (score ? '✅' : ''), k: k
         });
