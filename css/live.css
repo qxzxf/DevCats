@@ -10,5 +10,5 @@
   .lv-keys { gap: 4px; grid-template-columns: 1.4fr 1fr 1.1fr; } .lv-keys .dos { box-shadow: none; min-height: 40px; padding: 4px 2px; } .lv-keys .dos:active { transform: none; background: #fff; }
 }
 @media (max-height: 480px) and (min-width: 481px) { .lv { padding: 14px 10px 6px; gap: 0 14px; } .lv figure { width: calc((100cqh - 4px) * 4 / 3); } .lv figcaption { position: absolute; right: 8px; bottom: -22px; max-width: 60%; margin: 0; padding: 0; } .lv figcaption i { position: static; clip-path: none; } .lv-side { gap: 6px; padding-bottom: 0; } .lv-keys { gap: 6px; } .lv-keys .dos { padding-block: 8px; box-shadow: none; } .lv-keys { grid-template-columns: 1fr 1fr; } .lv-keys .go { grid-column: auto; padding-block: 8px; } }
-@media (max-height: 340px) and (min-width: 481px) { .lv-keys { grid-template-columns: 1.3fr 1.4fr 40px 1.1fr; } .lv-keys .k-hit span { display: none; } }
+@media (max-height: 340px) and (min-width: 481px) { .lv-keys { grid-template-columns: auto auto 34px auto; gap: 4px; } .lv-keys .dos { padding-inline: 2px; } .lv-keys .k-hit span { display: none; } }
 @media (max-width: 370px) { .lv-keys { grid-template-columns: 1.5fr 44px 1.1fr; } .lv-keys .k-hit span { display: none; } }

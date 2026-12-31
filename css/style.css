@@ -306,6 +306,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
   [data-focus] .monitor { max-height: none; } [data-focus] .hull { margin-bottom: 5px; }
   [data-focus] .fbar button { min-height: 32px; } [data-focus] .fbar button span { padding-block: 8px; }
 }
+@media (max-height: 340px) and (min-width: 481px) { .scroll h2, .center h2 { font-size: 16px; line-height: 18px; margin-bottom: 4px; } .scroll p, .center p { line-height: 17px; margin-bottom: 6px; } .ghform { margin: 0 0 6px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition: none !important; }
   .cat .drip { animation: none; }
