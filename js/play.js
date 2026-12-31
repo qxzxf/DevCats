@@ -231,10 +231,10 @@
     D.setMode('result', { focus: 1, nav: 'games', up: 'games', hash: 'play/' + g.id, path: L(g.name) + (fair ? ', ' + t('dayN', { n: now }).toLowerCase() : '') });
     D.setCat(o.pose || (o.win === false ? 'liquid' : 'loaf'), o.coat || D.defaultCoat(g.id), o.prop);
     if (d) D.status(training ? t('training') : t('dayPlay', q), training ? '' : soon()); else D.status(t('best', { n: num(g, r.best || 0) }), '');
-    html += '<div class="scroll gres' + (g.detail ? ' two' : '') + (fair ? ' lit' : '') + '">' + (fair ? lamps(g.id, !again) : '') + '<div>' + (d && training ? '<p class="gtrain">' + t('trainNote') + '</p>' : '') + (fair && !kept ? '<p class="gtrain">' + t('noSave') + '</p>' : '') + '<h2>' + esc(L(o.title)) + '</h2>';
+    html += '<div class="scroll gres' + (g.detail ? ' two' : '') + (fair ? ' lit' : '') + '">' + (fair ? lamps(g.id, !again) : '') + '<div>' + (d && training ? '<p class="gtrain">' + t('trainNote') + '</p>' : '') + (fair && !kept ? '<p class="gtrain">' + t('noSave') + '</p>' : '') + '<h2 id="gh">' + esc(L(o.title)) + '</h2>';
     // счёт, звание, сразу под ними за что сняли очки, потом рассказ
     var more = k.next ? '<span>' + t('rankNext', { r: L(k.next[1]), n: d ? k.next[0] : num(g, k.next[0]) }) + '</span>' : '';
-    if (o.score != null) html += '<div class="grank"><b class="gs">' + (d ? t('dayOf', { n: o.score, m: TOP }) : num(g, o.score)) + '</b>' + (o.record ? '<span class="rec">' + t('newBest') + '</span>' : '') + (k.r ? '<span>' + t('rank') + ' <b>' + esc(L(k.r[1])) + '</b></span>' : '') + (d ? '' : more) + '</div>';
+    if (o.score != null) html += '<div class="grank" id="gk"><b class="gs">' + (d ? t('dayOf', { n: o.score, m: TOP }) : num(g, o.score)) + '</b>' + (o.record ? '<span class="rec">' + t('newBest') + '</span>' : '') + (k.r ? '<span>' + t('rank') + ' <b>' + esc(L(k.r[1])) + '</b></span>' : '') + (d ? '' : more) + '</div>';
     var tale = o.text ? '<p class="gtext">' + esc(L(o.text)) + '</p>' : '', rows = (o.rows || []).map(function (x) { return [L(x[0]), L(x[1])]; });
     if (fair) rows.push([t('streakRow'), n + (top > n ? ', ' + t('streakTop', { n: top }) : '')]);
     why = '<dl class="grows">' + rows.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>';
@@ -249,7 +249,7 @@
       if (b.dataset.a === 'again') play(g, d); else if (b.dataset.a === 'list') D.go('games'); else if (b.dataset.a === 'next') D.go('play', next); else shareRes(g, o, fair, d && training);
     });
     if (fair) { view.querySelector('.lamps').addEventListener('click', function (e) { var b = e.target.closest('[data-g]'); if (b && b.dataset.g !== g.id) { D.sound.click(); D.go('play', b.dataset.g); } }); if (!again) setTimeout(function () { D.sound.tone(o.win === false ? 240 : 1180, .09, { vol: .07 }); }, 620); }
-    view.querySelector('.dos').focus({ preventScroll: true });
+    var go = view.querySelector('.dos'); go.setAttribute('aria-describedby', 'gh gk'); go.focus({ preventScroll: true }); // читалка вместе с кнопкой прочтёт итог и счёт
     if (!training && D.online) others(g, o, d, again);
   }
   /* сравнение с остальными: сервер хранит только число, без имён */

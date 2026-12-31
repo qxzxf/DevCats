@@ -40,8 +40,9 @@
 html, body { height: 100%; margin: 0; }
 body { background: var(--wall); color: var(--ink); font: 17px/1.3 PTN, 'Arial Narrow', sans-serif; overflow: hidden; -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation; }
-:focus-visible { outline: 4px solid #ffb300; outline-offset: 3px; }
+:focus-visible { outline: 4px solid #0000a8; outline-offset: 3px; } .night :focus-visible, dialog :focus-visible { outline-color: #ffd12e; }
 [hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- комната ---------- */
 .room {
@@ -92,6 +93,8 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 .cat.land svg { animation: land .42s cubic-bezier(.2, 1.3, .4, 1); transform-origin: 50% 64.3%; }
 @keyframes purr { 50% { transform: translateX(1px); } }
 @keyframes land { 0% { transform: translateY(-46px) scaleY(1.08); } 45% { transform: translateY(0) scaleY(.86) scaleX(1.06); } 100% { transform: none; } }
+/* три минуты тишины: всё стоит, пока кто-нибудь не вернётся */
+.nap *, .nap *::before, .nap *::after { animation-play-state: paused !important; }
 .cat .shake { animation: shake .12s linear infinite; }
 @keyframes shake { 50% { transform: translate(2px, -1px); } }
 .cat .bat { transform-origin: 262px 216px; animation: bat 1.6s ease-in-out infinite; }
@@ -137,7 +140,8 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 .fbar button[aria-current] span { background: var(--vga-yellow); }
 .fbar button[data-new] span::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 6px; background: #a80000; vertical-align: 2px; }
 .fbar button:hover span { background: #fff; }
-.fbar :focus-visible, .view :focus-visible { outline: 2px solid var(--vga-yellow); outline-offset: -2px; }
+.fbar :focus-visible, .view :focus-visible { outline: 2px solid var(--vga-yellow); outline-offset: -2px; } .view [tabindex='-1']:focus { outline: none; }
+.view .dos:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } .fbar button:focus-visible :is(b, span) { background: #fff; color: #000; }
 
 .phrase { flex: 1; min-height: 0; display: grid; place-items: center; padding: 34px 22px 10px; text-align: center; }
 .phrase p { margin: 0; line-height: 1.12; overflow-wrap: anywhere; max-width: 100%; text-wrap: balance; }
@@ -167,11 +171,11 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 .wall .rm:hover { background: #a80000; color: #fff; }
 
 .scroll h2:not(:first-child) { margin-top: 22px; }
-.crawler { position: absolute; z-index: 5; left: -60px; width: 56px; height: 44px; animation: crawl 9s linear forwards; }
+.crawler { position: absolute; z-index: 5; left: 0; width: 56px; height: 44px; animation: crawl 9s linear forwards; }
 .crawler.back { animation-direction: reverse; animation-fill-mode: backwards; } .crawler.back svg { transform: scaleX(-1); }
 .crawler svg { display: block; width: 100%; }
 .crawler.squash { animation-play-state: paused; } .crawler.squash svg { transform: scale(1.3, .15); opacity: 0; transition: transform .12s, opacity .2s .16s; }
-@keyframes crawl { from { left: -60px; } to { left: 100%; } }
+@keyframes crawl { from { transform: translateX(-60px); } to { transform: translateX(var(--w)); } }
 .laser { position: absolute; right: max(14px, calc(50% - var(--mw) / 2 - 170px)); bottom: 54px; width: 116px; } .laser svg { display: block; }
 .laser[aria-pressed=true] { filter: drop-shadow(0 0 0 #ffd12e) drop-shadow(0 0 7px #ff3a2a); }
 .dot { position: fixed; z-index: 30; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: #ff2a1f; box-shadow: 0 0 10px 5px #ff2a1f99; pointer-events: none; }
@@ -311,6 +315,10 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
   [data-focus] .fbar button { min-height: 32px; } [data-focus] .fbar button span { padding-block: 8px; }
 }
 @media (max-height: 340px) and (min-width: 481px) { .scroll h2, .center h2 { font-size: 16px; line-height: 18px; margin-bottom: 4px; } .scroll p, .center p { line-height: 17px; margin-bottom: 6px; } .ghform { margin: 0 0 6px; } }
+/* увеличили до 400% или повернули совсем маленький телефон: комната не ужимается, а листается */
+@media (max-height: 299px) { body { overflow-y: auto; } }
+@media (max-height: 299px) and (max-width: 480px) { .room { height: 520px; } }
+@media (forced-colors: active) { .fbar button[aria-current] { outline: 3px solid Highlight; outline-offset: -3px; } .g-word { forced-color-adjust: none; background: var(--vga-blue); color: #fff; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition: none !important; }
   .cat .drip { animation: none; }

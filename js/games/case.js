@@ -157,7 +157,7 @@
         if (pick < 0) return; var i = pick; pick = -1;
         if (i === k.g) return done(3 - wrong.length);
         wrong.push(i); api.save({ w: wrong }); api.sfx.bad(); api.buzz(60);
-        if (wrong.length > 2) return done(0); paint();
+        if (wrong.length > 2) return done(0); paint(); var c = box.querySelector('.cs-cat:not(:disabled)'); if (c) c.focus({ preventScroll: true });
       }
       function done(score) {
         var c = k.cats[k.g], nth = [['', ''], ['с третьей', 'third'], ['со второй', 'second'], ['с первой', 'first']][score], was = [q[0].replace(/\?$/, '').replace('К', 'к').replace('«', '„').replace('»', '“'), q[1].replace(/\?$/, '').replace('“', '‘').replace('”', '’')];

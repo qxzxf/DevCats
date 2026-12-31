@@ -72,7 +72,7 @@
       view.innerHTML = '<div class="qz' + (code && !q.line ? ' both' : '') + '"><div class="qz-bar" aria-hidden="true">' + qs.map(function (x, i) { return '<i class="' + (x.got === 0 ? 'ok' : x.got != null ? 'no' : i === at ? 'now' : '') + '"></i>'; }).join('') + '</div><div class="qz-body"><h2>' + esc(L(q.q)) + '</h2>' +
         (code ? q.line ? '<ol class="qz-code pick"' + wide + '>' + code.map(function (l, i) { return '<li><button type="button" data-n="' + (i + 1) + '"' + (l.trim() ? '' : ' disabled') + '>' + (esc(l) || ' ') + '</button></li>'; }).join('') + '</ol>' : '<pre class="qz-code"' + wide + '>' + esc(q.code) + '</pre>' : '') +
         (q.line ? '' : '<div class="qz-a">' + it.order.map(function (o, i) { return '<button type="button" data-o="' + o + '"><b>' + (i + 1) + '</b><span>' + esc(L(q.a[o])) + '</span></button>'; }).join('') + '</div>') +
-        '</div><div class="qz-foot" hidden><p role="status"></p><button type="button" class="dos"></button></div></div>';
+        '</div><div class="qz-foot" hidden><p id="qw"></p><button type="button" class="dos"></button></div></div>';
       view.querySelector('.qz-body').addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b || b.disabled || it.got != null) return;
         answer(b.dataset.n ? +b.dataset.n === q.line ? 0 : -b.dataset.n : +b.dataset.o);
@@ -84,7 +84,7 @@
     function answer(g) {
       qs[at].got = g; if (g === 0) { D.sound.tone(660, .07); D.sound.tone(880, .1, { at: .07 }); } else { D.sound.tone(190, .16, { type: 'sawtooth', to: 120, vol: .07 }); D.buzz(50); }
       D.setCat(g === 0 ? 'loaf' : 'judge', D.defaultCoat(id)); D.status(t('qOf', { n: at + 1, m: ASK }), t('qRight', { n: right() })); mark();
-      var f = view.querySelector('.qz-foot .dos'); f.focus({ preventScroll: true });
+      var f = view.querySelector('.qz-foot .dos'); f.setAttribute('aria-describedby', 'qw'); f.focus({ preventScroll: true });
     }
     function mark() {
       var it = qs[at], g = it.got, q = it.q, foot = view.querySelector('.qz-foot'), ok = null;
@@ -117,7 +117,7 @@
     D.setMode('test', { focus: 1, nav: 'tests', up: 'test/' + id, hash: 'test/' + id, path: nm + ', ' + lvl(lv).toLowerCase() });
     D.setCat(ok ? n === ASK ? 'belly' : 'loaf' : 'liquid', D.defaultCoat(id)); D.status(t('qPassed', { n: passed(), m: Object.keys(S).length * 4 }), '');
     D.stay(function (why) { if (why === 'lang') result(id, lv, qs, n); return true; });
-    view.innerHTML = '<div class="scroll gres two"><div>' + (ok ? '<div class="qz-stamp"><b>' + esc(L(S[id].mark)) + '</b> ' + lvl(lv) + '</div>' : '') + '<h2>' + (ok ? n === ASK ? t('qAce') : t('qWin') : t('qLose')) + '</h2><p>' + (ok ? lv < 3 ? t('qWinText', { l: lvl(lv + 1) }) : t('qTopText') : t('qLoseText', { n: PASS })) + '</p><dl class="grows"><div><dt>' + t('result') + '</dt><dd>' + n + ' ' + t('of') + ' ' + ASK + '</dd></div></dl><p class="gothers" hidden></p></div><div>' +
+    view.innerHTML = '<div class="scroll gres two"><div>' + (ok ? '<div class="qz-stamp"><b>' + esc(L(S[id].mark)) + '</b> ' + lvl(lv) + '</div>' : '') + '<h2 id="gh">' + (ok ? n === ASK ? t('qAce') : t('qWin') : t('qLose')) + '</h2><p id="gk">' + (ok ? lv < 3 ? t('qWinText', { l: lvl(lv + 1) }) : t('qTopText') : t('qLoseText', { n: PASS })) + '</p><dl class="grows"><div><dt>' + t('result') + '</dt><dd>' + n + ' ' + t('of') + ' ' + ASK + '</dd></div></dl><p class="gothers" hidden></p></div><div>' +
       (miss.length ? '<h3>' + t('qMiss') + '</h3><ul class="qz-miss">' + miss.map(function (m) { return '<li><p>' + esc(L(m.q.q)) + '</p><p class="ok">' + (m.q.line ? t('qLine', { n: m.q.line }) + ': <code>' + esc(m.q.code.split('\n')[m.q.line - 1].trim()) + '</code>' : esc(L(m.q.a[0]))) + '</p><p>' + esc(L(m.q.why)) + '</p></li>'; }).join('') + '</ul>' : '') + '</div></div>' +
       '<div class="gfoot">' + (ok && lv < 3 ? '<button type="button" class="dos" data-a="up">' + t('dayGo', { s: lvl(lv + 1) }) + '</button>' : '') + '<button type="button" class="dos" data-a="again">' + t('again') + '</button><button type="button" class="dos" data-a="share">' + t('share') + '</button><button type="button" class="dos plain" data-a="list">' + t('qOther') + '</button></div>';
     view.querySelector('.gfoot').addEventListener('click', function (e) {
@@ -128,7 +128,7 @@
       var s = t(ok ? 'qShare' : 'qShareNo', { s: nm, l: lvl(lv), n: n }), url = D.base() + 'c/' + (D.lang() === 'en' ? 'en/' : '') + 'test-' + id + '.html';
       if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ text: s, url: url }).catch(function (e) { if (e && e.name !== 'AbortError') D.copy(s + '\n' + url, t('resCopied')); }); else D.copy(s + '\n' + url, t('resCopied'));
     }
-    view.querySelector('.dos').focus({ preventScroll: true });
+    var go = view.querySelector('.dos'); go.setAttribute('aria-describedby', 'gh gk'); go.focus({ preventScroll: true });
     if (first && D.online) {
       var p = view.querySelector('.gothers');
       D.api('play', { game: 'q-' + id + '-' + lv, score: n }).then(function (s) { if (p.isConnected && s.n > 1 && s.hist) { var w = 0; for (var i = PASS; i <= ASK; i++) w += s.hist[i] || 0; p.hidden = false; p.textContent = t('qOthers', { p: Math.round(w / s.n * 100), n: s.n }); } }).catch(function () {});

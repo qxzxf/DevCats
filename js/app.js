@@ -102,7 +102,7 @@
   function sawPhrase(id) { if (mem.seen.indexOf(id) < 0) { mem.seen.push(id); save(); } }
 
   /* ---------- кот на мониторе ---------- */
-  var catEl = $('cat'), shown = {}, tails = [], pupils = [];
+  var room = $('room'), catEl = $('cat'), shown = {}, tails = [], pupils = [];
   function drawCat(pose, coat, pr, land, acc) {
     shown = { pose: pose, coat: coat, prop: pr };
     catEl.innerHTML = '<svg viewBox="0 -40 480 420" aria-hidden="true">' + Cat.draw(pose, coat, pr, acc || (Season.on ? 'santa' : '')) + '</svg>';
@@ -112,7 +112,7 @@
       return { p: g.dataset.tail.split(',').map(Number), paths: g.querySelectorAll('path'), o: i * 1.7 };
     });
     pupils = [].slice.call(catEl.querySelectorAll('.pupil'));
-    look(); emit('cat', shown);
+    look(); wake(); emit('cat', shown);
   }
   function restoreCat(land) { var w = want; drawCat(w[0], w[1], w[2], land, w[3]); }
   var want = ['loaf', 'ginger'];
@@ -127,17 +127,19 @@
       p.setAttribute('transform', 'translate(' + (dx / d * 4.6 * k).toFixed(1) + ' ' + (dy / d * 4 * k).toFixed(1) + ')');
     });
   }
-  function lookAt(x, y) { mx = x; my = y; lookDirty = true; }
-  var t0 = 0, lookDirty = false;
-  function frame(ms) {
-    if (ms - t0 > 33) {
-      t0 = ms;
-      tails.forEach(function (q) { var d = Cat.tailD(q.p, ms / 620 + q.o); q.paths.forEach(function (e) { e.setAttribute('d', d); }); });
-      if (lookDirty) { look(); lookDirty = false; }
-    }
-    requestAnimationFrame(frame);
+  function lookAt(x, y) { mx = x; my = y; lookDirty = true; wake(); }
+  var lookDirty = false, beat = 0;
+  /* хвост и зрачки двигаем, пока есть что двигать и пока на это смотрят. В играх и тестах кот маленький, там хватает и шестнадцати кадров */
+  function wake() {
+    if (beat || reduced || !(tails.length || lookDirty) || room.classList.contains('nap')) return;
+    beat = setTimeout(function () { requestAnimationFrame(frame); }, room.hasAttribute('data-focus') ? 52 : 20);
   }
-  if (!reduced) requestAnimationFrame(frame);
+  function frame(ms) {
+    beat = 0;
+    tails.forEach(function (q) { var d = Cat.tailD(q.p, ms / 620 + q.o); q.paths.forEach(function (e) { e.setAttribute('d', d); }); });
+    if (lookDirty) { look(); lookDirty = false; }
+    wake();
+  }
   (function blink() {
     setTimeout(function () {
       catEl.classList.add('blink');
@@ -269,7 +271,7 @@
   function emit(ev, x) { (subs[ev] || []).slice().forEach(function (f) { f(x); }); }
 
   /* ---------- экран и режимы ---------- */
-  var view = $('view'), room = $('room'), mode = '', cur = null, typing, tick, bye = null, keyFn = null, stayFn = null, up = '';
+  var view = $('view'), mode = '', cur = null, typing, tick, bye = null, keyFn = null, stayFn = null, up = '';
   function status(l, r) { $('statL').innerHTML = l || ''; $('statR').textContent = r || ''; $('statR').disabled = mode !== 'cat'; }
   function path(s) { $('path').textContent = s; }
   function seenText() {
@@ -279,7 +281,7 @@
 
   var said = '';
   function phrase(s, instant) {
-    clearInterval(typing); said = s;
+    clearInterval(typing); said = s; if ($('live').textContent !== s) $('live').textContent = s; // читалка произносит новую фразу сама
     view.innerHTML = '<div class="phrase"><p></p></div>';
     var box = view.firstChild, p = box.firstChild, cs, sizes = [80, 64, 56, 48, 40, 32, 24, 20, 16], i = 0;
     p.textContent = s;
@@ -315,6 +317,15 @@
     if (o.hash != null) setHash(o.hash, changed || o.push);
     nav(o.nav || m); syncHit(); emit('mode', m);
   }
+  /* экран перерисовали вместе с кнопкой, на которой стоял фокус: ставим его на заголовок нового экрана, иначе клавиатура и читалка начинают с начала страницы */
+  var held = false;
+  document.addEventListener('focusin', function () { held = true; });
+  new MutationObserver(function () {
+    var a = document.activeElement, h;
+    if (!held || a && a !== document.body && a.getClientRects().length) return;
+    held = false; h = view.querySelector('h2, .phrase p');
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }).observe(view, { childList: true });
   function setHash(h, push) {
     var u = h ? '#' + h : location.pathname + location.search;
     if (h ? location.hash === u : !location.hash) return;
@@ -343,7 +354,7 @@
   /* ---------- баги ползают по экрану ---------- */
   var bugEl = null, bugT;
   function dropBug() { if (bugEl) { bugEl.remove(); bugEl = null; } }
-  function planBug() { clearTimeout(bugT); bugT = setTimeout(function () { if (mode === 'cat' && !document.hidden && !bugEl) spawnBug(); planBug(); }, 14000 + Math.random() * 22000); }
+  function planBug() { clearTimeout(bugT); bugT = setTimeout(function () { if (mode === 'cat' && !document.hidden && !bugEl && !room.matches('.off, .nap')) spawnBug(); planBug(); }, 14000 + Math.random() * 22000); }
   function spawnBug() {
     if (reduced) return;
     var b = document.createElement('button'), back = Math.random() < .5;
@@ -357,7 +368,7 @@
       setTimeout(function () { b.remove(); }, 380);
       if (Math.random() < .3) { toast(t('bugTwo')); setTimeout(function () { if (mode === 'cat') { spawnBug(); spawnBug(); } }, 500); } else toast(t('bugGot', { n: mem.bugs }));
     });
-    bugEl = b; $('screen').appendChild(b);
+    b.style.setProperty('--w', $('screen').clientWidth + 4 + 'px'); bugEl = b; $('screen').appendChild(b);
   }
 
   /* ---------- лазер ---------- */
@@ -481,7 +492,11 @@
     var e = $('toast'), host = document.querySelector('dialog[open]') || room; // под открытым окном сообщения не видно
     if (e.parentNode !== host) host.appendChild(e);
     e.textContent = s; (acts || []).forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.textContent = q[0]; b.addEventListener('click', q[1]); e.append(' ', b); });
-    e.classList.toggle('acts', !!acts); e.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('on'); }, ms || 2200);
+    e.classList.toggle('acts', !!acts); e.classList.add('on'); clearTimeout(tt);
+    tt = setTimeout(function hide() { // пока на кнопке палец или фокус, сообщение не уходит, а ушедшее не ловит Tab
+      if (acts && e.matches(':hover, :focus-within')) { tt = setTimeout(hide, 1500); return; }
+      e.classList.remove('on'); [].forEach.call(e.querySelectorAll('button'), function (b) { b.tabIndex = -1; });
+    }, acts ? Math.max(ms || 0, 8000) : ms || 2200);
   }
 
   /* ---------- меню и подгрузка ---------- */
@@ -596,7 +611,7 @@
     e.stopPropagation();
     click();
     if (room.classList.contains('off')) { room.classList.remove('off'); restoreCat(true); refresh('on'); return; }
-    emit('off'); room.classList.add('off'); drawCat('judge', shown.coat); toast(t('off'), 3000);
+    emit('off'); dropBug(); room.classList.add('off'); drawCat('judge', shown.coat); toast(t('off'), 3000);
   });
   function setNight(n) { room.classList.toggle('night', n); $('light').setAttribute('aria-pressed', n); document.querySelector('meta[name=theme-color]').content = n ? '#3a4168' : '#dbe7e4'; emit('night', n); }
   $('light').addEventListener('click', function () { mem.night = !room.classList.contains('night'); save(); click(); setNight(mem.night); });
@@ -635,10 +650,16 @@
   document.addEventListener('keyup', function (e) { if (e.key === ' ') $('kNext').classList.remove('down'); });
 
   /* заскучал — уснул */
-  var idleT, napping = false;
-  function idle() {
-    clearTimeout(idleT);
+  var idleT, napT, napping = false, away = 0;
+  function idle(quiet) {
+    clearTimeout(idleT); clearTimeout(napT);
     if (napping) { napping = false; restoreCat(true); }
+    if (away) {
+      var n = Math.round((Date.now() - away) / 6e4) + 3; away = 0; room.classList.remove('nap'); wake();
+      if (n > 9 && mode === 'cat' && quiet !== true) setTimeout(function () { if (mode === 'cat') bubble(t(n < 100 ? 'awayMin' : 'awayLong', { n: n }), 5000); }, 400);
+    }
+    // три минуты никто ничего не трогает: всё замирает, чтобы не греть ноутбук и не сажать телефон
+    napT = setTimeout(function () { if (mode !== 'play') { away = Date.now(); room.classList.add('nap'); } }, 18e4);
     idleT = setTimeout(function () { if (mode === 'cat' && shown.pose !== 'missing' && !document.hidden) { napping = true; drawCat('sleep', shown.coat); } }, 50000);
   }
   document.addEventListener('pointermove', function (e) { lookAt(e.clientX, e.clientY); idle(); if (laser) laserMove(mx, my); }, { passive: true });
@@ -706,7 +727,7 @@
     mode: function () { return mode; }, define: define, go: go, ticket: function () { return going; }, warm: warm, load: load, on: on, emit: emit,
     /* fn выполнится при уходе из режима; keys(fn): fn(e) → true, если клавиша обработана */
     leave: function (fn) { bye = fn; }, keys: function (fn) { keyFn = fn; }, stay: function (fn) { stayFn = fn; }, nav: nav, me: me, api: api, online: ONLINE,
-    toast: toast, copy: copy, sendFile: sendFile, base: base, share: share, hit: hit, syncHit: syncHit, setLive: function (x) { live = x; syncHit(); }, shot: shot, photo: photo
+    idle: idle, toast: toast, copy: copy, sendFile: sendFile, base: base, share: share, hit: hit, syncHit: syncHit, setLive: function (x) { live = x; syncHit(); }, shot: shot, photo: photo
   };
 
   setNight(mem.night != null ? mem.night : matchMedia('(prefers-color-scheme: dark)').matches);

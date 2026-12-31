@@ -379,6 +379,7 @@
     if (!on && !n) { row.remove(); return; }
     if (!row.parentNode) calEl.appendChild(row);
     if (n) calEl.setAttribute('aria-label', dayLabel(d, s, put(T.read, { v: s })));
+    if (on && ms <= 6e4 && room.classList.contains('nap')) D.idle(true); // последняя минута года: просыпаемся, даже если мышь никто не трогал
     if (row.textContent === s) return;
     row.textContent = s; row.dataset.u = on && ms <= 6e4 ? D.plural(+s, T.secRu, T.secEn) : '';
     s = dayLabel(d, (ms > EVE ? s : put(T.hours, { n: Math.ceil(ms / 36e5) })) + L(T.till)); if (on && calEl.getAttribute('aria-label') !== s) calEl.setAttribute('aria-label', s); // секунды вслух не читаем

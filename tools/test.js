@@ -29,6 +29,19 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
   const wide = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
   const T = {
+    async 'доступность: фокус идёт за экраном, фраза и итог звучат'() {
+      const p = await open('', { mem: { quiz: { js: { b: [5], s: [] } }, shut: 1 } }), at = () => p.evaluate(() => { const a = document.activeElement, d = document.getElementById(a.getAttribute('aria-describedby') || '-'); return a.tagName + ' ' + a.textContent.trim() + (d ? ' | ' + d.textContent : ''); });
+      await p.focus('#kNext'); const said = []; for (let i = 0; i < 3; i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(120); said.push(await p.textContent('#live')); }
+      assert.equal(new Set(said).size, 3); await p.waitForTimeout(900); assert.equal(await p.innerText('.phrase'), said[2]); assert.match(await at(), /^BUTTON Следующий кот/);
+      for (const [i, h] of [[2, 'Задачи дня'], [3, 'Тесты по стекам'], [4, ''], [7, '']]) { await p.focus(`.fbar button:nth-child(${i})`); await p.keyboard.press('Enter'); await p.waitForFunction(h => document.activeElement.tagName === 'H2' && document.activeElement.textContent.includes(h), h); }
+      await p.goto(U + '?ny=0&a#test/js/1'); await p.waitForSelector('.qz-body button'); await p.keyboard.press('1'); assert.match(await at(), /^BUTTON Дальше \| .{12}/); await p.keyboard.press('Enter'); await p.waitForFunction(() => document.activeElement.tagName === 'H2');
+    },
+    async 'доступность: через три минуты тишины всё замирает и просыпается от касания'() {
+      const c = await b.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, locale: 'ru-RU' }), p = await c.newPage(); p.on('pageerror', e => errors.push('сон: ' + e.message)); const cls = () => p.evaluate(() => document.getElementById('room').className);
+      await p.clock.install({ time: new Date('2027-02-05T12:00:00') }); await p.goto(U + '?ny=0'); await p.waitForSelector('#cat svg'); await p.clock.runFor(2000); await p.clock.fastForward(170000); assert.doesNotMatch(await cls(), /nap/); await p.clock.fastForward(15000); assert.match(await cls(), /nap/);
+      assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.phrase u'), '::after').animationPlayState), 'paused');
+      await p.clock.fastForward(44 * 6e4); await p.touchscreen.tap(200, 300); await p.clock.runFor(600); assert.doesNotMatch(await cls(), /nap/); assert.match(await p.innerText('#bubble'), /не было 4\d мин/); await c.close();
+    },
     async 'код: на одном уровне нет двух функций с одним именем'() {
       // вторая молча заменила бы первую: так из «Поделиться» однажды пропала ссылка
       const walk = d => fs.readdirSync(path.join(HOME, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : e.name.endsWith('.js') ? [d + '/' + e.name] : []), twice = [];

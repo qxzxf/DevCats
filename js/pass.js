@@ -29,7 +29,7 @@
     var was = b.textContent, tm;
     b.addEventListener('click', function () {
       if (b.classList.contains('sure')) { clearTimeout(tm); fn(b); return; }
-      b.classList.add('sure'); b.textContent = L(text); tm = setTimeout(function () { b.classList.remove('sure'); b.textContent = was; }, 4000);
+      b.classList.add('sure'); b.textContent = L(text); tm = setTimeout(function () { b.classList.remove('sure'); b.textContent = was; }, 12000);
     });
   }
 
@@ -113,7 +113,7 @@
     sure(reset, ['Точно? Сотрутся все отметки', 'Sure? This clears every tick'], function () { mem.exam = []; D.save(); showExam(); });
     done.addEventListener('click', function () {
       D.sound.click(); if (mem.hall) { mem.hall.score = mem.exam.length; join().catch(function () {}); }
-      showPass(); open(exam());
+      showPass(); view.querySelector('.ps-card').focus({ preventScroll: true }); open(exam()); // закроют окно, и фокус вернётся на карточку
     });
     upd();
   }

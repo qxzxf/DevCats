@@ -721,6 +721,7 @@
     if (!root) return; var k = junk[0], s = !open && (!me || melt >= 1) ? w('open') : !me || melt >= 1 ? w(balls.some(function (b) { return b.r >= 32; }) ? 'head' : 'make') : k ? w('add') + name(k.k, k.v) : named ? w('show') : w('add') + L(LABEL[IT.find(function (q) { return !me.it[q]; })] || LABEL.eyeA).toLowerCase();
     doer.textContent = s; doer.style.left = lx + lid.w / 2 + 'px'; doer.style.top = lid.t + 'px';
     vent.setAttribute('aria-pressed', open); vent.setAttribute('aria-label', w(open ? 'shut' : 'open'));
+    var same = s === w('open'); vent.tabIndex = same ? -1 : 0; if (same) vent.setAttribute('aria-hidden', 'true'); else vent.removeAttribute('aria-hidden'); // две кнопки подряд с одним именем ни к чему
   }
   function step() {
     snd.click(); touchAt = now(); var b, big = balls.find(function (q) { return q.r >= 32; });
@@ -744,7 +745,7 @@
   function byHand(v) { if (v) delete mem.shut; else mem.shut = 1; D.save(); setOpen(v); } // закрыли сами, значит, сама больше не распахнётся
   var shut = false, came = false, left = false;
   function shakes() { if (open) { shake(); later(rnd(13000, 19000), shakes); } }
-  function idleShut() { if (!open) return; if (!ptr && now() - touchAt > (me && named ? 22 : 100)) setOpen(false, 1); else later(6000, idleShut); }
+  function idleShut() { if (!open) return; if (!ptr && now() - touchAt > (me && named ? 22 : 60)) setOpen(false, 1); else later(6000, idleShut); }
   function thaw() { // монитор тёплый: без форточки снег на крышке сходит за минуту
     if (open || !root) return; var i, s = 0; for (i = 0; i < F.n; i++) { F.h[i] = Math.max(0, F.h[i] - .22 - F.h[i] * .012); s += F.h[i]; } F.d = 1;
     ledges.forEach(function (f) { for (i = 0; i < f.n; i++) { f.h[i] = Math.max(0, f.h[i] - .12); s += f.h[i]; } f.d = 1; }); wake(); if (s > 0) later(420, thaw); else root.classList.toggle('live', balls.length > 0 || !!me);
@@ -817,7 +818,7 @@
 
   function mount() {
     if (root) return; var s;
-    back = el('div', 'sn-win'); back.innerHTML = '<div class="sn-out"></div><svg class="sn-frame" aria-hidden="true"></svg><button class="sn-vent" type="button" aria-pressed="false"><b><s></s></b></button>'; room.insertBefore(back, room.firstChild);
+    back = el('div', 'sn-win'); back.innerHTML = '<div class="sn-out" aria-hidden="true"></div><svg class="sn-frame" aria-hidden="true"></svg><button class="sn-vent" type="button" aria-pressed="false"><b><s></s></b></button>'; room.insertBefore(back, room.firstChild);
     root = el('div', 'sn' + (still ? ' still' : '')); root.innerHTML = '<i style="position:absolute;width:var(--cw)"></i><div class="sn-pad"></div><svg class="sn-v" aria-hidden="true"><g><g></g><g></g><g></g><g></g><g></g><g></g></g></svg><canvas></canvas><button class="sn-do" type="button"></button><button class="sn-tag" type="button" hidden><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 11V2M4.500 5L8 1.600 11.500 5M4 8H2v8h12V8h-2" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button><button class="sn-tag sn-own" type="button" hidden></button>';
     room.insertBefore(root, room.querySelector('.stage').nextSibling);
     probe = root.firstChild; pad = root.querySelector('.sn-pad'); tag = root.querySelector('.sn-tag'); own = root.querySelector('.sn-own'); doer = root.querySelector('.sn-do'); vent = back.querySelector('.sn-vent'); cv = root.querySelector('canvas'); ctx = cv.getContext('2d');
