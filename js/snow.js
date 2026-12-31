@@ -691,7 +691,7 @@
   function says(s, x, y, ms) { // своё облачко: говорит снежный или подписан комок
     var e = root.querySelector('.sn-says'), z = me && geo(me, melt), side = z && x == null, q; if (!e) { e = el('div', 'bubble sn-says', root); e.setAttribute('role', 'status'); }
     e.textContent = s; e.classList.remove('on'); e.classList.toggle('left', !!side); void e.offsetWidth; q = e.offsetWidth;
-    if (side) { x = lx + (fx + z.hx - z.K * 1.2) * u - q; y = z.hy + z.K * .2; } else x = lx + x * u - q / 2;
+    if (side) { x = lx + (fx + z.hx - z.K * 1.2) * u - q; y = u < .4 ? 0 : z.hy + z.K * .2; } else x = lx + x * u - q / 2;
     e.style.left = lim(x, 6, RW - q - 6) + 'px'; e.style.top = Math.max(4, ly + y * u - e.offsetHeight) + 'px'; e.classList.add('on'); clearTimeout(says.t); says.t = setTimeout(function () { e.classList.remove('on'); }, ms || 2000);
   }
 

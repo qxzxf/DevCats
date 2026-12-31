@@ -59,7 +59,7 @@
 .rx-log { list-style: none; margin: 0; padding: 0; max-width: 720px; } .rx-log li { display: flex; gap: 10px; align-items: center; padding: 5px 0; border-top: 2px solid #0000d8; } .rx-log li.rule { border: 0; padding: 10px 0 5px; gap: 8px; } .rx-log li.rule + li { border: 0; } .rx-log .rule span { color: var(--vga-aqua); } .rx-log .rule code { background: #ffd12e; color: #211b28; }
 .rx-log svg { width: 40px; height: 40px; flex: none; background: #a8d0ca; } .gres .rx-log p { flex: 1; min-width: 0; margin: 0; line-height: 18px; } .rx-log code { font: inherit; background: #fffdf4; color: #211b28; padding: 1px 5px; white-space: pre; } .rx-log em { font-style: normal; color: #54fc54; } .rx-log .no em { color: #ff9c9c; } .rx-log mark { background: #ffe76a; color: inherit; } .rx-log mark.bad { background: #c4161c; color: #fff; } .rx-log mark.gap { box-shadow: inset 0 0 0 2px #211b28; }
 
-@media (max-width: 720px) {
+@media (max-width: 480px), (max-width: 720px) and (min-height: 481px) {
   .rx { grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); margin-top: 5px; } .rx-st { grid-column: 1; }
   .rx-in { --b: min(34cqh, 32cqw); --g: min(40cqh, 38cqw); --tag: 48px; } .rx-in.low { --b: min(32cqh, 32cqw); --g: 38cqh; --tag: 42px; }
   .rx-plate { padding-inline: 6px; } .rx-say { padding: 6px 8px 4px; height: 80px; min-height: 0; line-height: 17px; align-self: start; width: 100%; } .rx-btn { gap: 8px; padding: 2px 8px 8px; } .rx-btn .dos { flex: 1; min-width: 0; min-height: 50px; box-shadow: none; padding-inline: 4px; }
@@ -70,3 +70,4 @@
   .rx-in, .rx-in.low { --tag: 38px; --foot: 3px; --b: 38cqh; --g: 42cqh; } .rx-tag { border-width: 3px; padding: 4px 7px 0; } .rx-plate { border-width: 3px; padding: 5px 10px 8px; } .rx-sign i { font-size: 16px; line-height: 16px; }
   .rx-say { padding: 8px 10px 4px; min-height: 0; height: auto; line-height: 17px; align-self: start; } .rx-btn { gap: 6px; padding: 4px 8px 8px; } .rx-btn .dos { flex: 1; min-width: 0; min-height: 46px; box-shadow: none; padding-inline: 3px; }
 }
+@media (max-width: 600px) and (max-height: 480px) and (min-width: 481px) { .rx-say { font-size: 14px; line-height: 15px; } .rx-btn { gap: 3px; } .rx-btn .dos { font-size: 14px; padding-inline: 1px; } }

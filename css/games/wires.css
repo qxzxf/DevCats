@@ -10,7 +10,7 @@
 .wr-wide .wr-log { justify-content: flex-start; line-height: 20px; }
 .wr-wide .wr-help { display: block; flex: none; margin: 12px 0 0; line-height: 19px; color: var(--vga-aqua); }
 .wr-map { margin: 0; } .wr-map svg { display: block; width: min(100%, 340px, max(32dvh, 240px)); height: auto; } .wr-map figcaption { margin-top: 8px; color: var(--vga-aqua); line-height: 18px; }
-@media (max-width: 720px) { .wr-map svg { width: min(100%, 340px); } }
+@media (max-width: 480px), (max-width: 720px) and (min-height: 481px) { .wr-map svg { width: min(100%, 340px); } }
 @media (max-height: 480px) and (min-width: 481px) {
   .wr-wide .wr-side { padding: 12px 10px 8px 12px; } .wr-wide .wr-side h2 { font-size: 16px; line-height: 16px; margin-bottom: 8px; } .wr-wide .wr-log { line-height: 17px; } .wr-wide .wr-help { display: none; }
 }

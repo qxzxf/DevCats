@@ -38,7 +38,7 @@
     if (!same) D.setCat(['butt', 'stare', 'judge', 'loaf', 'hide'][D.hash(p.id) % 5], D.rollCoat());
     D.setLive({ id: id, f: p.id, credit: credit(p) }); D.status(t('liveSeen', { n: mem.photos.length, m: ALL.length }), '');
     if (same && view.querySelector('.lv')) { word(ph); return; }
-    view.innerHTML = '<div class="lv"><figure><div class="lv-pic"><img src="' + src(p) + '" width="960" height="720" alt="' + esc(L(p.alt)) + '"></div><figcaption><a href="' + esc(p.source) + '" target="_blank" rel="noopener">' + esc(credit(p)) + '</a></figcaption></figure>' +
+    view.innerHTML = '<div class="lv"><figure><div class="lv-pic"><img src="' + src(p) + '" width="960" height="720" alt="' + esc(L(p.alt)) + '"></div><figcaption><a href="' + esc(p.source) + '" target="_blank" rel="noopener">' + credit(p) + '</a></figcaption></figure>' +
       '<div class="lv-side"><div class="lv-word"><p></p></div><div class="lv-keys"><button type="button" class="dos go" data-a="next">' + t('next') + '</button><button type="button" class="dos" data-a="word">' + t('liveWord') + '</button><button type="button" class="dos k-hit" data-a="hit"><b aria-hidden="true">♥</b> <span></span></button><button type="button" class="dos" data-a="share">' + t('share') + '</button></div></div></div>';
     view.querySelector('.lv-keys').addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b) return; D.sound.click();
@@ -50,7 +50,7 @@
     D.keys(function (e) { if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.repeat) { D.sound.click(); paint(at.p, pick(at.p, at.id), true); return true; } return false; });
     D.stay(function (why) { if (why === 'lang') paint(at.p, at.id); return true; });
   }
-  function credit(p) { return t('livePhoto', { a: p.author, l: p.license }); }
+  function credit(p) { return '<span>' + t('livePhoto') + esc(p.author) + '</span><b>, ' + esc(p.license) + '</b><i>' + t('liveCrop') + '</i>'; }
   /* подпись крупно, насколько влезает */
   function word(ph) { var b = view.querySelector('.lv-word'), p = b.firstChild; p.textContent = D.text(ph); fit(); }
   function fit() {

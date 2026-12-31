@@ -50,4 +50,3 @@
 /* правила целиком и на самом маленьком экране: ужимается картинка */
 @media (max-width: 480px) and (max-height: 600px) { .gintro:has(.mn-cover) { padding-top: 12px; gap: 8px; } .gintro:has(.mn-cover) .gpic { min-height: 36px; } .gintro:has(.mn-cover) h2 { margin-bottom: 6px; } .gintro:has(.mn-cover) p { margin-bottom: 8px; } .gintro:has(.mn-cover) .grules { margin-bottom: 6px; } }
 @media (max-height: 440px) { .gintro:has(.mn-cover) { padding-block: 7px 4px; } .gintro:has(.mn-cover) p { margin-bottom: 2px; } .gintro:has(.mn-cover) .grules { margin-bottom: 4px; } }
-@media (max-width: 719px) and (max-height: 440px) { .gintro:has(.mn-cover) .gpic { display: none; } .gintro:has(.mn-cover) .big { padding-block: 5px; } }
