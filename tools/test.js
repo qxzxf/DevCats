@@ -29,6 +29,12 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
   const wide = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
   const T = {
+    async 'код: на одном уровне нет двух функций с одним именем'() {
+      // вторая молча заменила бы первую: так из «Поделиться» однажды пропала ссылка
+      const walk = d => fs.readdirSync(path.join(HOME, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : e.name.endsWith('.js') ? [d + '/' + e.name] : []), twice = [];
+      for (const f of walk('js')) { const seen = {}; for (const [, n] of fs.readFileSync(path.join(HOME, f), 'utf8').matchAll(/^ {2}function (\w+)/gm)) { if (seen[n]) twice.push(f + ': ' + n); seen[n] = 1; } }
+      assert.deepEqual(twice, []);
+    },
     async 'фразы: влезают на всех экранах'() {
       const sizes = [[1440, 900], [1024, 640], [390, 664], [320, 568], [844, 390]];
       await Promise.all(sizes.map(async ([w, h]) => {
@@ -143,6 +149,22 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       await to('c/en/legacy.html#black', '#legacy/black', '#cat svg'); await to('c/play-case.html', '#play/case', '.gintro'); await to('c/test-js.html', '#test/js', '.qz-lv');
       const f = live[0].slice(5), id = await p.evaluate(async f => { await DevCats.load(['js/photos.js']); return DevCats.photo(f).phrases[1] || DevCats.photo(f).phrases[0]; }, f); await to(`c/live-${f}.html#${id}`, `#live/${f}/${id}`, '.lv-pic img');
       await p.goto(U + 'c/exam.html#12'); await p.waitForFunction(() => /12 из 50/.test(document.querySelector('.scroll p')?.textContent));
+    },
+    async 'ссылки: «Поделиться» отдаёт живой адрес у кота, фото и паспорта'() {
+      // подменяем системное окно и смотрим, что ушло бы в чат: в каждом тексте один адрес, и он открывается
+      const p = await open('', { w: 390, h: 664, mem: { exam: [1, 4, 9] }, before: p => p.addInitScript(() => { window.sent = []; Navigator.prototype.canShare = () => true; Navigator.prototype.share = d => (window.sent.push([d.text || '', d.url || '', (d.files || []).length].join(' ')), Promise.resolve()); }) });
+      const live = fs.readdirSync(path.join(ROOT, 'live')).filter(f => f.endsWith('.webp'))[0].slice(0, -5), got = async () => { await p.waitForFunction(() => window.sent.length); return p.evaluate(() => window.sent.pop()); };
+      for (const [hash, key] of [['merge-conflict/tux', '#kShare'], ['live/' + live, '.lv [data-a=share]'], ['pass', '.gfoot [data-a=share]']]) {
+        await p.evaluate(h => { location.hash = h; }, hash); await p.waitForSelector(key); await p.click(key);
+        const s = await got(), url = (s.match(/https:\/\/devcats\.netlify\.app\/\S*/g) || [])[0]; assert.ok(url && !/undefined|null|NaN/.test(s), hash + ': ' + s);
+        const f = new URL(url); assert.ok(f.pathname === '/' || fs.existsSync(path.join(ROOT, f.pathname)), hash + ' ведёт в никуда: ' + url);
+      }
+    },
+    async 'ссылки: из браузера внутри соцсети копируется адрес, а не картинка'() {
+      const c = await b.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, locale: 'ru-RU', permissions: ['clipboard-read', 'clipboard-write'], userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-S911B; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36 Barcelona 361.0.0.0' }), p = await c.newPage(), files = []; p.setDefaultTimeout(8000); p.on('download', d => files.push(d)); p.on('pageerror', e => errors.push('соцсеть: ' + e.message));
+      await p.addInitScript(() => { delete Navigator.prototype.share; delete Navigator.prototype.canShare; navigator.clipboard.writeText = navigator.clipboard.write = () => Promise.reject(new DOMException('нельзя', 'NotAllowedError')); });
+      await p.goto(U + '?ny=0#merge-conflict/tux'); await p.waitForSelector('#cat svg'); await p.click('#kShare'); await p.waitForFunction(() => /Ссылка скопирована/.test(document.getElementById('toast').textContent));
+      assert.match(await p.evaluate(() => navigator.clipboard.readText()), /c\/merge-conflict\.html#?/); assert.equal(files.length, 0); assert.equal(await p.locator('textarea').count(), 0); await c.close();
     },
     async 'игры: каждая открывается, начинается, живёт на телефоне, ставит на паузу и выходит'() {
       const games = ids('js/games');

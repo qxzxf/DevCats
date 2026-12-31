@@ -80,7 +80,7 @@
   var bus, frozen = 0, told = 0;
   /* музыкальная шкатулка: основной тон, тихая октава и короткий звон железа */
   function bell(m, vol, at) {
-    var a = D.sound.audio(); if (!a) return;
+    var a = D.sound.audio(); if (!a) return; D.sound.loud();
     if (a.state === 'running') frozen = 0; else at = frozen++ * .08; // айфон пустит звук, только когда палец поднимут: сыграем по очереди
     if (!bus) { bus = a.createDynamicsCompressor(); bus.connect(a.destination); }
     var f = hz(m), n = a.currentTime + (at || 0) + .003;

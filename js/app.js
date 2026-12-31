@@ -202,8 +202,14 @@
   var ac, purrNode;
   function audio() {
     if (!mem.sound) return null;
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { return null; }
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(function () {}); } catch (e) { return null; }
     return ac;
+  }
+  /* айфон в беззвучном режиме глушит всё, кроме музыки, которую включили нарочно. Гирлянда как раз такая, а мяуканье пусть молчит */
+  var hush;
+  function loud() {
+    var s = navigator.audioSession; if (!s) return;
+    if (s.type !== 'playback') s.type = 'playback'; clearTimeout(hush); hush = setTimeout(function () { s.type = 'auto'; }, 4000);
   }
   function noiseSrc(a, sec) {
     var b = a.createBuffer(1, Math.ceil(a.sampleRate * sec), a.sampleRate), d = b.getChannelData(0);
@@ -435,10 +441,15 @@
     return base() + 'c/' + (lang === 'en' ? 'en/' : '') + id + '.html' + (c && c.c ? '#' + c.c : '');
   }
   function copy(s, ok) {
-    function fail() { toast(t('copyFail') + s, 7000); }
-    if (!navigator.clipboard) return fail();
-    navigator.clipboard.writeText(s).then(function () { toast(ok); }, fail);
+    function old() { // браузеры внутри соцсетей новый буфер не дают, а старую команду понимают
+      var a = document.createElement('textarea'), was = document.activeElement, r = false;
+      a.value = s; a.readOnly = true; a.style.cssText = 'position:fixed;left:0;top:0;opacity:0;font-size:16px'; (document.querySelector('dialog[open]') || document.body).appendChild(a);
+      a.select(); a.setSelectionRange(0, s.length); try { r = document.execCommand('copy'); } catch (e) {} a.remove(); if (was && was.focus) was.focus({ preventScroll: true });
+      if (r) toast(ok); else toast(t('copyFail') + s, 7000);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function () { toast(ok); }, old); else old();
   }
+  var INSIDE = /; wv\)|Barcelona|Instagram|FBA[NV]|FB_IAB/.test(navigator.userAgent); // открыли прямо в Threads, Instagram или Telegram: файл там не скачать
   function download(b, name) {
     var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); toast(t('saved'));
@@ -447,7 +458,8 @@
   function sendFile(b, name, txt, url) {
     var file = new File([b], name, { type: 'image/png' }), data = { files: [file], text: txt + ' ' + url };
     if (navigator.canShare && navigator.canShare(data) && matchMedia('(pointer:coarse)').matches)
-      return navigator.share(data).catch(function (e) { if (e && e.name !== 'AbortError') download(b, name); });
+      return navigator.share(data).catch(function (e) { if (e && e.name !== 'AbortError') { if (INSIDE) copy(txt + ' ' + url, t('copied')); else download(b, name); } });
+    if (INSIDE) { copy(txt + ' ' + url, t('copied')); return Promise.resolve(); }
     var acts = [[t('asLink'), function () { copy(txt + ' ' + url, t('copied')); }], [t('asFile'), function () { download(b, name); }]];
     if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) { download(b, name); toast(t('saved'), 6000, acts.slice(0, 1)); return Promise.resolve(); }
     return navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function () { toast(t('copiedPic'), 7000, acts); }, function () { download(b, name); toast(t('saved'), 6000, acts.slice(0, 1)); });
@@ -475,7 +487,7 @@
   /* ---------- меню и подгрузка ---------- */
   var V = {};                                   // отпечатки файлов, их вписывает tools/build.js
   var loaded = {};
-  function link(f) { return V[f] ? f + '?v=' + V[f] : f; }
+  function addr(f) { return V[f] ? f + '?v=' + V[f] : f; }
   /* файлы качаются все сразу, но скрипт запускается только после своих стилей: он сразу меряет экран */
   function load(files) {
     var css = [];
@@ -484,12 +496,12 @@
       loaded[f] = loaded[f] || new Promise(function (ok, no) {
         function put() {
           var e = document.createElement(sheet ? 'link' : 'script');
-          if (sheet) { e.rel = 'stylesheet'; e.href = link(f); } else { e.async = false; e.src = link(f); }
+          if (sheet) { e.rel = 'stylesheet'; e.href = addr(f); } else { e.async = false; e.src = addr(f); }
           e.onload = ok; e.onerror = function () { delete loaded[f]; e.remove(); no(f); };
           document.head.appendChild(e);
         }
         if (sheet || !css.length) return put();
-        var h = document.createElement('link'); h.rel = 'preload'; h.as = 'script'; h.href = link(f); document.head.appendChild(h);
+        var h = document.createElement('link'); h.rel = 'preload'; h.as = 'script'; h.href = addr(f); document.head.appendChild(h);
         Promise.all(css).then(put, function () { delete loaded[f]; no(f); });
       });
       if (sheet) css.push(loaded[f]);
@@ -499,7 +511,7 @@
   /* тихо положить файлы в кэш, чтобы потом открылось сразу. На совсем плохой сети и с экономией трафика не мешаем */
   function warm(files) {
     var c = navigator.connection; if (!ONLINE || c && (c.saveData || /2g/.test(c.effectiveType))) return;
-    files.forEach(function (f) { if (!loaded[f]) fetch(link(f), { priority: 'low' }).catch(function () {}); });
+    files.forEach(function (f) { if (!loaded[f]) fetch(addr(f), { priority: 'low' }).catch(function () {}); });
   }
   /* вкладку не закрывают неделями, а сайт за это время обновился. Узнаём об этом, когда к ней вернулись
      или когда что-то не загрузилось, и на следующем переходе перечитываем страницу целиком */
@@ -689,7 +701,7 @@
     mem: mem, save: save, lang: function () { return lang; }, t: t, L: L, esc: esc, plural: plural, reduced: reduced,
     hash: hash, rng: rng, shuffle: shuffle, day: dayNo, tomorrow: tomorrow, today: today, byId: byId, text: text, prop: prop, saw: sawPhrase,
     plain: PLAIN, defaultCoat: defaultCoat, rollCoat: rollCoat, setCat: setCat, showCat: function (id) { showCat(byId(id), defaultCoat(id)); }, next: next, catEl: catEl, say: say, bubble: bubble, lookAt: lookAt, buzz: buzz,
-    sound: { on: function () { return !!mem.sound; }, audio: audio, noise: noise, tone: tone, click: click, chirp: chirp },
+    sound: { on: function () { return !!mem.sound; }, audio: audio, loud: loud, noise: noise, tone: tone, click: click, chirp: chirp },
     view: view, room: room, setMode: setMode, setHash: setHash, path: path, status: status, phrase: phrase, message: message, bar: bar,
     mode: function () { return mode; }, define: define, go: go, ticket: function () { return going; }, warm: warm, load: load, on: on, emit: emit,
     /* fn выполнится при уходе из режима; keys(fn): fn(e) → true, если клавиша обработана */
