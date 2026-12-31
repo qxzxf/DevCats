@@ -110,6 +110,9 @@ async function newYear(browser) {
     }
   }));
   fs.writeFileSync(path.join(ROOT, 'c/ny.png'), await sharp(await newYear(browser)).resize(1200, 630).png({ palette: true, colours: 256, dither: .6, effort: 8 }).toBuffer());
+  // значок для домашнего экрана: морда с вкладки на синем экране
+  const face = fs.readFileSync(path.join(ROOT, 'favicon.svg'), 'utf8').replace(/viewBox="[^"]*">/, 'viewBox="-92 -95 184 184"><path d="M-92 -95h184v184h-184z" fill="#0000a8"/>');
+  fs.writeFileSync(path.join(ROOT, 'icon.png'), await sharp(Buffer.from(face), { density: 288 }).resize(180, 180).png({ palette: true, effort: 8 }).toBuffer());
   await browser.close();
   console.log(`${jobs.length} страниц, ${n} картинок, ${(bytes / 1e6).toFixed(1)} МБ`);
 })();

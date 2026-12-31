@@ -164,10 +164,13 @@
     bubble(answer()); chirp();
   });
   var pokes = 0, pokeT, lastSaid = '';
+  var UA = navigator.userAgent, INSIDE = /; wv\)|Barcelona|Instagram|FBA[NV]|FB_IAB/.test(UA); // открыли прямо в Threads, Instagram или Telegram: файл там не скачать
+  var AGENT = INSIDE ? 'inside' : /Firefox|FxiOS/.test(UA) ? 'firefox' : /Version\/.+Safari/.test(UA) && !/Chrom|CriOS|Android/.test(UA) ? 'safari' : '';
   function answer() {
     var d = new Date(), h = d.getHours(), a = C.CATSAYS.any.slice();
     clearTimeout(pokeT); pokeT = setTimeout(function () { pokes = 0; }, 6000);
-    if (++pokes > 4) a = C.CATSAYS.poke;
+    if (++pokes === 2 && AGENT) { var own = C.CATSAYS[AGENT]; AGENT = ''; return lastSaid = L(own); } // один раз за заход узнаёт браузер
+    if (pokes > 4) a = C.CATSAYS.poke;
     else { if (d.getDay() === 5) a = a.concat(C.CATSAYS.friday); if (d.getDay() % 6 === 0) a = a.concat(C.CATSAYS.weekend); if (h >= 23 || h < 6) a = a.concat(C.CATSAYS.night); if (h > 11 && h < 15) a = a.concat(C.CATSAYS.lunch); }
     a = a.map(L).filter(function (x) { return x !== lastSaid; });
     return lastSaid = a[Math.floor(Math.random() * a.length)];
@@ -273,7 +276,7 @@
   /* ---------- экран и режимы ---------- */
   var view = $('view'), mode = '', cur = null, typing, tick, bye = null, keyFn = null, stayFn = null, up = '';
   function status(l, r) { $('statL').innerHTML = l || ''; $('statR').textContent = r || ''; $('statR').disabled = mode !== 'cat'; }
-  function path(s) { $('path').textContent = s; }
+  function path(s) { var e = $('path'); e.textContent = s; if (e.scrollWidth > e.clientWidth + 1) e.textContent = s.replace(/^C:\\DEVCATS\\/, ''); } // на узком экране папку опускаем, имя важнее
   function seenText() {
     var k = C.TOPICS[mem.topic]; if (!k) return t('seen', { n: mem.seen.length, m: PH.length });
     return t('topicOn', { t: L(k.name), n: k.ids.filter(function (id) { return mem.seen.indexOf(id) >= 0; }).length, m: k.ids.length });
@@ -460,10 +463,9 @@
     }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function () { toast(ok); }, old); else old();
   }
-  var INSIDE = /; wv\)|Barcelona|Instagram|FBA[NV]|FB_IAB/.test(navigator.userAgent); // открыли прямо в Threads, Instagram или Telegram: файл там не скачать
   function download(b, name) {
     var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); toast(t('saved'));
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); /* Сафари сначала спрашивает разрешение */ toast(t('saved'));
   }
   /* телефон: системное окно. Компьютер: картинка в буфере, осталось вставить в чат */
   function sendFile(b, name, txt, url) {
@@ -477,7 +479,7 @@
   }
   function share() {
     var c = current(); if (!c) { if (!cur) return; c = { id: cur.p.id, c: cur.coat }; }
-    var p = byId(c.id), url = link(), img = c.f && view.querySelector('.live img');
+    var p = byId(c.id), url = link(), img = c.f && view.querySelector('.lv img');
     if (c.f) url = base() + 'c/' + (lang === 'en' ? 'en/' : '') + 'live-' + c.f + '.html#' + c.id;
     (img ? Card.photo(img, text(p), live.credit) : Card.scene({ pose: p.pose, coat: c.c, text: text(p), prop: prop(p), acc: Season.on ? 'santa' : '' }))
       .then(Card.blob).then(function (b) { return sendFile(b, 'devcats-' + p.id + '.png', t('shareText') + ':', url); }).catch(function () { copy(url, t('copied')); });
@@ -662,6 +664,10 @@
     napT = setTimeout(function () { if (mode !== 'play') { away = Date.now(); room.classList.add('nap'); } }, 18e4);
     idleT = setTimeout(function () { if (mode === 'cat' && shown.pose !== 'missing' && !document.hidden) { napping = true; drawCat('sleep', shown.coat); } }, 50000);
   }
+  // перевернули телефон: кот съезжает и возмущается, один раз за заход
+  var spun = !matchMedia('(pointer:coarse)').matches, tilt = matchMedia('(orientation:portrait)');
+  if (tilt.addEventListener) tilt.addEventListener('change', function () { if (spun || mode !== 'cat') return; spun = true; setTimeout(function () { if (mode !== 'cat') return; restoreCat(true); bubble(t('turned'), 3600); chirp(); }, 500); });
+  document.addEventListener('touchstart', function () {}, { passive: true }); // айфон показывает нажатие, только если страница слушает касания
   document.addEventListener('pointermove', function (e) { lookAt(e.clientX, e.clientY); idle(); if (laser) laserMove(mx, my); }, { passive: true });
   document.addEventListener('pointerdown', function (e) { lookAt(e.clientX, e.clientY); idle(); }, { passive: true });
   document.addEventListener('visibilitychange', function () { document.title = document.hidden ? (lang === 'ru' ? 'Кот всё видит' : 'The cat can see you') : t('title'); });

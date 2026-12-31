@@ -6,7 +6,7 @@
 .cs-cat svg { width: 100%; height: clamp(56px, 13dvh, 128px); background: #a8d0ca; flex: none; }
 .cs-cat span { color: #b8c8ff; padding: 0 8px 8px; } .cs-cat b { font: inherit; display: block; background: var(--vga-cyan); color: #000; text-align: center; padding: 2px; margin: 0 -8px 7px; } .cs-cat i { font-style: normal; color: #fff; display: block; margin-bottom: 5px; }
 :where(.tiny) .cs-cat svg { height: 72px; } .cs-cat s { text-decoration: none; } .dry .cs-cat s { display: none; }
-.cs-cat:hover:not(:disabled) { border-color: #fff; } .cs-cat[aria-checked=true] { border-color: var(--vga-yellow); background: #0000d8; } .cs-cat[aria-checked=true] b { background: var(--vga-yellow); }
+@media (hover: hover) { .cs-cat:hover:not(:disabled) { border-color: #fff; } } .cs-cat[aria-checked=true] { border-color: var(--vga-yellow); background: #0000d8; } .cs-cat[aria-checked=true] b { background: var(--vga-yellow); }
 .cs-cat.no { cursor: default; } .cs-cat.no > * { opacity: .42; } .cs-cat.liar { border-color: #fc5454; } .cs-cat.liar i { color: #ff9c9c; }
 .cs-foot { position: relative; } .more .cs-foot::before { content: '▼'; position: absolute; right: 16px; bottom: 100%; width: 24px; height: 22px; line-height: 22px; text-align: center; background: var(--vga-yellow); color: #000; pointer-events: none; }
 .cs-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 24px 16px 16px; min-height: 62px; } .cs-msg { margin: 0; line-height: 18px; color: #ff9c9c; }

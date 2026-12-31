@@ -60,7 +60,7 @@
     return (cv ? Promise.resolve(cv) : paint(document.createElement('canvas'), o)).then(Card.blob).then(function (b) {
       var f = friend != null && o.kind === 'exam' && o.n, s = o.kind === 'gh' ? t('shareText') : f ? t(o.n > friend ? 'shareWon' : o.n < friend ? 'shareLost' : 'shareTie', { n: o.n, f: friend }) : t('shareExam', { n: o.n });
       return D.sendFile(b, 'devcats-passport.png', s, D.base() + (o.kind === 'gh' ? '#github' : 'c/' + (ru() ? '' : 'en/') + 'exam.html#' + o.n));
-    });
+    }).catch(function () { D.copy(D.base() + (o.kind === 'gh' ? '#github' : '#pass'), t('copied')); });
   }
   $('passShare').addEventListener('click', function () { D.sound.click(); sharePass(pass, $('passCanvas')); });
   $('passHall').addEventListener('click', function () { var b = this; b.disabled = true; join().then(function () { dlg.close(); D.go('hall'); }, hallFail).then(function () { b.disabled = false; }); });

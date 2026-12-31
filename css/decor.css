@@ -42,7 +42,7 @@
 @keyframes dc-note { to { transform: translate(-50%, -190%); opacity: 0; } }
 
 .dc-box { position: absolute; top: 3px; height: 34px; display: flex; align-items: center; justify-content: center; gap: 2px; background: #4c5563; color: #fffdf4; border: 3px solid var(--ink); border-radius: 7px; box-shadow: inset 0 -5px 0 #343b47; padding: 0 0 4px; font-size: 18px; line-height: 1; }
-.dc-box::before { content: ''; position: absolute; inset: -6px -5px -10px; } .dc-gar.under .dc-box { pointer-events: auto; } .dc-gar.under .dc-box::before { inset: -5px -5px -12px; } .dc-box svg { width: 17px; height: 17px; } .dc-box:hover { background: #5b6575; } .dc-box:active { transform: translateY(2px); }
+.dc-box::before { content: ''; position: absolute; inset: -6px -5px -10px; } .dc-gar.under .dc-box { pointer-events: auto; } .dc-gar.under .dc-box::before { inset: -5px -5px -12px; } .dc-box svg { width: 17px; height: 17px; } @media (hover: hover) { .dc-box:hover { background: #5b6575; } } .dc-box:active { transform: translateY(2px); }
 .dc-box.sm { height: 30px; font-size: 16px; gap: 0; } .dc-box.sm svg { width: 15px; height: 15px; }
 
 .cat.dc-bob .head { animation: dc-bob var(--beat, 600ms) ease-in-out infinite alternate; }
@@ -75,7 +75,7 @@
 .dc-tree > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .dc-tree svg { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .dc-tree > svg path { stroke-width: 9.5; } .dc-tree > svg path:nth-child(2) { stroke: #2f9b4c; stroke-width: 4; } .dc-tree > svg circle { r: 4.5px; fill: #ffd12e; stroke: var(--ink); stroke-width: 3; }
 .dc-toy { position: absolute; width: calc(36px * var(--s)); height: calc(36px * var(--s)); margin: calc(-18px * var(--s)) 0 0 calc(-18px * var(--s)); pointer-events: auto; cursor: pointer; border-radius: 9px; }
-.dc-toy::before { content: ''; position: absolute; inset: calc(-2px * var(--s)); } .dc-toy svg { width: 100%; height: 100%; overflow: visible; transform-origin: 50% 0; transition: transform .15s; } .dc-toy:hover svg { transform: rotate(-7deg) scale(1.08); }
+.dc-toy::before { content: ''; position: absolute; inset: calc(-2px * var(--s)); } .dc-toy svg { width: 100%; height: 100%; overflow: visible; transform-origin: 50% 0; transition: transform .15s; } @media (hover: hover) { .dc-toy:hover svg { transform: rotate(-7deg) scale(1.08); } }
 .dc-toy text { font: 700 12.5px PTN, sans-serif; fill: var(--ink); stroke: none; }
 .dc-toy.disk { width: calc(46px * var(--s)); height: calc(46px * var(--s)); margin: calc(-23px * var(--s)) 0 0 calc(-23px * var(--s)); } .dc-toy.disk svg { transform-origin: 50% 100%; } .dc-toy.dud { display: none; } .dc-tree.fixed .dc-toy.dud { display: block; }
 .dc-tree.clean .star svg > rect:first-child { animation: dc-star 1s steps(1) infinite; } @keyframes dc-star { 50% { fill: #fffdf4; } }

@@ -17,10 +17,10 @@
 .lamps path { stroke: var(--vga-cyan); stroke-width: 2; fill: none; } .lamps .c { fill: var(--vga-cyan); } .lamps .g { fill: #000080; } .lamps .x { display: none; }
 .lamps .on .g { fill: var(--k); stroke: #fff; } .lamps .on svg { filter: drop-shadow(0 0 7px var(--k)); } .lamps .bad .g { fill: #3c3c50; stroke: #a8a8a8; } .lamps .bad .x { display: block; stroke: #ff9c9c; }
 .lamps button:nth-child(1) { --k: #ff5b45; } .lamps button:nth-child(2) { --k: #ffe14a; } .lamps button:nth-child(3) { --k: #55e060; } .lamps button:nth-child(4) { --k: #5cc0ff; } .lamps button:nth-child(5) { --k: #ff9d3a; }
-.lamps .now .c { fill: #fff; stroke: #fff; } .lamps button:hover svg { transform: rotate(7deg); }
+.lamps .now .c { fill: #fff; stroke: #fff; } @media (hover: hover) { .lamps button:hover svg { transform: rotate(7deg); } }
 .lamps .pop svg { animation: lamp 1.100s .35s ease-out both; } .lamps .pop .g { animation: lampg .5s .55s steps(5) both; }
 @keyframes lamp { 0% { transform: none; } 20% { transform: rotate(16deg); } 45% { transform: rotate(-11deg); } 70% { transform: rotate(6deg); } 100% { transform: none; } } @keyframes lampg { 0%, 40%, 80% { fill: #000080; } }
-.gcard:hover { border-color: var(--vga-yellow); background: #0000d0; }
+@media (hover: hover) { .gcard:hover { border-color: var(--vga-yellow); background: #0000d0; } }
 .gpic { display: block; aspect-ratio: 8 / 5; background: #000; overflow: hidden; flex: none; } .gpic svg { display: block; width: 100%; height: 100%; }
 
 .gintro { flex: 1; min-height: 0; overflow: auto; display: flex; gap: 28px; align-items: center; justify-content: safe center; padding: 26px 24px 18px; }
@@ -48,8 +48,8 @@
 .ct-find input { font: inherit; font-size: 24px; width: 100%; max-width: 620px; background: #000; color: var(--vga-yellow); border: 2px solid var(--vga-aqua); padding: 8px 10px; border-radius: 0; margin: 0 0 14px; appearance: none; } .ct-find input::placeholder { color: #8a8ab8; }
 .ct-topics { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 10px; }
 .ct-topics button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 8px; text-align: left; border: 2px solid var(--vga-cyan); padding: 4px 10px; position: relative; } .ct-topics b { font: inherit; flex: 1; } .ct-topics span { color: var(--vga-aqua); } .ct-topics i { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--vga-aqua); }
-.ct-topics button:hover { background: #0000d0; border-color: var(--vga-yellow); } .ct-topics [aria-pressed=true] { background: var(--vga-yellow); color: #000; border-color: var(--vga-yellow); } .ct-topics [aria-pressed=true] span { color: #000; }
-.ct-list { list-style: none; margin: 0; padding: 0; } .ct-list button { width: 100%; text-align: left; padding: 9px 10px; line-height: 18px; border-top: 2px solid #0000d8; } .ct-list button:hover { background: var(--vga-cyan); color: #000; }
+@media (hover: hover) { .ct-topics button:hover { background: #0000d0; border-color: var(--vga-yellow); } } .ct-topics [aria-pressed=true] { background: var(--vga-yellow); color: #000; border-color: var(--vga-yellow); } .ct-topics [aria-pressed=true] span { color: #000; }
+.ct-list { list-style: none; margin: 0; padding: 0; } .ct-list button { width: 100%; text-align: left; padding: 9px 10px; line-height: 18px; border-top: 2px solid #0000d8; } @media (hover: hover) { .ct-list button:hover { background: var(--vga-cyan); color: #000; } }
 
 @media (max-width: 900px) and (min-height: 481px), (max-width: 760px) { .gres.two { display: block; } }
 /* телефон: строки пониже, чтобы все игры помещались в пару экранов. О чём игра, скажет она сама */

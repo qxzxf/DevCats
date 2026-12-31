@@ -10,12 +10,20 @@
       return document.fonts.load(f, 'Аa№').catch(function () {});
     }));
   }
+  /* шрифт сайта внутрь картинки не попадает, а запасной шире: табличка «Не открывать» вылезла бы за коробку. Меряем обоими и сжимаем надпись на разницу */
+  function sized(svg) {
+    var g = canvas(1, 1).getContext('2d');
+    return svg.replace(/<text x="([\d.-]+)"[^>]*font-size="([\d.]+)"[^>]*>([^<]+)<\/text>/g, function (m, x, px, s) {
+      function w(font) { g.font = '700 ' + px + 'px ' + font; return g.measureText(s.replace(/&#(\d+);/g, function (e, n) { return String.fromCharCode(n); })).width; }
+      var k = w('PTN') / w("'PT Sans Narrow','Arial Narrow',sans-serif"); return k < .98 ? '<g transform="translate(' + x + ' 0) scale(' + k.toFixed(3) + ' 1) translate(-' + x + ' 0)">' + m + '</g>' : m;
+    });
+  }
   function catImage(pose, coat, prop, acc) {
     return new Promise(function (ok, no) {
       var i = new Image();
       i.onload = function () { ok(i); };
       i.onerror = no;
-      i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Cat.svg(pose, coat, prop, acc));
+      i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sized(Cat.svg(pose, coat, prop, acc)));
     });
   }
   function rr(g, x, y, w, h, r, fill, lw) {

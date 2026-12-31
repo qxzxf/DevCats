@@ -23,7 +23,7 @@
 .pcard .acts { display: flex; margin-top: auto; border-top: 2px solid #a9cdb8; }
 .pcard .acts > * { flex: 1; min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 18px; color: #7b2433; }
 .pcard .acts i { font-style: normal; } .pcard .acts > * + * { border-left: 2px solid #a9cdb8; color: #1b5f8a; }
-.pcard .acts button:hover:not(:disabled) { background: #fff; } .pcard .acts button:active:not(:disabled) { transform: scale(.94); } .pcard .acts button:disabled { opacity: .55; cursor: default; }
+@media (hover: hover) { .pcard .acts button:hover:not(:disabled) { background: #fff; } } .pcard .acts button:active:not(:disabled) { transform: scale(.94); } .pcard .acts button:disabled { opacity: .55; cursor: default; }
 .pcard .acts :focus-visible { outline-color: #0000a8; }
 .fish { width: 27px; height: 15px; }
 .mine { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; border: 2px solid var(--vga-cyan); padding: 8px 12px 8px 8px; }
@@ -33,9 +33,9 @@
 
 /* страница паспорта */
 .ps { display: grid; grid-template: auto 1fr / auto minmax(0, 560px); gap: 0 32px; justify-content: center; align-content: safe center; }
-.ps-card { grid-row: 1 / 3; align-self: center; } .ps-card canvas { display: block; height: min(38dvh, 460px); width: auto; border: 4px solid var(--ink); border-radius: 8px; transform: rotate(-2.5deg); transition: transform .12s; } .ps-card:hover canvas { transform: rotate(0) scale(1.03); }
+.ps-card { grid-row: 1 / 3; align-self: center; } .ps-card canvas { display: block; height: min(38dvh, 460px); width: auto; border: 4px solid var(--ink); border-radius: 8px; transform: rotate(-2.5deg); transition: transform .12s; } @media (hover: hover) { .ps-card:hover canvas { transform: rotate(0) scale(1.03); } }
 .ps-rows { list-style: none; margin: 0; padding: 0; align-self: start; } .ps-rows button { width: 100%; display: flex; gap: 14px; align-items: center; text-align: left; min-height: 40px; padding: 4px 10px 4px 0; border-top: 2px solid var(--vga-cyan); line-height: 17px; } .ps-rows li:last-child button { border-bottom: 2px solid var(--vga-cyan); }
-.ps-rows b { font: inherit; color: var(--vga-yellow); flex: 0 0 82px; padding-left: 8px; } .ps-rows span { flex: 1; } .ps-rows button::after { content: '►'; color: var(--vga-aqua); } .ps-rows button:hover { background: var(--vga-cyan); color: #000; } .ps-rows button:hover b, .ps-rows button:hover::after { color: #000; } .ps-rows .go { background: var(--vga-yellow); color: #000; } .ps-rows .go b, .ps-rows .go::after { color: #000; }
+.ps-rows b { font: inherit; color: var(--vga-yellow); flex: 0 0 82px; padding-left: 8px; } .ps-rows span { flex: 1; } .ps-rows button::after { content: '►'; color: var(--vga-aqua); } @media (hover: hover) { .ps-rows button:hover { background: var(--vga-cyan); color: #000; } } @media (hover: hover) { .ps-rows button:hover b, .ps-rows button:hover::after { color: #000; } } .ps-rows .go { background: var(--vga-yellow); color: #000; } .ps-rows .go b, .ps-rows .go::after { color: #000; }
 .mine.out { justify-content: space-between; padding: 10px 18px 14px 12px; } .mine.out .dos { padding: 9px 14px; } .mine.out p + p { max-width: 60ch; }
 .pcard .vs { font-size: 16px; padding: 0 4px 7px; color: #2a4fb5; } .pcard .rk:not(:has(+ .acts)) { padding-bottom: 2px; }
 

@@ -38,6 +38,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body:has(dialog[open]) .view { scrollbar-width: none; }
 body { background: var(--wall); color: var(--ink); font: 17px/1.3 PTN, 'Arial Narrow', sans-serif; overflow: hidden; -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 4px solid #0000a8; outline-offset: 3px; } .night :focus-visible, dialog :focus-visible { outline-color: #ffd12e; }
@@ -68,7 +70,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 .badge { font-weight: 700; font-size: 19px; }
 .knob { min-width: 40px; height: 26px; padding: 0 7px; border: 3px solid var(--ink); border-radius: 7px; background: var(--plastic-light); box-shadow: 0 3px 0 var(--ink); font-weight: 700; font-size: 16px; line-height: 1; position: relative; display: grid; place-items: center; }
 .knob::before { content: ''; position: absolute; inset: -10px -7px; }
-.knob:hover, .power:hover { background: #fffaf0; }
+@media (hover: hover) { .knob:hover, .power:hover { background: #fffaf0; } }
 .knob:active { transform: translateY(3px); box-shadow: none; }
 .knob svg { width: 18px; height: 18px; }
 .k-sound .on, .k-sound[aria-pressed=true] .off { display: none; } .k-sound[aria-pressed=true] .on { display: inline; }
@@ -132,14 +134,14 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 .off .screen { cursor: pointer; }
 .status { display: flex; justify-content: space-between; gap: 16px; padding: 5px 10px; border-top: 2px solid var(--vga-aqua); color: var(--vga-aqua); white-space: nowrap; overflow: hidden; }
 .status .rare { color: var(--vga-yellow); }
-#statR { position: relative; white-space: nowrap; } #statR:disabled { cursor: default; } #statR:not(:disabled) { text-decoration: underline; text-decoration-color: var(--vga-cyan); text-underline-offset: 3px; } #statR:not(:disabled):hover { color: var(--vga-yellow); } #statR:not(:disabled)::before { content: ''; position: absolute; inset: -14px -10px -8px -20px; }
+#statR { position: relative; white-space: nowrap; } #statR:disabled { cursor: default; } #statR:not(:disabled) { text-decoration: underline; text-decoration-color: var(--vga-cyan); text-underline-offset: 3px; } @media (hover: hover) { #statR:not(:disabled):hover { color: var(--vga-yellow); } } #statR:not(:disabled)::before { content: ''; position: absolute; inset: -14px -10px -8px -20px; }
 .fbar { display: flex; flex: none; background: #000; gap: 0; }
 .fbar button { flex: 1; min-height: 34px; display: flex; align-items: center; color: #fff; text-align: left; }
 .fbar button b { font-weight: 400; padding: 0 1px 0 5px; }
 .fbar button span { flex: 1; background: var(--vga-cyan); color: #000; padding: 3px 3px; overflow: hidden; white-space: nowrap; }
 .fbar button[aria-current] span { background: var(--vga-yellow); }
 .fbar button[data-new] span::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 6px; background: #a80000; vertical-align: 2px; }
-.fbar button:hover span { background: #fff; }
+@media (hover: hover) { .fbar button:hover span { background: #fff; } }
 .fbar :focus-visible, .view :focus-visible { outline: 2px solid var(--vga-yellow); outline-offset: -2px; } .view [tabindex='-1']:focus { outline: none; }
 .view .dos:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } .fbar button:focus-visible :is(b, span) { background: #fff; color: #000; }
 
@@ -154,9 +156,9 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 .scroll h2, .center h2 { font: inherit; font-size: 32px; line-height: 32px; margin: 0 0 10px; color: var(--vga-yellow); text-wrap: balance; }
 .scroll p, .center p { margin: 0 0 14px; line-height: 20px; max-width: 64ch; }
 .dos { background: #a8a8a8; color: #000; padding: 9px 14px; line-height: 16px; box-shadow: 8px 8px 0 #0008; white-space: nowrap; }
-.dos:hover { background: var(--vga-aqua); }
+@media (hover: hover) { .dos:hover { background: var(--vga-aqua); } }
 .dos:active { transform: translate(4px, 4px); box-shadow: 4px 4px 0 #0008; }
-.dos.go { background: var(--vga-yellow); } .dos.go:hover { background: #fff; } .dos.sure { background: #a80000; color: #fff; padding-inline: 10px; } .dos:disabled { opacity: .55; cursor: default; }
+.dos.go { background: var(--vga-yellow); } @media (hover: hover) { .dos.go:hover { background: #fff; } } .dos.sure { background: #a80000; color: #fff; padding-inline: 10px; } .dos:disabled { opacity: .55; cursor: default; }
 .dos.plain { background: none; color: var(--vga-aqua); box-shadow: none; padding-inline: 6px; }
 /* виден, только если скрипты не приехали: проявляется сам, без них */
 .late { margin: auto; padding: 0 24px; color: inherit; text-align: center; text-wrap: balance; visibility: hidden; animation: late .01s 8s forwards; } .late span { display: block; margin-top: 10px; }
@@ -165,10 +167,10 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }
 .wall li { border: 2px solid var(--vga-cyan); display: flex; flex-direction: column; }
 .wall .open { display: block; width: 100%; color: #fff; padding: 4px 8px 8px; line-height: 17px; text-align: center; flex: 1; }
-.wall .open:hover { background: var(--vga-cyan); color: #000; }
+@media (hover: hover) { .wall .open:hover { background: var(--vga-cyan); color: #000; } }
 .wall svg, .wall img { width: 100%; height: 118px; object-fit: contain; display: block; }
 .wall .rm { color: var(--vga-aqua); padding: 9px; border-top: 2px solid var(--vga-cyan); }
-.wall .rm:hover { background: #a80000; color: #fff; }
+@media (hover: hover) { .wall .rm:hover { background: #a80000; color: #fff; } }
 
 .scroll h2:not(:first-child) { margin-top: 22px; }
 .crawler { position: absolute; z-index: 5; left: 0; width: 56px; height: 44px; animation: crawl 9s linear forwards; }
@@ -188,11 +190,11 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 .keyboard { position: relative; display: flex; gap: 9px; padding: 12px 14px 18px; background: var(--plastic); border: var(--line) solid var(--ink); border-radius: 16px; box-shadow: inset 0 -7px 0 var(--plastic-dark), inset 0 4px 0 var(--plastic-light); width: min(var(--mw), 100%); }
 .key { --cap: #f3ecd8; --side: #b3a67f; position: relative; min-height: 58px; padding: 2px 15px 8px; border: 3px solid var(--ink); border-radius: 10px; background: var(--cap); box-shadow: inset 0 -9px 0 var(--side); font-size: 19px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; transition: transform .06s, box-shadow .06s; }
 .key svg { width: 21px; height: 21px; flex: none; }
-.key:hover { --cap: #fffaf0; }
+@media (hover: hover) { .key:hover { --cap: #fffaf0; } }
 .key:active, .key.down { transform: translateY(5px); box-shadow: inset 0 -3px 0 var(--side); padding-bottom: 3px; }
 .k-space { flex: 1; font-size: 23px; }
 .k-hit { --cap: #e4502f; --side: #9c2c17; color: #fff; }
-.k-hit:hover { --cap: #f06343; }
+@media (hover: hover) { .k-hit:hover { --cap: #f06343; } }
 .k-hit[aria-pressed=true] { --cap: #ffd12e; --side: #b98a08; color: var(--ink); }
 .night .key { filter: brightness(.86); }
 .duck { position: absolute; left: max(14px, calc(50% - var(--mw) / 2 - 160px)); bottom: 48px; width: 96px; }
@@ -200,7 +202,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 
 /* ---------- стена ---------- */
 .calendar { position: absolute; z-index: 1; left: calc((100% - var(--mw)) / 4 - 58px); top: 13%; width: 116px; background: #fffdf4; border: var(--line) solid var(--ink); border-top-width: 18px; display: flex; flex-direction: column; text-align: center; padding: 6px 4px 8px; line-height: 1.1; }
-.calendar:hover { transform: rotate(-3deg); transform-origin: 50% 0; }
+@media (hover: hover) { .calendar:hover { transform: rotate(-3deg); transform-origin: 50% 0; } }
 .cal-month { order: -1; font-size: 18px; } .cal-day { font-size: 66px; font-weight: 700; line-height: .95; } .cal-week { font-size: 17px; }
 .calendar.red .cal-day, .calendar.red .cal-week { color: #d0342c; }
 .switch { position: absolute; z-index: 1; right: calc((100% - var(--mw)) / 4 - 32px); top: 40%; width: 64px; height: 92px; background: #fbf8ee; border: var(--line) solid var(--ink); border-radius: 9px; }
@@ -210,7 +212,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 .pin::before { content: ''; position: absolute; z-index: 1; top: -8px; left: 50%; width: 15px; height: 15px; border-radius: 50%; margin-left: -8px; background: #e4502f; border: 3px solid var(--ink); }
 .pin svg, .pin img { width: 100%; height: 88px; object-fit: cover; display: block; background: #a9d2cd; margin-bottom: 5px; }
 .pin span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.pin:hover { z-index: 3; transform: rotate(0) scale(1.12); }
+@media (hover: hover) { .pin:hover { z-index: 3; transform: rotate(0) scale(1.12); } }
 
 .toast { position: fixed; z-index: 20; left: 0; right: 0; margin: auto; width: max-content; bottom: calc(var(--desk) + 14px); transform: translateY(20px); background: var(--ink); color: #fff; font-size: 19px; padding: 10px 18px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; max-width: 92vw; overflow-wrap: anywhere; text-align: center; }
 .toast.on { opacity: 1; transform: none; }
@@ -233,7 +235,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
   .pins, .duck, .laser { display: none; }
   .calendar { left: 18px; top: 24px; transform: scale(.74); transform-origin: 0 0; }
   .switch { right: 18px; top: 24px; transform: scale(.74); transform-origin: 100% 0; }
-  .calendar:hover { transform: scale(.74) rotate(-3deg); transform-origin: 0 0; }
+  @media (hover: hover) { .calendar:hover { transform: scale(.74) rotate(-3deg); transform-origin: 0 0; } }
 }
 @media (max-width: 1500px) {
   [data-focus] .calendar { left: 14px; top: 14px; transform: scale(.62); transform-origin: 0 0; }
@@ -258,7 +260,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
   .status { font-size: 14px; padding-inline: 6px; }
   .scroll { padding-inline: 10px; }
   .scroll h2, .center h2 { font-size: 24px; line-height: 26px; }
-  .calendar { left: 10px; top: 10px; transform: scale(.5); } .calendar:hover { transform: scale(.5); }
+  .calendar { left: 10px; top: 10px; transform: scale(.5); } @media (hover: hover) { .calendar:hover { transform: scale(.5); } }
   .switch { right: 10px; top: 10px; transform: scale(.6); }
   .keyboard { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 9px 9px 14px; }
   .key { padding: 0 6px 8px; min-width: 0; font-size: 17px; min-height: 56px; }
@@ -315,6 +317,13 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
   [data-focus] .fbar button { min-height: 32px; } [data-focus] .fbar button span { padding-block: 8px; }
 }
 @media (max-height: 340px) and (min-width: 481px) { .scroll h2, .center h2 { font-size: 16px; line-height: 18px; margin-bottom: 4px; } .scroll p, .center p { line-height: 17px; margin-bottom: 6px; } .ghform { margin: 0 0 6px; } }
+/* чёлка боком: монитор и клавиши отходят от края */
+@media (max-height: 480px) and (min-width: 481px) { .stage, [data-focus] .stage, .desk { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); } }
+/* на телефоне наведения нет, зато видно, что нажал */
+@media (hover: none) {
+  .fbar button:active span { background: #fff; } :is(.ps-rows button, .ct-list button, .wall .open):active { background: var(--vga-cyan); color: #000; }
+  :is(.gcard, .qz-list button, .qz-lv li button, .qz-a button:not(:disabled), .cs-cat:not(:disabled), .ct-topics button):active { border-color: var(--vga-yellow); background: #0000d0; }
+}
 /* увеличили до 400% или повернули совсем маленький телефон: комната не ужимается, а листается */
 @media (max-height: 299px) { body { overflow-y: auto; } }
 @media (max-height: 299px) and (max-width: 480px) { .room { height: 520px; } }

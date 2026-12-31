@@ -10,7 +10,7 @@
 .sn-vent b { position: absolute; inset: 0; display: block; padding: var(--ft); background: var(--fr); border: var(--line) solid var(--ink); transform-origin: 0 50%; transition: transform .38s cubic-bezier(.3, 1.35, .5, 1); animation: sn-knock 6.5s -4.4s 4; }
 .sn-vent s { display: block; width: 100%; height: 100%; border: 2.5px solid var(--ink); background: linear-gradient(118deg, #fff0 0 18%, #ffffffa0 18.4% 34%, #fff0 34.4% 42%, #ffffff70 42.4% 50%, #fff0 50.4%), #bcd3e866; }
 .sn-vent b::after { content: ''; position: absolute; right: 1px; top: calc(50% - 8px); width: 7px; height: 16px; border-radius: 3px; background: #e4b84a; border: 2px solid var(--ink); }
-.sn-vent:hover b { transform: perspective(300px) rotateY(-11deg); animation: none; }
+@media (hover: hover) { .sn-vent:hover b { transform: perspective(300px) rotateY(-11deg); animation: none; } }
 .sn-vent[aria-pressed=true] b { transform: perspective(300px) rotateY(-66deg); animation: none; }
 @keyframes sn-knock { 0%, 90%, 100% { transform: none; } 91.5% { transform: perspective(300px) rotateY(-9deg); } 93% { transform: none; } 94.5% { transform: perspective(300px) rotateY(-13deg); } 97% { transform: none; } }
 
@@ -21,9 +21,9 @@
 .sn-pad { position: absolute; z-index: -2; cursor: grab; } .sn.live .sn-pad { pointer-events: auto; }
 .sn-tag { position: absolute; z-index: -1; pointer-events: auto; transform: translateX(-50%) rotate(-1.2deg); display: flex; align-items: center; gap: 7px; padding: 3px 9px 4px; background: #fffdf4; border: 3px solid var(--ink); font: 700 17px/1.05 PTN, sans-serif; white-space: nowrap; }
 .sn-tag::before { content: ''; position: absolute; inset: -1px -4px -12px; } .sn-tag svg { width: 15px; height: 17px; flex: none; }
-.sn-tag:hover { background: #ffe76a; } .sn-tag.pop { animation: sn-pop .4s cubic-bezier(.3, 1.6, .5, 1); }
+@media (hover: hover) { .sn-tag:hover { background: #ffe76a; } } .sn-tag.pop { animation: sn-pop .4s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes sn-pop { from { transform: translateX(-50%) rotate(9deg) scale(.4); } }
-.sn-own { background: #ffe76a; transform: translateX(-50%) rotate(1deg); } .sn-own:hover { background: #fffdf4; }
+.sn-own { background: #ffe76a; transform: translateX(-50%) rotate(1deg); } @media (hover: hover) { .sn-own:hover { background: #fffdf4; } }
 .sn-do { position: absolute; pointer-events: auto; padding: 8px 14px; background: #fffdf4; border: 3px solid var(--ink); font: 700 17px/1.1 PTN, sans-serif; white-space: nowrap; transform: translateX(-50%); }
 .sn-do:not(:focus-visible) { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; padding: 0; pointer-events: none; }
 .sn-says { z-index: 1; width: max-content; }

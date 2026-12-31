@@ -34,7 +34,7 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       await p.focus('#kNext'); const said = []; for (let i = 0; i < 3; i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(120); said.push(await p.textContent('#live')); }
       assert.equal(new Set(said).size, 3); await p.waitForTimeout(900); assert.equal(await p.innerText('.phrase'), said[2]); assert.match(await at(), /^BUTTON Следующий кот/);
       for (const [i, h] of [[2, 'Задачи дня'], [3, 'Тесты по стекам'], [4, ''], [7, '']]) { await p.focus(`.fbar button:nth-child(${i})`); await p.keyboard.press('Enter'); await p.waitForFunction(h => document.activeElement.tagName === 'H2' && document.activeElement.textContent.includes(h), h); }
-      await p.goto(U + '?ny=0&a#test/js/1'); await p.waitForSelector('.qz-body button'); await p.keyboard.press('1'); assert.match(await at(), /^BUTTON Дальше \| .{12}/); await p.keyboard.press('Enter'); await p.waitForFunction(() => document.activeElement.tagName === 'H2');
+      await p.evaluate(() => { location.hash = 'test/js'; }); await p.waitForSelector('.qz-lv button'); await p.focus('.qz-lv button'); await p.keyboard.press('Enter'); await p.waitForSelector('.qz-body button'); assert.match(await at(), /^H2/); await p.keyboard.press('1'); assert.match(await at(), /^BUTTON Дальше \| .{12}/); await p.keyboard.press('Enter'); await p.waitForFunction(() => document.activeElement.tagName === 'H2');
     },
     async 'доступность: через три минуты тишины всё замирает и просыпается от касания'() {
       const c = await b.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, locale: 'ru-RU' }), p = await c.newPage(); p.on('pageerror', e => errors.push('сон: ' + e.message)); const cls = () => p.evaluate(() => document.getElementById('room').className);
@@ -165,11 +165,11 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
     },
     async 'ссылки: «Поделиться» отдаёт живой адрес у кота, фото и паспорта'() {
       // подменяем системное окно и смотрим, что ушло бы в чат: в каждом тексте один адрес, и он открывается
-      const p = await open('', { w: 390, h: 664, mem: { exam: [1, 4, 9] }, before: p => p.addInitScript(() => { window.sent = []; Navigator.prototype.canShare = () => true; Navigator.prototype.share = d => (window.sent.push([d.text || '', d.url || '', (d.files || []).length].join(' ')), Promise.resolve()); }) });
+      const p = await open('', { w: 390, h: 664, mem: { exam: [1, 4, 9] }, before: p => p.addInitScript(() => { window.sent = []; Navigator.prototype.canShare = () => true; Navigator.prototype.share = async d => { const f = (d.files || [])[0], i = f && await createImageBitmap(f); window.sent.push([d.text || '', d.url || '', i ? i.width + 'x' + i.height : ''].join(' ')); }; }) });
       const live = fs.readdirSync(path.join(ROOT, 'live')).filter(f => f.endsWith('.webp'))[0].slice(0, -5), got = async () => { await p.waitForFunction(() => window.sent.length); return p.evaluate(() => window.sent.pop()); };
       for (const [hash, key] of [['merge-conflict/tux', '#kShare'], ['live/' + live, '.lv [data-a=share]'], ['pass', '.gfoot [data-a=share]']]) {
         await p.evaluate(h => { location.hash = h; }, hash); await p.waitForSelector(key); await p.click(key);
-        const s = await got(), url = (s.match(/https:\/\/devcats\.netlify\.app\/\S*/g) || [])[0]; assert.ok(url && !/undefined|null|NaN/.test(s), hash + ': ' + s);
+        const s = await got(), url = (s.match(/https:\/\/devcats\.netlify\.app\/\S*/g) || [])[0]; assert.ok(url && !/undefined|null|NaN/.test(s), hash + ': ' + s); assert.match(s, hash.startsWith('live') ? / 1080x\d+$/ : / \d+x\d+$/, hash + ': не та картинка');
         const f = new URL(url); assert.ok(f.pathname === '/' || fs.existsSync(path.join(ROOT, f.pathname)), hash + ' ведёт в никуда: ' + url);
       }
     },

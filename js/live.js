@@ -35,7 +35,7 @@
     if (mem.photos.indexOf(p.id) < 0) mem.photos.push(p.id); D.saw(id); D.save();
     D.setMode('live', { focus: 1, hash: 'live/' + p.id + '/' + id, push: !same, path: 'C:\\DEVCATS\\LIVE' });
     if (!same) D.setCat(['butt', 'stare', 'judge', 'loaf', 'hide'][D.hash(p.id) % 5], D.rollCoat());
-    D.setLive({ id: id, f: p.id, credit: credit(p) }); D.status(t('liveSeen', { n: mem.photos.length, m: ALL.length }), '');
+    D.setLive({ id: id, f: p.id, credit: t('livePhoto') + p.author + ', ' + p.license + t('liveCrop') }); D.status(t('liveSeen', { n: mem.photos.length, m: ALL.length }), '');
     if (same && view.querySelector('.lv')) { word(ph); return; }
     view.innerHTML = '<div class="lv"><figure><div class="lv-pic">' + D.shot(p.id, L(p.alt), ' fetchpriority="high"') + '</div><figcaption><a href="' + esc(p.source) + '" target="_blank" rel="noopener">' + credit(p) + '</a></figcaption></figure>' +
       '<div class="lv-side"><div class="lv-word"><p></p></div><div class="lv-keys"><button type="button" class="dos go" data-a="next">' + t('next') + '</button><button type="button" class="dos" data-a="word">' + t('liveWord') + '</button><button type="button" class="dos k-hit" data-a="hit"><b aria-hidden="true">♥</b> <span></span></button><button type="button" class="dos" data-a="share">' + t('share') + '</button></div></div></div>';

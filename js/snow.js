@@ -790,7 +790,7 @@
     var d = el('dialog', 'sn-dlg', document.body), sure = false, m = me, f = Math.min(melt, .98), p = post(m), k, b;
     d.innerHTML = '<canvas width="1080" height="1350" role="img"></canvas><form method="dialog"><button class="key k-hit" type="button" autofocus>' + w('share') + '</button>' + '<button class="key" type="button">' + w(!guest ? 'again' : mem.snow ? 'back' : 'mine') + '</button>' + '<button class="key" aria-label="' + w('close') + '">×</button></form>';
     k = d.firstChild; k.setAttribute('aria-label', p.t + '. ' + p.s + '. ' + made(m)); b = d.querySelectorAll('button'); portrait(k, m, f);
-    b[0].addEventListener('click', function () { snd.click(); Card.blob(k).then(function (x) { return D.sendFile(x, 'devcats-snow.png', w('text', { n: p.t }), D.base() + '?snow=' + pack(m)); }); });
+    b[0].addEventListener('click', function () { snd.click(); Card.blob(k).then(function (x) { return D.sendFile(x, 'devcats-snow.png', w('text', { n: p.t }), D.base() + '?snow=' + pack(m)); }).catch(function () { D.copy(D.base() + '?snow=' + pack(m), D.t('copied')); }); });
     b[1].addEventListener('click', function () { if (!sure && !guest) { sure = true; this.textContent = w('sure'); return; } d.close(); crash(); });
     d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); d.addEventListener('close', function () { d.remove(); hidden(); }); d.showModal(); hidden();
   }
