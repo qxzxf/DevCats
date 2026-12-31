@@ -173,7 +173,7 @@
       var c = b.el.classList, dark = b.dead && !M.fixed, w = SING[b.m % 12];
       c.toggle('dead', dark); c.toggle('burnt', dark && b.m === BURNT); c.toggle('next', i === next); c.toggle('num', i === next && k > 1); b.el.tabIndex = i === at ? 0 : -1;
       b.el.lastChild.textContent = i === next && k > 1 ? k : '';
-      b.el.dataset.n = L(w); b.el.setAttribute('aria-label', put(T.bulb, { n: i + 1, k: L(w) }) + (dark ? L(b.m === BURNT ? T.burnt : T.dead) : i === next ? L(T.next) : ''));
+      b.el.dataset.n = L(w); b.el.setAttribute('aria-label', put(T.bulb, { n: i + 1, k: L(w) }) + (dark ? L(b.m === BURNT ? T.burnt : T.dead) : i === next ? L(T.next) + (k > 1 ? ' ×' + k : '') : ''));
     });
     if (wire.children[3]) wire.children[3].style.strokeDasharray = (t ? pos / t.n.length : 0) + ' 1';
     box.lastChild.textContent = t ? cur + 1 : 0; box.setAttribute('aria-label', t ? put(T.box, { s: L(t.name) }) : L(T.out)); gar.classList.toggle('off', !t);

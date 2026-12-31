@@ -10,7 +10,7 @@
 .exam label:has(:focus-visible) { outline: 2px solid var(--vga-yellow); }
 .examfoot { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 2px solid var(--vga-aqua); }
 .examfoot output { font-size: 32px; line-height: 32px; color: var(--vga-yellow); white-space: nowrap; } .examfoot span { margin-right: auto; color: var(--vga-aqua); }
-.ghform { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin: 6px 0 14px; }
+.ghform { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin: 6px 0 14px; max-width: 100%; }
 .ghform input { font: inherit; font-size: 24px; width: 13em; max-width: 100%; background: #000; color: var(--vga-yellow); border: 2px solid var(--vga-aqua); padding: 5px 8px; border-radius: 0; }
 .ghform input::placeholder { color: #8a8ab8; }
 .err { color: #fc8c8c; min-height: 20px; }

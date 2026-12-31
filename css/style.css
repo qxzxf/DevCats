@@ -40,6 +40,7 @@
 html, body { height: 100%; margin: 0; }
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body:has(dialog[open]) .view { scrollbar-width: none; }
+input:placeholder-shown { text-overflow: ellipsis; }
 body { background: var(--wall); color: var(--ink); font: 17px/1.3 PTN, 'Arial Narrow', sans-serif; overflow: hidden; -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 4px solid #0000a8; outline-offset: 3px; } .night :focus-visible, dialog :focus-visible { outline-color: #ffd12e; }

@@ -359,7 +359,7 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       await p.keyboard.type('sudo'); assert.match(await p.textContent('.phrase'), /sudoers/);
     },
     async 'экраны: ничего не вылезает и кнопки ничем не накрыты'() {
-      await Promise.all([[320, 568], [390, 664], [568, 320], [667, 375], [844, 390], [820, 1180]].map(async ([w, h]) => {
+      await Promise.all([[320, 568], [360, 640], [390, 664], [568, 320], [667, 375], [844, 390], [820, 1180]].map(async ([w, h]) => {
         for (const en of [0, 1]) {
           const p = await open('', { w, h, en, mem: { exam: [1, 4, 9], shut: 1 } });
           for (const m of ['cat', 'games', 'play/case', 'tests', 'pass', 'exam', 'github', 'hall', 'live', 'wall', 'cats', 'exit']) {
@@ -368,7 +368,7 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
             await p.waitForTimeout(80);
             const s = await p.evaluate(() => {
               const v = view.getBoundingClientRect(), name = e => e.tagName + ' ' + e.textContent.slice(0, 30);
-              const out = [...view.querySelectorAll('button,h2,p,li')].filter(e => { const r = e.getBoundingClientRect(); return r.width && getComputedStyle(e).clipPath === 'none' && (r.right > v.right + 1.5 || r.left < v.left - 1.5); }).slice(0, 3).map(name);
+              const out = [...view.querySelectorAll('button,input,h2,p,li')].filter(e => { const r = e.getBoundingClientRect(); return r.width && getComputedStyle(e).clipPath === 'none' && (r.right > v.right + 1.5 || r.left < v.left - 1.5); }).slice(0, 3).map(name);
               const under = [...document.querySelectorAll('.view button, .view a, .fbar button')].filter(e => { const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, c = e.closest('.scroll, .gintro, .center'), k = c && c.getBoundingClientRect(); if (!r.width || k && (y > k.bottom || y < k.top)) return false; const q = document.elementFromPoint(x, y); return !q || !e.contains(q); }).slice(0, 3).map(name);
               return [document.documentElement.scrollWidth - innerWidth, out, under];
             });
