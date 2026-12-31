@@ -142,7 +142,8 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
     },
     async 'сеть: сбой, старая вкладка после обновления, застрявший кот'() {
       const lost = p => p.waitForFunction(() => /Не загрузилось/.test(document.querySelector('#toast.on')?.textContent)), JS = /js\/play\.js/;
-      let p = await open(); await p.route(JS, r => r.abort()); await p.keyboard.press('2'); await lost(p); assert.equal(await p.evaluate(() => DevCats.mode()), 'cat');
+      let p = await open(); await p.route(JS, r => r.abort()); await p.waitForFunction(() => fetch('js/play.js', { cache: 'no-store' }).then(() => false, () => true)); // обрыв начинает действовать не сразу
+      await p.keyboard.press('2'); await lost(p); assert.equal(await p.evaluate(() => DevCats.mode()), 'cat');
       await p.unroute(JS); await p.keyboard.press('2'); await p.waitForSelector('.glist'); await p.context().close();
       p = await open('play/case', { before: p => p.route(JS, r => r.abort()) }); await lost(p); assert.equal(await p.evaluate(() => DevCats.mode()), 'cat', 'вместо игры должен лечь кот'); await p.context().close();
       // пока вкладка была открыта, вышла новая версия. Страницу перечитываем один раз и попадаем, куда шли
