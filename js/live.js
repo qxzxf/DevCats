@@ -19,8 +19,7 @@
     var l = lines(p).filter(function (id) { return id !== not; }), fresh = l.filter(function (id) { return mem.seen.indexOf(id) < 0; });
     l = fresh.length ? fresh : l; return l[Math.floor(Math.random() * l.length)] || lines(p)[0];
   }
-  function src(p) { return 'live/' + p.id + '.webp'; }
-  function preload() { ahead = draw(); if (ahead) { bag.push(ahead); new Image().src = src(ahead); } }
+  function preload() { ahead = draw(); if (ahead) { bag.push(ahead); document.createElement('div').innerHTML = D.shot(ahead.id); } }
 
   function show(arg) {
     var p, id;
@@ -38,7 +37,7 @@
     if (!same) D.setCat(['butt', 'stare', 'judge', 'loaf', 'hide'][D.hash(p.id) % 5], D.rollCoat());
     D.setLive({ id: id, f: p.id, credit: credit(p) }); D.status(t('liveSeen', { n: mem.photos.length, m: ALL.length }), '');
     if (same && view.querySelector('.lv')) { word(ph); return; }
-    view.innerHTML = '<div class="lv"><figure><div class="lv-pic"><img src="' + src(p) + '" width="960" height="720" alt="' + esc(L(p.alt)) + '"></div><figcaption><a href="' + esc(p.source) + '" target="_blank" rel="noopener">' + credit(p) + '</a></figcaption></figure>' +
+    view.innerHTML = '<div class="lv"><figure><div class="lv-pic">' + D.shot(p.id, L(p.alt), ' fetchpriority="high"') + '</div><figcaption><a href="' + esc(p.source) + '" target="_blank" rel="noopener">' + credit(p) + '</a></figcaption></figure>' +
       '<div class="lv-side"><div class="lv-word"><p></p></div><div class="lv-keys"><button type="button" class="dos go" data-a="next">' + t('next') + '</button><button type="button" class="dos" data-a="word">' + t('liveWord') + '</button><button type="button" class="dos k-hit" data-a="hit"><b aria-hidden="true">♥</b> <span></span></button><button type="button" class="dos" data-a="share">' + t('share') + '</button></div></div></div>';
     view.querySelector('.lv-keys').addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b) return; D.sound.click();

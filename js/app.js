@@ -349,7 +349,9 @@
 
   /* ---------- стена ---------- */
   function photo(id) { return (window.Photos || []).find(function (x) { return x.id === id; }); }
-  function thumb(w) { return w.f ? '<img src="live/' + esc(w.f) + '.webp" alt="" width="960" height="720" loading="lazy">' : '<svg viewBox="0 -30 480 330" aria-hidden="true">' + Cat.draw((byId(w.id) || PH[0]).pose, w.c, prop(byId(w.id) || PH[0])) + '</svg>'; }
+  /* живое фото: AVIF на треть легче, а кто его не понимает, берёт WebP */
+  function shot(id, alt, how) { id = 'live/' + esc(id); return '<picture><source type="image/avif" srcset="' + id + '.avif"><img src="' + id + '.webp" width="960" height="720" alt="' + esc(alt || '') + '"' + (how || '') + '></picture>'; }
+  function thumb(w) { return w.f ? shot(w.f, '', ' loading="lazy"') : '<svg viewBox="0 -30 480 330" aria-hidden="true">' + Cat.draw((byId(w.id) || PH[0]).pose, w.c, prop(byId(w.id) || PH[0])) + '</svg>'; }
   function openPin(w) { if (w.f) go('live', w); else showCat(byId(w.id), w.c); }
   function showWall() {
     setMode('wall', { focus: 1, hash: 'wall', path: 'C:\\DEVCATS\\WALL' }); setCat(mem.wall.length ? 'loaf' : 'missing', defaultCoat('wall')); status(seenText(), '');
@@ -603,7 +605,7 @@
     $('kLang').textContent = lang === 'ru' ? 'EN' : 'RU'; $('kLang').setAttribute('aria-label', t('lang')); $('kLang').lang = lang === 'ru' ? 'en' : 'ru';
     $('kSound').setAttribute('aria-label', t('sound')); $('kSound').setAttribute('aria-pressed', !!mem.sound);
     $('keyboard').setAttribute('aria-label', t('keys')); $('light').setAttribute('aria-label', t('light')); $('power').setAttribute('aria-label', t('power')); $('duck').setAttribute('aria-label', t('duck')); catEl.setAttribute('aria-label', t('petCat'));
-    $('sticker').textContent = t('note'); $('source').textContent = t('star'); $('laser').setAttribute('aria-label', t('laser')); $('fbar').setAttribute('aria-label', t('menu'));
+    $('sticker').textContent = t('note'); $('source').innerHTML = '<span>' + t('star') + '</span><span>' + t('starS') + '</span>'; $('author').textContent = t('author'); $('laser').setAttribute('aria-label', t('laser')); $('fbar').setAttribute('aria-label', t('menu'));
     var d = new Date(), loc = lang === 'ru' ? 'ru' : 'en-GB', f = function (o) { return d.toLocaleDateString(loc, o); };
     $('calDay').textContent = d.getDate(); $('calWeek').textContent = f({ weekday: 'long' });
     $('calMonth').textContent = lang === 'ru' ? f({ day: 'numeric', month: 'long' }).split(' ')[1] : f({ month: 'long' });
@@ -642,7 +644,7 @@
     mode: function () { return mode; }, define: define, go: go, ticket: function () { return going; }, warm: warm, load: load, on: on, emit: emit,
     /* fn выполнится при уходе из режима; keys(fn): fn(e) → true, если клавиша обработана */
     leave: function (fn) { bye = fn; }, keys: function (fn) { keyFn = fn; }, stay: function (fn) { stayFn = fn; }, nav: nav, me: me, api: api, online: ONLINE,
-    toast: toast, copy: copy, sendFile: sendFile, base: base, share: share, hit: hit, syncHit: syncHit, setLive: function (x) { live = x; syncHit(); }, photo: photo
+    toast: toast, copy: copy, sendFile: sendFile, base: base, share: share, hit: hit, syncHit: syncHit, setLive: function (x) { live = x; syncHit(); }, shot: shot, photo: photo
   };
 
   setNight(mem.night != null ? mem.night : matchMedia('(prefers-color-scheme: dark)').matches);

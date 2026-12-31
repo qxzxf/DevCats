@@ -71,7 +71,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 .knob:active { transform: translateY(3px); box-shadow: none; }
 .knob svg { width: 18px; height: 18px; }
 .k-sound .on, .k-sound[aria-pressed=true] .off { display: none; } .k-sound[aria-pressed=true] .on { display: inline; }
-.source { margin-left: auto; color: inherit; font-size: 16px; text-underline-offset: 3px; }
+.source { color: inherit; font-size: 16px; text-underline-offset: 3px; padding: 11px 2px; margin: -11px -2px; } #source { margin-left: auto; } #source span + span { display: none; }
 .led { width: 10px; height: 10px; border-radius: 50%; background: #35c13c; border: 2px solid var(--ink); }
 .power { width: 34px; height: 24px; border-radius: 6px; background: var(--plastic-light); border: 3px solid var(--ink); position: relative; box-shadow: 0 3px 0 var(--ink); }
 .power::before { content: ''; position: absolute; inset: -12px; }
@@ -283,6 +283,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
   [data-focus] { --cw: 17dvh; } [data-play] { --cw: 13dvh; }
   [data-focus] .fbar button { min-height: 40px; } [data-focus] .fbar button span { padding-block: 13px; }
 }
+@media (max-width: 480px) { #source span { display: none; } #source span + span { display: inline; } }
 @media (max-width: 340px) { .source { display: none; } .led { margin-left: auto; } .fbar button { font-size: 14px; } }
 
 /* низкое окно и телефон боком */

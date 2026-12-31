@@ -1,7 +1,7 @@
 /* Проверка в настоящем браузере: npm test. Можно часть: node tools/test.js игры тесты */
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const { chromium } = require('playwright');
-const HOME = path.join(__dirname, '..'), ROOT = process.env.DIST ? path.join(HOME, 'dist') : HOME, TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png', webp: 'image/webp' };
+const HOME = path.join(__dirname, '..'), ROOT = process.env.DIST ? path.join(HOME, 'dist') : HOME, TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png', webp: 'image/webp', avif: 'image/avif' };
 const CSP = fs.readFileSync(path.join(HOME, 'netlify.toml'), 'utf8').match(/Content-Security-Policy = "([^"]+)"/)[1]; // защита та же, что на сайте
 const srv = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split(/[?#]/)[0]).replace(/\/$/, '/index.html'));
@@ -97,14 +97,14 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
     async 'живые: все фото одного размера, подписи на месте, кадр не прыгает'() {
       const list = await (async () => { const p = await open('live'); await p.waitForSelector('.lv-pic img'); const l = await p.evaluate(() => Photos.map(x => ({ id: x.id, bad: x.phrases.filter(i => !DevCats.byId(i)), n: x.phrases.length, alt: x.alt.length, by: !!x.author && /^https:/.test(x.source) }))); await p.context().close(); return l; })();
       assert.ok(list.length > 60, 'мало фото: ' + list.length); assert.equal(new Set(list.map(x => x.id)).size, list.length);
-      for (const x of list) { assert.ok(!x.bad.length && x.n && x.alt === 2 && x.by, 'фото ' + x.id + ': ' + JSON.stringify(x)); assert.ok(fs.existsSync(path.join(ROOT, 'live', x.id + '.webp')), 'нет файла ' + x.id); }
-      const extra = fs.readdirSync(path.join(ROOT, 'live')).filter(f => !list.some(x => x.id + '.webp' === f)); assert.ok(!extra.length, 'лишние файлы: ' + extra);
+      for (const x of list) { assert.ok(!x.bad.length && x.n && x.alt === 2 && x.by, 'фото ' + x.id + ': ' + JSON.stringify(x)); for (const k of ['.webp', '.avif']) assert.ok(fs.existsSync(path.join(ROOT, 'live', x.id + k)), 'нет файла ' + x.id + k); }
+      const extra = fs.readdirSync(path.join(ROOT, 'live')).filter(f => !list.some(x => x.id === f.replace(/\.(webp|avif)$/, ''))); assert.ok(!extra.length, 'лишние файлы: ' + extra);
       await Promise.all([[1440, 900], [390, 664], [844, 390]].map(async ([w, h]) => {
         const p = await open('live', { w, h }); const boxes = new Set();
         for (let i = 0; i < 10; i++) {
           await p.waitForFunction(() => { const i = document.querySelector('.lv-pic img'); return i && i.complete && i.naturalWidth; });
-          const s = await p.evaluate(() => { const i = document.querySelector('.lv-pic img'), r = i.getBoundingClientRect(), v = document.querySelector('#view').getBoundingClientRect(), q = document.querySelector('.lv-word p').getBoundingClientRect(); return { n: i.naturalWidth + 'x' + i.naturalHeight, box: [r.x, r.y, r.width, r.height].map(Math.round).join(), in: r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom && q.right <= v.right + 1 && q.bottom <= v.bottom + 1 }; });
-          assert.equal(s.n, '960x720'); assert.ok(s.in, `${w}x${h}: вылезло`); boxes.add(s.box); await p.click('[data-a=next]');
+          const s = await p.evaluate(() => { const i = document.querySelector('.lv-pic img'), r = i.getBoundingClientRect(), v = document.querySelector('#view').getBoundingClientRect(), q = document.querySelector('.lv-word p').getBoundingClientRect(); return { n: i.naturalWidth + 'x' + i.naturalHeight, avif: /\.avif$/.test(i.currentSrc), box: [r.x, r.y, r.width, r.height].map(Math.round).join(), in: r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom && q.right <= v.right + 1 && q.bottom <= v.bottom + 1 }; });
+          assert.equal(s.n, '960x720'); assert.ok(s.avif, 'фото не в AVIF'); assert.ok(s.in, `${w}x${h}: вылезло`); boxes.add(s.box); await p.click('[data-a=next]');
         }
         assert.equal(boxes.size, 1, `${w}x${h}: кадр прыгает ${[...boxes]}`); await p.context().close();
       }));

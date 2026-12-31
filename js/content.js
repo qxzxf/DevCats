@@ -396,7 +396,7 @@
       exit: ['Отсюда не выходят. Попробуй :q!', 'E37: Есть несохранённый кот (добавь ! чтобы выйти)', 'Процесс кот.exe не отвечает. Он вас игнорирует', 'Выход там же, где вход. Вход не найден', 'Ладно. Но кот запомнил'],
       pass: 'Ветеринарный паспорт', passSub: 'разработчика', pName: 'Кличка', pBreed: 'Порода', pScore: 'Пережил', pMarks: 'Особые приметы', pConcl: 'Заключение', pVac: 'Привит от', pNight: 'Ночных коммитов', pFix: 'Сообщений «fix»', pWeekend: 'По выходным', pPeak: 'Пик активности', noname: 'Безымянный', stamp: 'ГОДЕН К ПРОДУ', stampNo: 'К ПРОДУ НЕ ПОДПУСКАТЬ',
       passShare: 'Поделиться паспортом', passClose: 'Закрыть', marksNone: 'не обнаружены', vac: 'PHP 4, IE6, вайб-кодинга', vacNo: 'пока ни от чего',
-      shareText: 'Этот кот про меня', shareExam: 'Пережито {n} из 50. А у тебя?', light: 'Выключатель света', power: 'Питание монитора', duck: 'Резиновая утка', petCat: 'Кот. Можно гладить', calendar: 'Кот дня', lang: 'Switch to English', sound: 'Звук', keys: 'Клавиатура', off: 'Монитор выключен. Коту стало холодно.', note: 'НЕ ВЫКЛЮЧАТЬ!', star: 'Исходники'
+      shareText: 'Этот кот про меня', shareExam: 'Пережито {n} из 50. А у тебя?', light: 'Выключатель света', power: 'Питание монитора', duck: 'Резиновая утка', petCat: 'Кот. Можно гладить', calendar: 'Кот дня', lang: 'Switch to English', sound: 'Звук', keys: 'Клавиатура', off: 'Монитор выключен. Коту стало холодно.', note: 'НЕ ВЫКЛЮЧАТЬ!', star: 'Исходники', starS: 'Код', author: 'Автор'
     },
     en: {
       title: 'DevCats: a cat that gets your code', next: 'Next cat', hit: 'Too real', unhit: 'On the wall', share: 'Share', md: 'For a PR',
@@ -429,7 +429,7 @@
       exit: ['There is no exit. Try :q!', 'E37: No write since last cat (add ! to override)', 'cat.exe is not responding. It is ignoring you', 'The exit is where the entrance was. Entrance not found', 'Fine. But the cat will remember'],
       pass: 'Veterinary passport', passSub: 'of a developer', pName: 'Name', pBreed: 'Breed', pScore: 'Survived', pMarks: 'Distinguishing marks', pConcl: 'Conclusion', pVac: 'Vaccinated against', pNight: 'Night commits', pFix: '“fix” messages', pWeekend: 'On weekends', pPeak: 'Most active', noname: 'Unnamed', stamp: 'FIT FOR PROD', stampNo: 'KEEP AWAY FROM PROD',
       passShare: 'Share passport', passClose: 'Close', marksNone: 'none found', vac: 'PHP 4, IE6, vibe coding', vacNo: 'nothing yet',
-      shareText: 'This cat is me', shareExam: 'I survived {n} out of 50. You?', light: 'Light switch', power: 'Monitor power', duck: 'Rubber duck', petCat: 'Cat. You may pet it', calendar: 'Cat of the day', lang: 'Переключить на русский', sound: 'Sound', keys: 'Keyboard', off: 'The monitor is off. The cat got cold.', note: 'DO NOT TURN OFF!', star: 'Source'
+      shareText: 'This cat is me', shareExam: 'I survived {n} out of 50. You?', light: 'Light switch', power: 'Monitor power', duck: 'Rubber duck', petCat: 'Cat. You may pet it', calendar: 'Cat of the day', lang: 'Переключить на русский', sound: 'Sound', keys: 'Keyboard', off: 'The monitor is off. The cat got cold.', note: 'DO NOT TURN OFF!', star: 'Source', starS: 'Code', author: 'Author'
     }
   };
 

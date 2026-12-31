@@ -67,10 +67,10 @@
     D.stay(function (why) { if (over) return false; if (why === 'lang') { bars(); D.path(L(S[id].name) + ', ' + lvl(lv).toLowerCase()); draw(true); } return true; });
     function right() { return qs.filter(function (q) { return q.got === 0; }).length; }
     function draw(keep) {
-      var it = qs[at], q = it.q, code = q.code ? q.code.split('\n') : null;
+      var it = qs[at], q = it.q, code = q.code ? q.code.split('\n') : null, wide = code ? ' style="--n:' + Math.max.apply(null, code.map(function (l) { return l.length; })) + '"' : '';
       D.status(t('qOf', { n: at + 1, m: ASK }), t('qRight', { n: right() }));
       view.innerHTML = '<div class="qz' + (code && !q.line ? ' both' : '') + '"><div class="qz-bar" aria-hidden="true">' + qs.map(function (x, i) { return '<i class="' + (x.got === 0 ? 'ok' : x.got != null ? 'no' : i === at ? 'now' : '') + '"></i>'; }).join('') + '</div><div class="qz-body"><h2>' + esc(L(q.q)) + '</h2>' +
-        (code ? q.line ? '<ol class="qz-code pick">' + code.map(function (l, i) { return '<li><button type="button" data-n="' + (i + 1) + '"' + (l.trim() ? '' : ' disabled') + '>' + (esc(l) || ' ') + '</button></li>'; }).join('') + '</ol>' : '<pre class="qz-code">' + esc(q.code) + '</pre>' : '') +
+        (code ? q.line ? '<ol class="qz-code pick"' + wide + '>' + code.map(function (l, i) { return '<li><button type="button" data-n="' + (i + 1) + '"' + (l.trim() ? '' : ' disabled') + '>' + (esc(l) || ' ') + '</button></li>'; }).join('') + '</ol>' : '<pre class="qz-code"' + wide + '>' + esc(q.code) + '</pre>' : '') +
         (q.line ? '' : '<div class="qz-a">' + it.order.map(function (o, i) { return '<button type="button" data-o="' + o + '"><b>' + (i + 1) + '</b><span>' + esc(L(q.a[o])) + '</span></button>'; }).join('') + '</div>') +
         '</div><div class="qz-foot" hidden><p role="status"></p><button type="button" class="dos"></button></div></div>';
       view.querySelector('.qz-body').addEventListener('click', function (e) {
