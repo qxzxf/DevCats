@@ -26,7 +26,7 @@
 .sn-own { background: #ffe76a; transform: translateX(-50%) rotate(1deg); } @media (hover: hover) { .sn-own:hover { background: #fffdf4; } }
 .sn-do { position: absolute; pointer-events: auto; padding: 8px 14px; background: #fffdf4; border: 3px solid var(--ink); font: 700 17px/1.1 PTN, sans-serif; white-space: nowrap; transform: translateX(-50%); }
 .sn-do:not(:focus-visible) { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; padding: 0; pointer-events: none; }
-.sn-says { z-index: 1; width: max-content; }
+.sn-says { z-index: 1; }
 .sn .hdd { animation: sn-hdd 1.7s steps(1) infinite; } @keyframes sn-hdd { 0%, 30%, 44%, 71% { opacity: 1; } 22%, 38%, 60% { opacity: .35; } }
 .sn .fan { transform-box: fill-box; transform-origin: 50% 50%; animation: sn-fan 1.1s steps(9) infinite; } @keyframes sn-fan { to { transform: rotate(360deg); } }
 .sn.still .fan, .sn.still .hdd { animation: none; }

@@ -90,7 +90,7 @@
   function shareDay() {
     var q = tally(), n = streak(), s = 'DevCats, ' + t('dayLog', { n: now });
     story().forEach(function (x) { s += '\n' + x.at + ' ' + (x.r.win === false ? '🙀' : x.r.score === TOP ? '👑' : '✅') + ' ' + x.s; });
-    send(s + '\n' + t('daySum', { n: q.s, m: q.m * TOP }) + (n > 1 ? ' ' + t('streak', { n: n }) : ''), D.base() + '#games');
+    send(s + '\n' + t('daySum', { n: q.s, m: q.m * TOP }) + (n > 1 ? ' ' + t('streak', { n: n }) + '.' : '') + '\n' + t('dayDare'), D.base() + '#games');
   }
 
   /* ---------- правила перед игрой ---------- */
@@ -218,7 +218,7 @@
     if (o.win === false) SFX.lose(); else SFX.win();
     D.buzz(o.win === false ? [60, 40, 60] : [20, 30, 20, 30, 50]);
     if (d) {
-      r.res = o; delete r.st; r.done = (r.done || 0) + 1; if (o.win !== false) r.won = (r.won || 0) + 1;
+      D.rewind('games'); r.res = o; delete r.st; r.done = (r.done || 0) + 1; if (o.win !== false) r.won = (r.won || 0) + 1;
       var s = mem.play.streak, y = mem.play.today, q = tally(), k = s && s.d === now - 1 ? s.n + 1 : 1;
       if (!s || s.d !== now && s.d !== now + 1) mem.play.streak = { d: now, n: k, top: Math.max(k, s && s.n || 0, s && s.top || 0) };
       if (y && y.d < now) mem.play.past = y; mem.play.today = { d: now, n: q.n, w: q.w, s: q.s };

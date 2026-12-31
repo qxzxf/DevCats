@@ -120,8 +120,8 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 .night .cat .zzz text, .night .cat text[font-size="44"] { fill: #e8ebff; }
 .meow { position: absolute; z-index: 6; pointer-events: none; font: 700 24px PTN, sans-serif; animation: meow 1.1s ease-out forwards; }
 .night .meow { color: #fff; }
-.bubble { position: absolute; z-index: 6; pointer-events: none; max-width: 210px; padding: 7px 12px 8px; background: #fffdf4; color: var(--ink); border: 3px solid var(--ink); border-radius: 14px 14px 14px 3px; font: 700 18px/1.12 PTN, sans-serif; text-wrap: balance; visibility: hidden; transform: scale(.6); transform-origin: 0 100%; }
-.bubble.left { border-radius: 14px 14px 3px 14px; transform-origin: 100% 100%; } .bubble.on { visibility: visible; transform: none; transition: transform .16s cubic-bezier(.3, 1.7, .5, 1); }
+.bubble { position: absolute; z-index: 6; pointer-events: none; width: max-content; max-width: 210px; padding: 7px 12px 8px; background: #fffdf4; color: var(--ink); border: 3px solid var(--ink); border-radius: 14px 14px 14px 3px; font: 700 18px/1.12 PTN, sans-serif; text-wrap: balance; visibility: hidden; transform: scale(.6); transform-origin: 0 100%; }
+.bubble.left { border-radius: 14px 14px 3px 14px; transform-origin: 100% 100%; } .bubble.under { border-radius: 3px 14px 14px 14px; transform-origin: 0 0; } .bubble.under.left { border-radius: 14px 3px 14px 14px; transform-origin: 100% 0; } .bubble.on { visibility: visible; transform: none; transition: transform .16s cubic-bezier(.3, 1.7, .5, 1); }
 @keyframes meow { from { opacity: 1; } to { opacity: 0; transform: translate(var(--dx, 10px), -70px) rotate(var(--r, 8deg)); } }
 
 /* ---------- экран ---------- */

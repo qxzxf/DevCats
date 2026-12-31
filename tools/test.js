@@ -72,8 +72,10 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       for (let i = 0; i < 12; i++) { await p.keyboard.press('Space'); h.push(await p.evaluate(() => location.hash)); }
       assert.equal(new Set(h.map(x => x.split('/')[0])).size, 12, 'фразы не повторяются');
       await p.keyboard.press('ArrowLeft'); await p.waitForFunction(x => location.hash === x, h[10]);
-      await p.goBack(); await p.waitForFunction(x => location.hash === x, h[9]);
+      await p.keyboard.press('ArrowLeft'); await p.waitForFunction(x => location.hash === x, h[9]);
       await p.keyboard.press('ArrowRight'); assert.ok(!h.includes(await p.evaluate(() => location.hash)));
+      const home = () => p.waitForFunction(() => !location.hash && DevCats.mode() === 'cat'); await p.goBack(); await home(); // один шаг до первого экрана, а не двенадцать котов задом наперёд
+      await p.click('.fbar button:nth-child(8)'); await p.waitForFunction(() => location.hash === '#exit'); await p.goBack(); await home(); // шутка про выход с сайта не выкидывает
       await p.click('#kHit'); await p.reload(); await p.waitForSelector('.pin');
       await p.keyboard.press('7'); await p.waitForSelector('.wall'); assert.equal(await p.locator('.wall li').count(), 1);
       await p.click('.wall .rm'); assert.equal(await p.locator('.pin').count(), 0);
@@ -127,7 +129,7 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
         }
         assert.equal(boxes.size, 1, `${w}x${h}: кадр прыгает ${[...boxes]}`); await p.context().close();
       }));
-      const p = await open('live'); await p.click('[data-a=hit]'); assert.ok(await p.evaluate(() => !!DevCats.mem.wall[0].f)); const was = await p.evaluate(() => location.hash); await p.click('[data-a=next]'); await p.goBack(); await p.waitForFunction(h => location.hash === h, was);
+      const p = await open('live'); await p.click('[data-a=hit]'); assert.ok(await p.evaluate(() => !!DevCats.mem.wall[0].f)); const was = await p.evaluate(() => location.hash); await p.click('[data-a=next]'); await p.waitForFunction(h => location.hash !== h, was); await p.keyboard.press('ArrowLeft'); await p.waitForFunction(h => location.hash === h, was);
       await p.keyboard.press('7'); await p.waitForSelector('.wall img'); await p.click('.wall .open'); await p.waitForSelector('.lv-pic img'); assert.equal(await p.evaluate(() => location.hash), was);
     },
     async 'сеть: сбой, старая вкладка после обновления, застрявший кот'() {
@@ -156,6 +158,7 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       assert.match(await clip(p), /c\/merge-conflict\.png\)\]\(.*c\/merge-conflict\.html\)$/);
       const cats = await p.evaluate(() => Content.PHRASES.map(f => f.id).concat('exam')), own = cats.concat(ids('js/games').map(i => 'play-' + i), ids('js/quiz').map(i => 'test-' + i));
       const live = fs.readdirSync(path.join(ROOT, 'live')).filter(f => f.endsWith('.webp')).map(f => 'live-' + f.replace('.webp', '')), miss = [];
+      for (const f of ['c/snow.png', 'c/snow.html', 'c/en/snow.html']) if (!fs.existsSync(path.join(ROOT, f))) miss.push(f);
       for (const d of ['c/', 'c/en/']) { for (const i of own) for (const x of ['.png', '.html']) if (!fs.existsSync(path.join(ROOT, d + i + x))) miss.push(d + i + x); for (const i of live) if (!fs.existsSync(path.join(ROOT, d + i + '.html'))) miss.push(d + i); }
       assert.ok(!miss.length, `нет страниц (${miss.length}), нужен npm run share: ${miss.slice(0, 6)}`);
       const to = async (from, hash, sel) => { await p.goto(U + from); await p.waitForFunction(([h, s]) => location.hash === h && document.querySelector(s), [hash, sel]); };
@@ -219,7 +222,7 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       // остальные четыре считаем сыгранными: важен конец дня, а не каждая игра по отдельности
       await p.evaluate(() => { const m = DevCats.mem.play, one = JSON.parse(JSON.stringify(m.case)); Content.GAMES.daily.forEach(id => { if (id !== 'case') m[id] = Object.assign({}, m[id], one, { res: Object.assign({}, one.res, { night: ['Работало: ' + id, 'It worked: ' + id] }) }); }); DevCats.save(); });
       await p.reload(); await p.waitForSelector('.gres'); assert.match(await p.textContent('.gfoot .go'), /День закрыт: \d+ из 50/); await p.click('.gfoot .go'); await p.waitForSelector('.gpm');
-      assert.equal(await p.locator('.gpm li').count(), 5); await p.waitForFunction(() => /Завтрашнее дело: «Кто .+\?»/.test(document.querySelector('.gday').textContent)); const tom = (await p.innerText('.gday i')).match(/«(.+)»/)[1]; assert.doesNotMatch(await p.innerText('.games'), /object Object|undefined|NaN/); await p.click('[data-day]'); assert.match(await clip(p), /постмортем дня \d+[\s\S]*Счёт \d+ из 50[\s\S]*#games$/);
+      assert.equal(await p.locator('.gpm li').count(), 5); await p.waitForFunction(() => /Завтрашнее дело: «Кто .+\?»/.test(document.querySelector('.gday').textContent)); const tom = (await p.innerText('.gday i')).match(/«(.+)»/)[1]; assert.doesNotMatch(await p.innerText('.games'), /object Object|undefined|NaN/); await p.click('[data-day]'); assert.match(await clip(p), /постмортем дня \d+[\s\S]*Счёт \d+ из 50[\s\S]*А у тебя сколько\?\n[\s\S]*#games$/);
       await p.clock.setFixedTime(new Date('2027-02-04T12:00')); await p.goto(U + '?ny=0&t=1#play/case'); await p.click('.big'); await p.waitForSelector('.cs-list'); assert.ok((await p.innerText('.gbox')).includes(tom), 'завтра обещали «' + tom + '»');
     },
     async 'игры: партия через полночь остаётся в своём дне'() {
@@ -342,6 +345,22 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
         assert.match(await p.textContent('#view'), /Версия 2027/); assert.match(await p.textContent('#calendar'), /1\s*января/); assert.ok(await wide(p) <= 0); await c.close();
       }));
     },
+    async 'праздник: снежный кот получает лицо, даже если его бросили, и уходит другу'() {
+      const mem = { shut: 1, melts: 1, decor: { y: 2027, got: [], ask: 1, come: 1 } }, p = await open('', { ny: 1, w: 390, h: 664, still: 1, mem, before: async p => { await p.addInitScript(() => { Navigator.prototype.canShare = () => true; Navigator.prototype.share = async d => { window.sent = d.text; }; }); await p.clock.install({ time: new Date('2026-12-31T20:00:00+03:00') }); } });
+      const st = () => p.evaluate(() => { const s = DevCats.snow.state(); return { me: !!s.me, named: s.named, says: (document.querySelector('.sn-says.on') || {}).textContent }; }), go = async ms => { for (; ms > 0; ms -= 500) await p.clock.runFor(500); };
+      await p.waitForSelector('.sn-do', { state: 'attached' }); for (let i = 0; i < 6 && !(await st()).me; i++) { await p.locator('.sn-do').dispatchEvent('click'); await go(1500); }
+      assert.ok((await st()).me, 'кнопка не слепила кота'); const said = []; for (let i = 0; i < 40 && !(await st()).named; i++) { await go(1000); const s = (await st()).says; if (s && said.indexOf(s) < 0) said.push(s); }
+      assert.deepEqual([said, (await st()).named], [['Теперь глаза', 'Теперь нос'], true]);
+      await p.locator('.sn-tag:not(.sn-own)').dispatchEvent('click'); await p.waitForSelector('.sn-dlg canvas'); await p.locator('.sn-dlg .k-hit').click(); await p.waitForFunction(() => window.sent);
+      const url = new URL((await p.evaluate(() => window.sent)).match(/https:\S+/)[0]); assert.match(url.pathname + url.hash, /^\/c\/snow\.html#1[0-9a-z]{122}$/); await p.context().close();
+      const q = await open('', { ny: 1, w: 390, h: 664, before: p => p.clock.setFixedTime(new Date('2026-12-31T20:00:00+03:00')) }); await q.goto(U + 'c/snow.html' + url.hash); await q.waitForFunction(() => /В гостях|Снежн/.test((document.querySelector('.sn-tag') || {}).textContent) && !document.querySelector('.sn-own').hidden); await q.context().close();
+    },
+    async 'праздник: 31 декабря календарь зовёт на полночь и помнит, что переносим'() {
+      const p = await open('', { w: 390, h: 664, ny: 1, mem: { shut: 1, sound: false, decor: { y: 2027, got: [], ask: 1 } }, before: p => p.clock.install({ time: new Date('2026-12-31T20:00:00+03:00') }) }); await p.waitForSelector('.dc-gar'); await p.clock.runFor(1200);
+      await p.tap('#calendar'); await p.clock.runFor(1500); assert.match(await p.textContent('#bubble.on'), /В полночь ставим 2027/); await p.locator('#toast.on button').nth(1).tap(); await p.clock.runFor(300); assert.equal(await p.locator('#toast.on').count(), 0);
+      await p.clock.fastForward('03:59:20'); for (let i = 0; i < 40 && !/Версия 2027/.test(await p.textContent('#view')); i++) await p.clock.runFor(1000);
+      assert.match(await p.textContent('#view'), /Версия 2027/); assert.equal(await p.textContent('#statL'), 'Перенесено из 2026: рефакторинг'); await p.context().close();
+    },
     async 'стол: баг ловится, лазер ведёт кота'() {
       const c = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push(e.message));
       await p.clock.install(); await p.goto(U + '?ny=0#vim/black'); await p.waitForSelector('#cat svg'); await p.clock.runFor(37000);
@@ -357,6 +376,17 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       await p.waitForSelector('.cat.purr'); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await p.waitForSelector('.bubble.on');
       await p.click('#kLang'); assert.equal(await p.getAttribute('html', 'lang'), 'en'); assert.match(await p.textContent('#kNext'), /Next cat/);
       await p.keyboard.type('sudo'); assert.match(await p.textContent('.phrase'), /sudoers/);
+    },
+    async 'экраны: облачко не закрывает морду, сообщение уходит от касания, список помнит место'() {
+      await Promise.all([[320, 568], [360, 640], [390, 664], [1366, 768]].map(async ([w, h]) => {
+        const p = await open('', { w, h, mem: { shut: 1 } }), bad = await p.evaluate(() => { const D = DevCats, bad = []; for (const pose of new Set(Content.PHRASES.map(f => f.pose))) for (const s of ['Меня открыли внутри другого приложения. Тут тесно', 'мр-р']) {
+          if (pose === 'missing') continue; D.setCat(pose, 'ginger'); D.bubble(s, 50); const b = document.getElementById('bubble'), x = parseFloat(b.style.left), y = parseFloat(b.style.top), w = b.offsetWidth, h = b.offsetHeight, r = (D.catEl.querySelector('.head') || D.catEl.firstChild).getBoundingClientRect();
+          const on = Math.max(0, Math.min(x + w, r.right) - Math.max(x, r.left)) * Math.max(0, Math.min(y + h, r.bottom) - Math.max(y, r.top)) / (r.width * r.height); if (on > .25 || x < 0 || y < 0 || x + w > innerWidth) bad.push([pose, s.length, on.toFixed(2), x, y, w, h].join(' ')); } return bad; });
+        assert.deepEqual(bad, [], `${w}x${h}: облачко на морде`); await p.context().close();
+      }));
+      const p = await open('games', { w: 390, h: 664 }); await p.waitForSelector('.gcard');
+      const y = await p.evaluate(() => { const e = document.querySelector('#view .scroll'); e.scrollTop = 9999; return e.scrollTop; }); assert.ok(y > 200); await p.locator('.gcard').last().click(); await p.waitForSelector('.gintro'); await p.goBack(); await p.waitForSelector('.gcard'); assert.equal(await p.evaluate(() => document.querySelector('#view .scroll').scrollTop), y);
+      await p.evaluate(() => DevCats.toast('Звук включён.', 6000, [['Выключить', () => {}]])); await p.waitForTimeout(250); await p.locator('#toast').tap({ position: { x: 24, y: 14 } }); assert.equal(await p.locator('#toast.on').count(), 0);
     },
     async 'экраны: ничего не вылезает и кнопки ничем не накрыты'() {
       await Promise.all([[320, 568], [360, 640], [390, 664], [568, 320], [667, 375], [844, 390], [820, 1180]].map(async ([w, h]) => {

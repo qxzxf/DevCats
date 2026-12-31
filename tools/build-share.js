@@ -1,6 +1,6 @@
 /* Готовит папку c/: страницы и картинки, которые мессенджеры показывают вместо голой ссылки.
    Они не выполняют JavaScript, поэтому превью должны лежать готовыми файлами.
-   Коты: c/<фраза>, экзамен: c/exam, игры: c/play-<id>, тесты: c/test-<id>, живые фото: c/live-<id>, и то же в c/en/.
+   Коты: c/<фраза>, экзамен: c/exam, игры: c/play-<id>, тесты: c/test-<id>, живые фото: c/live-<id>, снежный кот: c/snow, и то же в c/en/.
    Запуск: npm install && npm run share */
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -57,6 +57,13 @@ async function newYear(browser) {
   const png = await p.screenshot({ clip: { x: 0, y: 0, width: 900, height: 472.5 } }); await p.close(); return png;
 }
 
+/* Картинка к ссылке на снежного кота: верх его открытки, без слов, поэтому одна на оба языка */
+async function snowCard(browser) {
+  const p = await browser.newPage(); await p.goto('file://' + path.join(ROOT, 'index.html') + '?ny=1#new-year-duty/ginger'); await p.waitForFunction(() => window.DevCats && DevCats.snow);
+  const url = await p.evaluate(c => DevCats.snow.portrait(document.createElement('canvas'), DevCats.snow.unpack(c), 0).then(v => v.toDataURL('image/png')), SNOWCAT); await p.close();
+  return sharp(Buffer.from(url.split(',')[1], 'base64')).extract({ left: 0, top: 272, width: 1080, height: 567 }).resize(1200, 630).png({ palette: true, colours: 256, dither: 0, effort: 8 }).toBuffer();
+}
+
 (async () => {
   const browser = await chromium.launch();
   const tab = await browser.newPage();
@@ -80,6 +87,7 @@ async function newYear(browser) {
     const D = DevCats, out = [], both = f => ['ru', 'en'].forEach((lang, i) => { const o = f(i, lang); if (o) out.push({ lang, ...o }); });
     for (const p of Content.PHRASES) both((i, lang) => ({ id: p.id, text: p[lang], pose: p.pose, coat: D.defaultCoat(p.id), prop: i ? p.propEn : p.propRu, to: p.id + '/' + D.defaultCoat(p.id), k: 'cat' }));
     both(i => ({ id: 'exam', text: ['50 пунктов. Сколько из них твои?', '50 things. How many have you survived?'][i], pose: 'senior', coat: 'ginger', to: 'exam', k: 'exam' }));
+    both(i => ({ id: 'snow', text: ['Слепил кота из снега. Слепишь лучше?', 'I built a cat out of snow. Can you do better?'][i], about: ['Два комка и хлам с рабочего стола', 'Two snowballs and some junk off my desk'][i], to: '', k: 'snow', img: 'c/snow.png', w: 1200, h: 630 }));
     await D.load(['js/play.js', 'js/quiz.js', 'js/photos.js']);
     const L = (v, i) => Array.isArray(v) ? v[i] : v;
     for (const id of Play.daily.concat(Play.arcade)) {
@@ -110,6 +118,7 @@ async function newYear(browser) {
     }
   }));
   fs.writeFileSync(path.join(ROOT, 'c/ny.png'), await sharp(await newYear(browser)).resize(1200, 630).png({ palette: true, colours: 256, dither: .6, effort: 8 }).toBuffer());
+  fs.writeFileSync(path.join(ROOT, 'c/snow.png'), await snowCard(browser));
   // значок для домашнего экрана: морда с вкладки на синем экране
   const face = fs.readFileSync(path.join(ROOT, 'favicon.svg'), 'utf8').replace(/viewBox="[^"]*">/, 'viewBox="-92 -95 184 184"><path d="M-92 -95h184v184h-184z" fill="#0000a8"/>');
   fs.writeFileSync(path.join(ROOT, 'icon.png'), await sharp(Buffer.from(face), { density: 288 }).resize(180, 180).png({ palette: true, effort: 8 }).toBuffer());

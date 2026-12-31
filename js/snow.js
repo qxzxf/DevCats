@@ -17,7 +17,8 @@
   var W = {
     open: ['Открыть форточку', 'Open the window'], shut: ['Закрыть форточку', 'Close the window'],
     cold: [['Дует', 'Drafty in here'], ['Не май месяц', 'Chilly, isn’t it'], ['О, снег', 'Oh, snow']],
-    roll: ['Катай', 'Roll it'], next: ['Теперь голову', 'Now the head'], top: ['Эту сверху', 'This one on top'],
+    roll: ['Катай', 'Roll it'], next: ['Теперь голову', 'Now the head'], top: ['Эту сверху', 'This one on top'], eyes: ['Теперь глаза', 'Now the eyes'], nos: ['Теперь нос', 'Now the nose'],
+    melts: ['Без форточки он растает к {d}. Загляни завтра', 'Without fresh air he’ll melt by {d}. Come back tomorrow'],
     hit: [['Я запомнил', 'Noted'], ['Это было лишнее', 'Uncalled for'], ['Ну всё', 'Right, that’s it']],
     usb: [['Не той стороной', 'Wrong way up'], ['Теперь обратно', 'Now flip it back']],
     who: [['Это кто?', 'Who’s that?'], ['Он тут надолго?', 'Is he staying?'], ['Место занято', 'That’s my spot']],
@@ -498,8 +499,9 @@
     me = { br: r, ba: deg(b.a), bp: quant(b.p), hr: hr, ha: deg(h.a), hp: quant(h.p), dx: lim(h.off || 0, -r * .5, r * .5), tl: lim((h.off || 0) / r * 22 + rnd(-3, 3), -14, 14), ear: [-rnd(66, 84), -rnd(138, 150) - v * 14, rnd(66, 84), -rnd(138, 150) - v * 14].map(Math.round), it: {}, nb: b.n, nh: h.n, sb: b.sd, sh: h.sd, coat: coatNo(), tm: 0 };
     melt = 0; guest = false; named = false; fx = b.x; goalX = lim(fx, minX, maxX); kill(b); kill(h); jq = .2; jv = 1.4; ear = -.9; ev = 0;
     burst(fx + me.dx, -r * 1.8, 16); thump(.9); buzz([18, 40, 10]); if (snd.on()) later(140, function () { snd.tone(430, .09, { type: 'triangle', to: 820, vol: .07 }); });
-    told = false; seat(); paintMe(); later(1000, offer); wake();
+    told = false; hush(); seat(); paintMe(); later(1000, offer); wake();
   }
+  function hush() { var e = root.querySelector('.sn-says'); if (e) e.classList.remove('on'); }
   function paintMe() {
     if (!root) return; var p = me && post(me), n = me && mem.snow && mem.snow.d ? D.day() - mem.snow.d + 1 : 1, z = me && geo(me, melt);
     g.f.firstChild.setAttribute('d', !me || melt >= 1 ? '' : 'M' + -z.B + ' 0V' + -z.bh + 'H' + (z.hx - z.K) + 'V' + (z.hy - z.K * 1.7) + 'h' + 2 * z.K + 'V' + -z.bh + 'H' + z.B + 'V0z');
@@ -533,6 +535,15 @@
     if (!me || junk.length || !root || melt >= 1 || guest) return;
     var k = IT.find(function (q) { return !me.it[q]; }), x = Math.max(24, goalX - me.br - 15), v; if (!k) return;
     v = variant(k); if (k === 'eyeA' && !me.it.eyeB) { give('eyeA', v, x - 30); give('eyeB', v, x + 6); } else { if (k === 'eyeB') v = me.it.eyeA[0]; give(k, v, x - (k === 'nose' || k === 'eyeB' ? 8 : 16)); }
+    if (!named) nag(6000);
+  }
+  /* детали лежат, а их не трогают: кот называет, что это, а потом прилаживает сам. Без лица снежного не бросаем */
+  var nagN = 0, nagged = null;
+  function nag(ms) { var n = ++nagN; later(ms, function () { if (n === nagN) stuck(); }); }
+  function stuck() {
+    var j = junk[0]; if (!me || named || guest || !j) return; if (ptr || j.st !== 'lid' || now() - touchAt < 5) { nag(2500); return; }
+    if (nagged === j) { junk.slice().forEach(auto); return; }
+    nagged = j; says(w(j.k === 'nose' ? 'nos' : 'eyes'), j.x + 10, -64, 3600); nag(7000);
   }
   function give(k, v, x) {
     var j = thing(k, v, x, 'push');
@@ -557,8 +568,13 @@
   }
   function set(k) {
     crunch(.3); buzz(12); jig(.06); if (k === 'eyeA' && me.it.eyeA[0] === 4 || k === 'eyeB') later(5000, crawl);
-    if (!named && me.it.eyeA && me.it.eyeB && me.it.nose) { me.tm = Math.round(now() - t0); named = true; t0 = 0; mem.built = 1; delete mem.snowed; tag.classList.remove('pop'); if (!still) tag.classList.add('pop'); if (mem.snow) delete mem.snow.d; later(900, function () { D.bubble(L(pick(W.who))); }); later(26000, jealous); }
+    if (!named && me.it.eyeA && me.it.eyeB && me.it.nose) { me.tm = Math.round(now() - t0); named = true; t0 = 0; mem.built = 1; delete mem.snowed; tag.classList.remove('pop'); if (!still) tag.classList.add('pop'); if (mem.snow) delete mem.snow.d; later(900, function () { D.bubble(L(pick(W.who))); }); later(7000, soon); later(26000, jealous); }
     paintMe(); store(); later(named && !me.it.wh ? 1900 : 650, offer); wake();
+  }
+  function soon() { // один раз говорим, зачем заглянуть завтра
+    if (mem.melts || !me || guest || !hasCat()) return; if (document.querySelector('.bubble.on')) { later(2500, soon); return; }
+    mem.melts = 1; D.save();
+    D.bubble(w('melts', { d: new Date(Date.now() + 6048e5).toLocaleDateString(D.lang() === 'ru' ? 'ru' : 'en-GB', { day: 'numeric', month: 'long' }) }), 5200);
   }
   function usb(n) {
     if (still || n > 1) { set('nose'); if (snd.on()) snd.click(); return; }
@@ -670,7 +686,7 @@
         if (!p.far) { b.v = b.x < LU / 2 ? 300 : -300; cue('roll', b); } // ткнули пальцем: ком откатывается, его надо вести
         else if (b.r >= NECK && !told) { told = true; later(b.x < minX - 4 || b.x > maxX + 4 ? 1900 : 200, function () { if (balls.indexOf(b) >= 0 && b.st === 'free') cue('next', b); }); }
       }
-      later(7000, nudge);
+      pushes = 0; later(7000, nudge);
     } else if (p.junk) {
       if (!p.far) auto(p.junk);
       else if (e.type === 'pointercancel') { p.junk.st = 'lid'; p.junk.y = 0; drawJunk(p.junk); }
@@ -706,12 +722,13 @@
     if (b.x > spot + 20) shove(b, spot); else { shove(b, Math.min(LU - b.r, spot + 70)); later(1300, again); }
   }
   /* человек замер на полпути: кот подсказывает следующий шаг делом. Мелкий ком подкатит, к большому выдаст второй, а если и его не берут, поставит сам */
+  var pushes = 0;
   function nudge() {
     if (me || !open || !root || ptr || !balls.length || now() - touchAt < 6) return;
     var a = balls.slice().sort(function (p, q) { return q.r - p.r; }), big = a[0], q = a[1], s = catSpan(), x = s ? s[1] + 8 : big.x - 120;
     if (big.st !== 'free') return;
     if (q) { if (big.r >= NECK && q.st === 'free') shove(q, big.x); return; }
-    if (big.r < NECK) { cue('roll', big); shove(big, lim(big.x + (big.x > spot ? -90 : 90), big.r, LU - big.r)); return; }
+    if (big.r < NECK) { if (!pushes) cue('roll', big); shove(big, lim(big.x + (big.x > spot ? -110 : 110), big.r, LU - big.r)); if (++pushes < 9) later(4200, nudge); return; }
     reach({ x: x, y: -10, hit: function () { if (balls.length !== 1 || me) return; q = ball(Math.min(x + 6, big.x - big.r - 24), 520); q.v = 60; cue('top', q); later(9000, nudge); } });
   }
   function cue(k, b) { says(w(k), b.x, -b.r * 2 - 12, 2800); }
@@ -783,14 +800,14 @@
       c.beginPath(); c.roundRect(34, 966, 1012, 420, 30); c.fillStyle = '#0000a8'; c.fill(); c.lineWidth = 11; c.strokeStyle = INK; c.stroke(); c.strokeStyle = '#54fcfc'; c.lineWidth = 3; c.strokeRect(58, 990, 964, 420); c.strokeRect(65, 997, 950, 420);
       c.textAlign = 'center'; c.textBaseline = 'middle'; line(p.t, p.t.length > 26 ? 48 : 64, '#fcfc54', 64); line(p.s, 48, '#fff', 52); line(' ', 16, '', 12);
       [made(m)].concat(['eyeA', 'nose'].filter(function (k) { return m.it[k]; }).map(function (k) { return L(LABEL[k]) + ': ' + name(k, m.it[k][0]); })).forEach(function (s) { line(s, 32, '#54fcfc', 38); });
-      rows.concat([['devcats.netlify.app', 16, '#fff', 0]]).forEach(function (q) { c.font = q[1] + 'px VGA'; c.fillStyle = q[2] || '#fff'; if (!q[3]) y = 1332; c.fillText(q[0], 540, y + q[3] / 2); y += q[3]; }); return cv2;
+      rows.concat([['devcats.netlify.app', 32, '#fff', 0]]).forEach(function (q) { c.font = q[1] + 'px VGA'; c.fillStyle = q[2] || '#fff'; if (!q[3]) y = 1319; c.fillText(q[0], 540, y + q[3] / 2); y += q[3]; }); return cv2;
     });
   }
   function card() {
     var d = el('dialog', 'sn-dlg', document.body), sure = false, m = me, f = Math.min(melt, .98), p = post(m), k, b;
     d.innerHTML = '<canvas width="1080" height="1350" role="img"></canvas><form method="dialog"><button class="key k-hit" type="button" autofocus>' + w('share') + '</button>' + '<button class="key" type="button">' + w(!guest ? 'again' : mem.snow ? 'back' : 'mine') + '</button>' + '<button class="key" aria-label="' + w('close') + '">×</button></form>';
     k = d.firstChild; k.setAttribute('aria-label', p.t + '. ' + p.s + '. ' + made(m)); b = d.querySelectorAll('button'); portrait(k, m, f);
-    b[0].addEventListener('click', function () { snd.click(); Card.blob(k).then(function (x) { return D.sendFile(x, 'devcats-snow.png', w('text', { n: p.t }), D.base() + '?snow=' + pack(m)); }).catch(function () { D.copy(D.base() + '?snow=' + pack(m), D.t('copied')); }); });
+    b[0].addEventListener('click', function () { var u = D.base() + 'c/' + (D.lang() === 'en' ? 'en/' : '') + 'snow.html#' + pack(m); snd.click(); Card.blob(k).then(function (x) { return D.sendFile(x, 'devcats-snow.png', w('text', { n: p.t }), u); }).catch(function () { D.copy(u, D.t('copied')); }); });
     b[1].addEventListener('click', function () { if (!sure && !guest) { sure = true; this.textContent = w('sure'); return; } d.close(); crash(); });
     d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); d.addEventListener('close', function () { d.remove(); hidden(); }); d.showModal(); hidden();
   }

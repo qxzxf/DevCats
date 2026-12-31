@@ -175,18 +175,23 @@
     a = a.map(L).filter(function (x) { return x !== lastSaid; });
     return lastSaid = a[Math.floor(Math.random() * a.length)];
   }
-  /* бумажное облачко у головы кота */
+  /* бумажное облачко у головы кота. Место выбирает само: сбоку, у́же, выше или ниже, лишь бы не на морде, не на снежном и не на фразе */
   var bubT;
+  function cover(r, x, y, w, h, ok) { return r ? Math.max(0, Math.max(0, Math.min(x + w, r.right) - Math.max(x, r.left)) * Math.max(0, Math.min(y + h, r.bottom) - Math.max(y, r.top)) / ((r.right - r.left) * (r.bottom - r.top)) - ok) : 0; }
   function bubble(s, ms) {
-    var b = $('bubble'), h = catEl.querySelector('.head') || catEl.firstChild, q = h.getBoundingClientRect();
+    var b = $('bubble'), q = (catEl.querySelector('.head') || catEl.firstChild).getBoundingClientRect(), z = window.DevCats.snow && window.DevCats.snow.rect(), p = view.querySelector('.phrase p'), W = innerWidth, mid = (q.left + q.right) / 2, best = null, full;
     if (!b) { b = document.createElement('div'); b.id = 'bubble'; b.className = 'bubble'; b.setAttribute('role', 'status'); room.appendChild(b); }
-    b.textContent = s; b.classList.remove('on', 'left'); b.onclick = null; b.style.pointerEvents = b.style.maxWidth = ''; void b.offsetWidth;
-    var w = b.offsetWidth, free = Math.floor(Math.max(q.left, innerWidth - q.right));
-    if (w > free && free > 104) { b.style.maxWidth = free + 'px'; if (b.offsetHeight > 116) b.style.maxWidth = ''; w = b.offsetWidth; } // лучше уже и выше, чем поперёк морды
-    var z = window.DevCats.snow && window.DevCats.snow.rect(), right = q.right + w < innerWidth - 6; // справа не влезло, ставим слева
-    if (z && right && q.right + w > z.left && q.left - w > 0) right = false; // справа стоит снежный кот, его не закрываем
-    b.classList.toggle('left', !right);
-    b.style.left = Math.max(6, right ? q.right - 6 : q.left - w + 6) + 'px'; b.style.top = Math.max(6, q.top - b.offsetHeight * .4) + 'px';
+    b.textContent = s; b.classList.remove('on', 'left', 'under'); b.onclick = null; b.style.pointerEvents = b.style.maxWidth = ''; void b.offsetWidth;
+    full = b.offsetWidth; p = p && p.getBoundingClientRect(); z = z && { left: z.left, right: z.right, top: z.top, bottom: z.top + z.height / 2 };
+    [full, W - q.right, q.left, z ? z.left - q.right : 0].forEach(function (max, n) {
+      max = Math.floor(max); if (n && (max < 96 || max >= full)) return;
+      b.style.maxWidth = n ? max + 'px' : ''; var w = b.offsetWidth, h = b.offsetHeight, up = q.top - h * .4; if (n && h > 116) return; // столбик по слову в строке не нужен
+      [[q.right - 6, up], [q.left - w + 6, up], [mid - w / 2, q.top - h - 4], [q.right - 6, q.top - h], [q.left - w + 6, q.top - h], [mid - w / 2, q.bottom], [q.left - w / 2, q.bottom - 8], [q.right - w / 2, q.bottom - 8]].forEach(function (c, i) {
+        var x = Math.max(6, Math.min(W - w - 6, c[0])), y = Math.max(6, c[1]), k = cover(q, x, y, w, h, .1) * 3 + cover(z, x, y, w, h, .1) * 2 + cover(p, x, y, w, h, 0) * 2 + i * .03 + (n ? .05 : 0);
+        if (!best || k < best.k) best = { k: k, x: x, y: y, m: b.style.maxWidth, l: x + w / 2 < mid, u: i > 4 };
+      });
+    });
+    b.style.maxWidth = best.m; b.classList.toggle('left', best.l); b.classList.toggle('under', best.u); b.style.left = best.x + 'px'; b.style.top = best.y + 'px';
     b.classList.add('on'); clearTimeout(bubT); bubT = setTimeout(function () { b.classList.remove('on'); }, ms || 2200);
   }
   function buzz(p) { if (navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
@@ -311,7 +316,9 @@
   function setMode(m, o) {
     o = o || {};
     if (bye) { var f = bye; bye = null; f(); }
-    var changed = mode !== m;
+    var changed = mode !== m, box = view.querySelector('.scroll');
+    if (changed && KEEP[mode] && box) tops[mode] = (box.querySelector('input') || {}).value ? 0 : box.scrollTop;
+    if (changed) lost = !!KEEP[m];
     clearInterval(typing); clearInterval(tick); dropBug(); keyFn = stayFn = null;
     mode = m; up = o.up || 'cat'; room.dataset.mode = m;
     room.toggleAttribute('data-focus', !!o.focus); room.toggleAttribute('data-play', !!o.play);
@@ -321,28 +328,31 @@
     nav(o.nav || m); syncHit(); emit('mode', m);
   }
   /* экран перерисовали вместе с кнопкой, на которой стоял фокус: ставим его на заголовок нового экрана, иначе клавиатура и читалка начинают с начала страницы */
-  var held = false;
+  var held = false, lost = false, tops = {}, KEEP = { games: 1, tests: 1, cats: 1, hall: 1, wall: 1 };
   document.addEventListener('focusin', function () { held = true; });
   new MutationObserver(function () {
-    var a = document.activeElement, h;
+    var a = document.activeElement, h, box = lost && view.querySelector('.scroll');
+    if (box) { lost = false; box.scrollTop = tops[mode] || 0; } // вернулся в список, а он на том же месте
     if (!held || a && a !== document.body && a.getClientRects().length) return;
     held = false; h = view.querySelector('h2, .phrase p');
     if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   }).observe(view, { childList: true });
+  /* «Назад» уводит из раздела, а не листает котов задом наперёд: из мессенджера заходят на минуту и хотят обратно.
+     Прошлого кота и прошлое фото помнят свайп и стрелка */
+  var been = { cat: [], live: [] };
+  function place(h, push) { try { history[push ? 'pushState' : 'replaceState'](null, '', h ? '#' + h : location.pathname + location.search); } catch (e) {} }
   function setHash(h, push) {
-    var u = h ? '#' + h : location.pathname + location.search;
-    if (h ? location.hash === u : !location.hash) return;
-    var add = push && !routing, i = (history.state && history.state.i || 0) + (add ? 1 : 0);
-    try { history[add ? 'pushState' : 'replaceState']({ i: i }, '', u); } catch (e) {}
+    var q = been[mode]; if (q && q[q.length - 1] !== h) q.push(h);
+    if (h ? location.hash !== '#' + h : location.hash) place(h, push && !routing);
   }
-  function prev() { if (history.state && history.state.i > 0) history.back(); }
+  function prev() { var q = been[mode]; if (q && q.length > 1) { q.pop(); place(q[q.length - 1]); route(); } }
 
   function showCat(p, coat, opts) {
     opts = opts || {};
     var isDay = p.id === today().id && opts.day;
     cur = { p: p, coat: coat, day: opts.day };
     sawPhrase(p.id);
-    setMode('cat', { hash: opts.day ? '' : p.id + '/' + coat, push: true });
+    setMode('cat', { hash: opts.day ? '' : p.id + '/' + coat, push: !location.hash });
     if (!opts.keep) setCat(p.pose, coat, prop(p)); else drawCat(p.pose, coat, prop(p));
     path(isDay ? t('today') : 'C:\\DEVCATS\\' + p.id + '.cat');
     var c = Cat.COATS[coat];
@@ -407,7 +417,7 @@
     view.querySelector('.wall').addEventListener('click', function (e) {
       var o = e.target.closest('[data-o]'), r = e.target.closest('[data-r]');
       if (o) openPin(mem.wall[+o.dataset.o]);
-      if (r) { mem.wall.splice(+r.dataset.r, 1); save(); pins(); showWall(); }
+      if (r) { var y = view.firstChild.scrollTop; mem.wall.splice(+r.dataset.r, 1); save(); pins(); showWall(); view.firstChild.scrollTop = y; }
     });
   }
   /* последние шесть висят на настоящей стене вокруг монитора */
@@ -442,7 +452,7 @@
   /* выход */
   var exitN = 0;
   function showExit() {
-    setMode('exit', { hash: '', path: 'C:\\' }); setCat(['judge', 'butt', 'loaf', 'hide', 'judge'][exitN % 5], rollCoat()); status('', '');
+    setMode('exit', { hash: 'exit', path: 'C:\\' }); setCat(['judge', 'butt', 'loaf', 'hide', 'judge'][exitN % 5], rollCoat()); status('', '');
     var list = t('exit').filter(function (s) { return !matchMedia('(hover:none)').matches || !/:q!/.test(s); });
     phrase(list[exitN++ % list.length]);
   }
@@ -498,11 +508,12 @@
   function toast(s, ms, acts) {
     var e = $('toast'), host = document.querySelector('dialog[open]') || room; // под открытым окном сообщения не видно
     if (e.parentNode !== host) host.appendChild(e);
-    e.textContent = s; (acts || []).forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.textContent = q[0]; b.addEventListener('click', q[1]); e.append(' ', b); });
+    function off() { e.classList.remove('on'); [].forEach.call(e.querySelectorAll('button'), function (b) { b.tabIndex = -1; }); } // ушедшее не ловит Tab
+    e.textContent = s; (acts || []).forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.textContent = q[0]; b.addEventListener('click', function () { off(); q[1](); }); e.append(' ', b); });
+    e.onclick = function (x) { if (x.target === e) off(); }; // ткнул в само сообщение: прочитал, убираем
     e.classList.toggle('acts', !!acts); e.classList.add('on'); clearTimeout(tt);
-    tt = setTimeout(function hide() { // пока на кнопке палец или фокус, сообщение не уходит, а ушедшее не ловит Tab
-      if (acts && e.matches(':hover, :focus-within')) { tt = setTimeout(hide, 1500); return; }
-      e.classList.remove('on'); [].forEach.call(e.querySelectorAll('button'), function (b) { b.tabIndex = -1; });
+    tt = setTimeout(function hide() { // пока на кнопке мышь или фокус, сообщение не уходит. После пальца наведение залипает, ему не верим
+      if (acts && e.matches(matchMedia('(hover:hover)').matches ? ':hover, :focus-within' : ':focus-within')) tt = setTimeout(hide, 1500); else off();
     }, acts ? Math.max(ms || 0, 8000) : ms || 2200);
   }
 
@@ -737,7 +748,7 @@
     view: view, room: room, setMode: setMode, setHash: setHash, path: path, status: status, phrase: phrase, message: message, bar: bar,
     mode: function () { return mode; }, define: define, go: go, ticket: function () { return going; }, warm: warm, load: load, on: on, emit: emit,
     /* fn выполнится при уходе из режима; keys(fn): fn(e) → true, если клавиша обработана */
-    leave: function (fn) { bye = fn; }, keys: function (fn) { keyFn = fn; }, stay: function (fn) { stayFn = fn; }, nav: nav, me: me, api: api, online: ONLINE,
+    leave: function (fn) { bye = fn; }, rewind: function (m) { delete tops[m]; }, keys: function (fn) { keyFn = fn; }, stay: function (fn) { stayFn = fn; }, nav: nav, me: me, api: api, online: ONLINE,
     idle: idle, toast: toast, copy: copy, sendFile: sendFile, base: base, share: share, hit: hit, syncHit: syncHit, setLive: function (x) { live = x; syncHit(); }, shot: shot, photo: photo
   };
 

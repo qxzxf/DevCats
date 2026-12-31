@@ -33,7 +33,7 @@
   function paint(p, id, same) {
     var ph = D.byId(id); at = { p: p, id: id };
     if (mem.photos.indexOf(p.id) < 0) mem.photos.push(p.id); D.saw(id); D.save();
-    D.setMode('live', { focus: 1, hash: 'live/' + p.id + '/' + id, push: !same, path: 'C:\\DEVCATS\\LIVE' });
+    D.setMode('live', { focus: 1, hash: 'live/' + p.id + '/' + id, path: 'C:\\DEVCATS\\LIVE' });
     if (!same) D.setCat(['butt', 'stare', 'judge', 'loaf', 'hide'][D.hash(p.id) % 5], D.rollCoat());
     D.setLive({ id: id, f: p.id, credit: t('livePhoto') + p.author + ', ' + p.license + t('liveCrop') }); D.status(t('liveSeen', { n: mem.photos.length, m: ALL.length }), '');
     if (same && view.querySelector('.lv')) { word(ph); return; }
