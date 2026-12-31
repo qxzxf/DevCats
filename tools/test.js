@@ -1,8 +1,8 @@
 /* Проверка в настоящем браузере: npm test. Можно часть: node tools/test.js игры тесты */
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const { chromium } = require('playwright');
-const ROOT = path.join(__dirname, '..'), TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png', webp: 'image/webp' };
-const CSP = fs.readFileSync(path.join(ROOT, 'netlify.toml'), 'utf8').match(/Content-Security-Policy = "([^"]+)"/)[1]; // защита та же, что на сайте
+const HOME = path.join(__dirname, '..'), ROOT = process.env.DIST ? path.join(HOME, 'dist') : HOME, TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png', webp: 'image/webp' };
+const CSP = fs.readFileSync(path.join(HOME, 'netlify.toml'), 'utf8').match(/Content-Security-Policy = "([^"]+)"/)[1]; // защита та же, что на сайте
 const srv = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split(/[?#]/)[0]).replace(/\/$/, '/index.html'));
   if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
@@ -110,6 +110,26 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       }));
       const p = await open('live'); await p.click('[data-a=hit]'); assert.ok(await p.evaluate(() => !!DevCats.mem.wall[0].f)); const was = await p.evaluate(() => location.hash); await p.click('[data-a=next]'); await p.goBack(); await p.waitForFunction(h => location.hash === h, was);
       await p.keyboard.press('7'); await p.waitForSelector('.wall img'); await p.click('.wall .open'); await p.waitForSelector('.lv-pic img'); assert.equal(await p.evaluate(() => location.hash), was);
+    },
+    async 'сеть: сбой, старая вкладка после обновления, застрявший кот'() {
+      const lost = p => p.waitForFunction(() => /Не загрузилось/.test(document.querySelector('#toast.on')?.textContent)), JS = /js\/play\.js/;
+      let p = await open(); await p.route(JS, r => r.abort()); await p.keyboard.press('2'); await lost(p); assert.equal(await p.evaluate(() => DevCats.mode()), 'cat');
+      await p.unroute(JS); await p.keyboard.press('2'); await p.waitForSelector('.glist'); await p.context().close();
+      p = await open('play/case', { before: p => p.route(JS, r => r.abort()) }); await lost(p); assert.equal(await p.evaluate(() => DevCats.mode()), 'cat', 'вместо игры должен лечь кот'); await p.context().close();
+      // пока вкладка была открыта, вышла новая версия. Страницу перечитываем один раз и попадаем, куда шли
+      for (const [now, ok] of [['b', 1], ['c', 0]]) {
+        let docs = 0; const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+        p = await open('', { before: async p => {
+          await p.route(/\/(\?ny=0)?$/, r => { docs++; return r.fulfill({ contentType: TYPES.html, body: html.replace(/<html lang="ru"[^>]*>/, `<html lang="ru" data-build="${docs > 1 ? 'b' : 'a'}">`) }); });
+          await p.route(/build\.txt/, r => r.fulfill({ body: now })); await p.route(JS, r => docs > 1 && ok ? r.fallback() : r.abort());
+        } });
+        await p.keyboard.press('2'); if (ok) await p.waitForSelector('.glist'); else { await p.waitForFunction(() => sessionStorage.dcAgain && window.DevCats); await lost(p); await p.keyboard.press('2'); await p.waitForTimeout(300); }
+        assert.ok(docs <= (ok ? 2 : 3), 'страница перечитывается по кругу: ' + docs); await p.context().close();
+      }
+      // не приехал сам код: через восемь секунд на экране ссылка, она и чинит
+      const c = await b.newContext({ locale: 'ru-RU' }); p = await c.newPage(); await p.route(/js\/content\.js/, r => r.abort()); await p.goto(U);
+      assert.ok(!await p.isVisible('.late')); await p.evaluate(() => document.querySelector('.late').getAnimations().forEach(a => a.finish())); assert.ok(await p.isVisible('.late'));
+      await p.unroute(/js\/content\.js/); await p.click('.late'); await p.waitForSelector('#cat svg'); assert.equal(await p.locator('.late').count(), 0); await c.close();
     },
     async 'ссылки: markdown и страницы для мессенджеров'() {
       const p = await open('merge-conflict/tux'); await p.click('#kMd');

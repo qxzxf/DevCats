@@ -15,6 +15,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/vga.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -39,7 +40,7 @@
           <div class="tube" id="tube">
             <div class="panel">
               <h1 class="path" id="path">DEVCATS</h1>
-              <div class="view" id="view"></div>
+              <div class="view" id="view"><a class="late" href="">Кот застрял по дороге. Нажми, и попробуем ещё раз<span lang="en">The cat got stuck on the way. Tap to try again</span></a></div>
               <div class="status"><span id="statL"></span><button type="button" id="statR" disabled></button></div>
             </div>
             <nav class="fbar" id="fbar"></nav>
@@ -81,9 +82,9 @@
 <noscript><p class="noscript">Коту нужен JavaScript. The cat needs JavaScript.</p></noscript>
 
 <script src="js/season.js" defer></script>
-<script src="js/cat.js" defer></script>
-<script src="js/content.js" defer></script>
+<script src="js/cat.js" defer fetchpriority="high"></script>
+<script src="js/content.js" defer fetchpriority="high"></script>
 <script src="js/card.js" defer></script>
-<script src="js/app.js" defer></script>
+<script src="js/app.js" defer fetchpriority="high"></script>
 </body>
 </html>

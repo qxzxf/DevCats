@@ -36,7 +36,7 @@
   function open(arg) {
     var id = String(arg || '').split('/')[0];
     if (!S[id]) return showList();
-    return D.load(['js/quiz/' + id + '.js']).then(function () { levels(id); }, function () { D.toast(t('loadErr'), 4000); showList(); });
+    return D.load(['js/quiz/' + id + '.js']).then(function () { levels(id); });
   }
   function levels(id) {
     D.setMode('test', { focus: 1, nav: 'tests', up: 'tests', hash: 'test/' + id, path: 'A:\\' + L(S[id].mark) }); D.setCat('stare', D.defaultCoat(id)); D.status(t('qRule'), '');

@@ -19,6 +19,17 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# к адресу дописан отпечаток содержимого, поэтому хранить можно долго
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 [[headers]]
   for = "/live/*"
   [headers.values]

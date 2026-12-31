@@ -154,6 +154,9 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 .dos:active { transform: translate(4px, 4px); box-shadow: 4px 4px 0 #0008; }
 .dos.go { background: var(--vga-yellow); } .dos.go:hover { background: #fff; } .dos.sure { background: #a80000; color: #fff; padding-inline: 10px; } .dos:disabled { opacity: .55; cursor: default; }
 .dos.plain { background: none; color: var(--vga-aqua); box-shadow: none; padding-inline: 6px; }
+/* виден, только если скрипты не приехали: проявляется сам, без них */
+.late { margin: auto; padding: 0 24px; color: inherit; text-align: center; text-wrap: balance; visibility: hidden; animation: late .01s 8s forwards; } .late span { display: block; margin-top: 10px; }
+@keyframes late { to { visibility: visible; } }
 .center { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; text-align: center; padding: 34px 18px 14px; }
 .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }
 .wall li { border: 2px solid var(--vga-cyan); display: flex; flex-direction: column; }

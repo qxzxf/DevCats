@@ -446,17 +446,39 @@
   }
 
   /* ---------- меню и подгрузка ---------- */
+  var V = {};                                   // отпечатки файлов, их вписывает tools/build.js
   var loaded = {};
+  function link(f) { return V[f] ? f + '?v=' + V[f] : f; }
   function load(files) {
     return Promise.all((files || []).map(function (f) {
       return loaded[f] = loaded[f] || new Promise(function (ok, no) {
         var css = /\.css$/.test(f), e = document.createElement(css ? 'link' : 'script');
-        if (css) { e.rel = 'stylesheet'; e.href = f; } else { e.async = false; e.src = f; }
+        if (css) { e.rel = 'stylesheet'; e.href = link(f); } else { e.async = false; e.src = link(f); }
         e.onload = ok; e.onerror = function () { delete loaded[f]; e.remove(); no(f); };
         document.head.appendChild(e);
       });
     }));
   }
+  /* тихо положить файлы в кэш, чтобы потом открылось сразу. На совсем плохой сети и с экономией трафика не мешаем */
+  function warm(files) {
+    var c = navigator.connection; if (!ONLINE || c && (c.saveData || /2g/.test(c.effectiveType))) return;
+    files.forEach(function (f) { if (!loaded[f]) fetch(link(f), { priority: 'low' }).catch(function () {}); });
+  }
+  /* вкладку не закрывают неделями, а сайт за это время обновился. Узнаём об этом, когда к ней вернулись
+     или когда что-то не загрузилось, и на следующем переходе перечитываем страницу целиком */
+  var BUILD = document.documentElement.dataset.build, asked = Date.now(), stale = false;
+  function newer() {
+    if (!BUILD) return Promise.resolve(false);
+    return fetch('build.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : BUILD; }).then(function (s) { return stale = s.trim() !== BUILD; }, function () { return false; });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - asked > 18e5) { asked = Date.now(); newer(); } });
+  function again(id, arg) {
+    var was; try { was = sessionStorage.dcAgain; sessionStorage.dcAgain = BUILD; } catch (e) {}
+    if (was === BUILD) return stale = false; // уже перечитывали и получили то же самое: по кругу не ходим
+    history.replaceState(null, '', '#' + (id === 'cat' ? '' : id + (arg != null && arg !== '' ? '/' + arg : ''))); location.reload(); return true;
+  }
+  /* украшения грузятся сами, и пожаловаться некому: моргнула сеть, пробуем ещё */
+  function try3(f, left) { load(f).catch(function () { if (left) setTimeout(function () { try3(f, left - 1); }, 5000); }); }
   /* режим: files подгрузить, show(аргумент) показать */
   var PASS = ['css/play.css', 'css/pass.css', 'js/pass.js'];
   var modes = {
@@ -474,10 +496,14 @@
   function go(id, arg) {
     var m = modes[id], n = ++going, slow;
     if (!m) return;
+    if (stale && again(id, arg)) return;
     if (!m.files) return m.show(arg);
     slow = setTimeout(function () { if (n === going) toast(t('loading'), 20000); }, 400);
     function done() { clearTimeout(slow); if ($('toast').textContent === t('loading')) $('toast').classList.remove('on'); }
-    return load(m.files).then(function () { if (n === going) return modes[id].show(arg); }).then(done, function (e) { done(); if (e instanceof Error) console.error(e); if (n === going) toast(t('loadErr'), 4000); });
+    return load(m.files).then(function () { if (n === going) return modes[id].show(arg); }).then(done, function (e) {
+      if (e instanceof Error) console.error(e);
+      return newer().then(function (y) { done(); if (n !== going || y && again(id, arg)) return; if (!mode) go('cat'); toast(t('loadErr'), 4000); });
+    });
   }
 
   var NAV = [['1', 'f1', 'cat'], ['2', 'f2', 'games'], ['3', 'f3', 'tests'], ['4', 'f4', 'pass'], ['5', 'f5', 'hall'], ['6', 'f6', 'live'], ['7', 'f7', 'wall'], ['0', 'f0', 'exit']];
@@ -613,7 +639,7 @@
     plain: PLAIN, defaultCoat: defaultCoat, rollCoat: rollCoat, setCat: setCat, showCat: function (id) { showCat(byId(id), defaultCoat(id)); }, next: next, catEl: catEl, say: say, bubble: bubble, lookAt: lookAt, buzz: buzz,
     sound: { on: function () { return !!mem.sound; }, audio: audio, noise: noise, tone: tone, click: click, chirp: chirp },
     view: view, room: room, setMode: setMode, setHash: setHash, path: path, status: status, phrase: phrase, message: message, bar: bar,
-    mode: function () { return mode; }, define: define, go: go, ticket: function () { return going; }, load: load, on: on, emit: emit,
+    mode: function () { return mode; }, define: define, go: go, ticket: function () { return going; }, warm: warm, load: load, on: on, emit: emit,
     /* fn выполнится при уходе из режима; keys(fn): fn(e) → true, если клавиша обработана */
     leave: function (fn) { bye = fn; }, keys: function (fn) { keyFn = fn; }, stay: function (fn) { stayFn = fn; }, nav: nav, me: me, api: api, online: ONLINE,
     toast: toast, copy: copy, sendFile: sendFile, base: base, share: share, hit: hit, syncHit: syncHit, setLive: function (x) { live = x; syncHit(); }, photo: photo
@@ -624,7 +650,8 @@
   var start = document.fonts ? Promise.race([document.fonts.load('32px VGA', 'Аa'), new Promise(function (r) { setTimeout(r, 1200); })]) : Promise.resolve();
   start.catch(function () {}).then(function () {
     route(); idle(); planBug();
-    if (Season.on) [['css/decor.css', 'js/decor.js'], ['css/snow.css', 'js/snow.js']].forEach(function (f) { load(f).catch(function () {}); });
+    if (Season.on) [['css/decor.css', 'js/decor.js'], ['css/snow.css', 'js/snow.js']].forEach(function (f) { try3(f, 2); });
+    setTimeout(function () { warm(Object.keys(modes).reduce(function (a, k) { return a.concat((modes[k].files || []).filter(function (f) { return a.indexOf(f) < 0; })); }, ['js/games.js'])); }, 4000);
     if (mem.hall && /^https?:/.test(location.protocol)) load(['js/pass.js']).then(function () { DevCats.checkDuty(); }, function () {});
   });
   addEventListener('popstate', route);

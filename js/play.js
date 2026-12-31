@@ -41,14 +41,14 @@
         setTimeout(function () { if (b.isConnected) b.querySelector('em').textContent = t('loading'); }, 200); D.go('play', b.dataset.g);
       });
       warm();
-    }, function () { D.toast(t('loadErr'), 4000); if (!D.mode()) D.go('cat'); });
+    });
   }
 
   /* пока человек читает список, задачи дня тихо едут в кэш: на плохой сети касание откроет игру сразу */
   var warmed = false;
   function warm() {
-    var c = navigator.connection; if (warmed || !D.online || c && (c.saveData || /2g/.test(c.effectiveType))) return; warmed = true;
-    setTimeout(function () { DAILY.forEach(function (id) { if (!daily(id).res && !G[id]) ['js/games/' + id + '.js', 'css/games/' + id + '.css'].forEach(function (f) { fetch(f, { priority: 'low' }).catch(function () {}); }); }); }, 900);
+    if (warmed) return; warmed = true;
+    setTimeout(function () { DAILY.forEach(function (id) { if (!daily(id).res) D.warm(['js/games/' + id + '.js', 'css/games/' + id + '.css']); }); }, 900);
   }
   /* день закрыт: один счёт на все задачи, его и показывают друзьям */
   function sum() { var n = 0, m = 0; DAILY.forEach(function (id) { var r = daily(id).res; n += r && r.score || 0; m += top(id); }); return { n: n, m: m }; }
@@ -68,7 +68,7 @@
   function open(arg) {
     var id = String(arg || '').split('/')[0];
     if (ALL.indexOf(id) < 0) return showList(); var n = D.ticket();
-    return D.load(['css/games/' + id + '.css', 'js/games/' + id + '.js']).then(function () { if (n !== D.ticket()) return; if (isDaily(id) && daily(id).res) try { return result(G[id], daily(id).res, false, true); } catch (e) { console.warn(e); delete daily(id).res; } intro(G[id]); }, function () { D.toast(t('loadErr'), 4000); if (!D.mode()) D.go('cat'); });
+    return D.load(['css/games/' + id + '.css', 'js/games/' + id + '.js']).then(function () { if (n !== D.ticket()) return; if (isDaily(id) && daily(id).res) try { return result(G[id], daily(id).res, false, true); } catch (e) { console.warn(e); delete daily(id).res; } intro(G[id]); });
   }
   function intro(g) {
     var d = isDaily(g.id), r = d ? daily(g.id) : rec(g.id), foot;
