@@ -64,9 +64,9 @@
 @media (min-width: 901px) { .wd-path { --c: 24px; grid-template-rows: repeat(3, auto); grid-auto-flow: column; column-gap: 20px; margin: 0; } .wd-path b { width: 24px; height: 24px; } }
 /* узкий экран: заголовок, пояснение, карточка, ходы, остальное ниже. На самом узком карточка сразу под заголовком */
 @media (max-width: 900px) and (min-height: 481px), (max-width: 760px) {
-  .gres:has(.wd-card) { display: flex; flex-direction: column; } .gres:has(.wd-card) > div { display: contents; } .gres:has(.wd-card) > div > * { flex: none; order: 4; }
-  .gres:has(.wd-card) h2, .gres:has(.wd-card) h2 + p { order: 0; } .gres:has(.wd-card) .wd-card { order: 1; } .gres:has(.wd-card) .wd-note { order: 2; } .gres:has(.wd-card) .wd-path { order: 3; }
+  .gres:has(.wd-card) { display: flex; flex-direction: column; } .gres:has(.wd-card) > div:not(.lamps) { display: contents; } .gres:has(.wd-card) > div:not(.lamps) > * { flex: none; order: 4; }
+  .gres:has(.wd-card) :is(h2, .gtext, .gtrain, .grank) { order: 0; } .gres:has(.wd-card) .wd-card { order: 1; } .gres:has(.wd-card) .wd-note { order: 2; } .gres:has(.wd-card) .wd-path { order: 3; }
   .wd-card { padding: 11px 14px 34px; } .wd-card h3 { font-size: 30px; } .wd-card p { font-size: 21px; } .wd-card::after { width: 15px; height: 15px; bottom: 8px; }
 }
-@media (max-width: 340px) { .gres:has(.wd-card) h2 + p { order: 2; } .wd-card { padding: 5px 12px 26px; margin-bottom: 10px; } .wd-card h3 { font-size: 26px; } .wd-card em, .wd-card small { font-size: 16px; } .wd-card small { margin: 0; } .wd-card p { font-size: 20px; line-height: 1.12; margin-top: 4px; } .wd-card::after { bottom: 4px; } }
+@media (max-width: 340px) { .gres:has(.wd-card) .gtext { order: 2; } .wd-card { padding: 5px 12px 26px; margin-bottom: 10px; } .wd-card h3 { font-size: 26px; } .wd-card em, .wd-card small { font-size: 16px; } .wd-card small { margin: 0; } .wd-card p { font-size: 20px; line-height: 1.12; margin-top: 4px; } .wd-card::after { bottom: 4px; } }
 @media (max-height: 480px) and (min-width: 481px) { .wd-card { padding: 4px 14px 28px; } .wd-card h3 { font-size: 26px; } .wd-card em, .wd-card small { font-size: 16px; } .wd-card small { margin: 0; } .wd-card p { font-size: 20px; line-height: 1.1; margin-top: 4px; } .wd-card::after { width: 13px; height: 13px; bottom: 6px; } }

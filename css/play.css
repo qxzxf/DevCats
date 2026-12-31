@@ -6,6 +6,20 @@
 .gcard b { font: inherit; color: var(--vga-yellow); margin-bottom: 4px; } .gcard span { flex: 1; }
 .gcard em { font-style: normal; margin-top: 8px; color: var(--vga-aqua); } .gcard em.new { color: #fff; } .gcard em.new::before { content: '■ '; color: #fc5454; } .gcard em.ok::before { content: '► '; color: var(--vga-yellow); }
 .games .gday { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; max-width: none; } .gday .dos { color: #000; }
+.gcard em.no::before { content: '× '; } .gcard em.no { color: #ff9c9c; }
+.gs { font: inherit; background: var(--vga-yellow); color: #000; padding: 3px 9px; white-space: nowrap; }
+/* журнал ночи */
+.gpm { list-style: none; margin: 0 0 14px; padding: 0; line-height: 20px; max-width: 72ch; } .gpm li { display: flex; margin-bottom: 4px; } .gpm time { color: var(--vga-aqua); flex: none; width: 56px; } .gpm .no { color: #ff9c9c; }
+/* лампочки дня */
+.scroll.lit { margin-top: 0; padding-top: 0; } .scroll.lit .lamps + h2 { margin-top: 0; }
+.lamps { display: flex; justify-content: center; margin: 0 0 4px; order: -1; } .lamps button { width: 58px; height: 52px; display: flex; justify-content: center; align-items: flex-start; }
+.lamps svg { width: 26px; height: 46px; overflow: visible; transform-origin: 50% 0; margin-top: -4px; } .lamps button:nth-child(even) svg { margin-top: 0; } .lamps button:nth-child(3) svg { margin-top: 3px; }
+.lamps path { stroke: var(--vga-cyan); stroke-width: 2; fill: none; } .lamps .c { fill: var(--vga-cyan); } .lamps .g { fill: #000080; } .lamps .x { display: none; }
+.lamps .on .g { fill: var(--k); stroke: #fff; } .lamps .on svg { filter: drop-shadow(0 0 7px var(--k)); } .lamps .bad .g { fill: #3c3c50; stroke: #a8a8a8; } .lamps .bad .x { display: block; stroke: #ff9c9c; }
+.lamps button:nth-child(1) { --k: #ff5b45; } .lamps button:nth-child(2) { --k: #ffe14a; } .lamps button:nth-child(3) { --k: #55e060; } .lamps button:nth-child(4) { --k: #5cc0ff; } .lamps button:nth-child(5) { --k: #ff9d3a; }
+.lamps .now .c { fill: #fff; stroke: #fff; } .lamps button:hover svg { transform: rotate(7deg); }
+.lamps .pop svg { animation: lamp 1.100s .35s ease-out both; } .lamps .pop .g { animation: lampg .5s .55s steps(5) both; }
+@keyframes lamp { 0% { transform: none; } 20% { transform: rotate(16deg); } 45% { transform: rotate(-11deg); } 70% { transform: rotate(6deg); } 100% { transform: none; } } @keyframes lampg { 0%, 40%, 80% { fill: #000080; } }
 .gcard:hover { border-color: var(--vga-yellow); background: #0000d0; }
 .gpic { display: block; aspect-ratio: 8 / 5; background: #000; overflow: hidden; flex: none; } .gpic svg { display: block; width: 100%; height: 100%; }
 
@@ -22,8 +36,10 @@
 .gpause { position: absolute; inset: 0; z-index: 9; background: #0000a8e6; display: flex; overflow: auto; padding: 24px 18px 14px; } .gpause > div { margin: auto; max-width: 460px; } .gpause p { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; }
 
 .gres p { margin: 0 0 12px; line-height: 20px; max-width: 72ch; }
-.grank { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 12px; } .grank b { font: inherit; background: var(--vga-yellow); color: #000; padding: 3px 9px; } .grank span { color: var(--vga-aqua); }
+.grank { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 14px; margin: 0 0 12px; } .grank span { color: var(--vga-aqua); } .grank span b { font: inherit; color: #fff; } .grank .rec { color: #000; background: var(--vga-aqua); padding: 3px 7px; margin-left: -8px; }
+.gres .gtrain { display: inline-block; background: var(--vga-cyan); color: #000; padding: 3px 9px; }
 .grows { margin: 0 0 12px; max-width: 460px; } .grows div { display: flex; gap: 8px; line-height: 22px; } .grows dt { flex: 1; display: flex; gap: 8px; white-space: nowrap; } .grows dt::after { content: ''; flex: 1; border-bottom: 2px dotted var(--vga-cyan); margin-bottom: 6px; } .grows dd { margin: 0; color: var(--vga-yellow); text-align: right; }
+.gres > .lamps { grid-column: 1 / -1; }
 .gres.two { display: grid; grid-template-columns: minmax(280px, 5fr) minmax(300px, 6fr); gap: 0 34px; align-content: start; }
 .gres .gothers { color: var(--vga-aqua); }
 .gfoot { flex: none; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 14px 14px; border-top: 2px solid var(--vga-aqua); }
@@ -48,11 +64,12 @@
   .gintro .gpic { width: 100%; aspect-ratio: auto; flex: 0 1 150px; min-height: 76px; } .gintro > div { flex: 1 0 auto; display: flex; flex-direction: column; }
   .gintro h2, .gpause h2, .gres h2 { font-size: 24px; line-height: 26px; } .grules { margin-bottom: 14px; }
   .dos.big { font-size: 24px; padding-block: 12px; box-shadow: none; position: sticky; bottom: 0; margin: auto -12px 0; }
-  .gfoot { gap: 6px; padding: 7px 6px; } .gfoot .dos { flex: 1 1 auto; min-height: 44px; padding: 8px; box-shadow: none; white-space: normal; text-align: center; }
+  .gfoot.day .go { flex: 1 0 100%; } .gfoot { gap: 6px; padding: 7px 6px; } .gfoot .dos { flex: 1 1 auto; min-height: 44px; padding: 8px; box-shadow: none; white-space: normal; text-align: center; } .gfoot.day .dos:not(.go) { padding-inline: 3px; }
   .gpause .dos { min-height: 44px; }
 }
+@media (max-width: 340px) { .gfoot.day [data-a=list]:not(.go) { display: none; } }
 @media (max-height: 480px) and (min-width: 481px) {
   .games h2 { font-size: 24px; line-height: 24px; }
   .gintro { display: block; padding: 11px 16px 6px calc(30% + 34px); } .gintro .gpic { position: absolute; left: 16px; top: 13px; bottom: 60px; width: 30%; aspect-ratio: auto; } .gintro .big { position: absolute; left: 16px; bottom: 9px; width: 30%; min-height: 42px; box-shadow: none; } .gintro h2 { position: absolute; clip-path: inset(50%); } .gintro p { margin-bottom: 6px; } .grules { margin-bottom: 8px; } .grules li { padding-block: 2px; } .grules li::before { top: 1px; }
-  .dos.big { font-size: 16px; line-height: 16px; padding: 12px 24px; } .gfoot { padding: 6px 10px; }
+  .dos.big { font-size: 16px; line-height: 16px; padding: 12px 24px; } .gfoot { padding: 6px 10px; } .lamps { display: none; } .scroll.lit { margin-top: 8px; padding-top: 10px; }
 }

@@ -83,8 +83,8 @@
           score: n, coat: 'ginger', pose: n >= 18 ? 'stack' : t ? 'liquid' : 'judge',
           title: t ? ['Стек из ' + n + ' ' + ru(n, kotov) + ' рухнул', 'A stack of ' + n + (n === 1 ? ' cat' : ' cats') + ' came down'] : ['Стек из ' + n + ' ' + ru(n, kotov) + ' устоял', 'A stack of ' + n + (n === 1 ? ' cat' : ' cats') + ' still stands'],
           text: t ? [(bad ? 'Не удержал кот №' + (bad.n + 1) + ', ' + bad.name + '(): верх перевесило ' : 'Всю башню перевесило ') + (side > 0 ? 'вправо' : 'влево') + '. Все приземлились на лапы.', (bad ? 'Cat #' + (bad.n + 1) + ', ' + bad.name + '(), couldn’t hold it: too much weight on the ' : 'The whole tower had too much weight on the ') + (side > 0 ? 'right' : 'left') + '. Everyone landed on their feet.'] : ['Трое промахнулись мимо башни и ушли. Остальные сидят, им нормально.', 'Three missed the tower and walked off. The rest are sitting there, quite happy.'],
-          rows: [[['Положил идеально ровно', 'Placed dead centre'], [perfect + ' ' + ru(perfect, ['раз', 'раза', 'раз']), perfect + (perfect === 1 ? ' time' : ' times')]], [['Обиделись и ушли', 'Walked off'], [3 - lives + ' ' + ru(3 - lives, kots), 3 - lives + (lives === 2 ? ' cat' : ' cats')]]],
-          share: ['Сложил стек из ' + n + ' ' + ru(n, kotov) + (t ? ', и он переполнился' : ', стоит до сих пор'), 'Built a stack of ' + n + (n === 1 ? ' cat' : ' cats') + (t ? ' and it overflowed' : ', still standing')], trace: last, crash: t ? 1 : 0
+          rows: [[['Идеально ровно', 'Placed dead centre'], [perfect + ' ' + ru(perfect, ['раз', 'раза', 'раз']), perfect + (perfect === 1 ? ' time' : ' times')]], [['Обиделись и ушли', 'Walked off'], [3 - lives + ' ' + ru(3 - lives, kots), 3 - lives + (lives === 2 ? ' cat' : ' cats')]]],
+          share: ['Стек из ' + n + ' ' + ru(n, kotov) + (t ? ', и он переполнился' : ', стоит до сих пор'), 'Built a stack of ' + n + (n === 1 ? ' cat' : ' cats') + (t ? ' and it overflowed' : ', still standing')], trace: last, crash: t ? 1 : 0
         });
       }
 
@@ -105,7 +105,7 @@
         for (i = S.length - 1; i >= 0; i--) { // сверху вниз: уши нижнего поверх верхнего
           var c = S[i], y = Y(i * HT); if (y < -60 || y > H + 80) continue; var q = ripple * Math.max(0, 1 - (S.length - 1 - i) * .22) * Math.sin(ripple * 7) * .13, e = lean > .72 && i >= weak ? 'wide' : i === S.length - 1 ? 'half' : (i * 7 + Math.floor(time / 3)) % 9 ? 'half' : 'closed';
           sprite(img(c, e), cx + (c.x + sway(i)) * s, y, s, 0, 1 + q, 1 - q);
-          if (W > 250) { g.fillStyle = cam / HT > 22 ? '#cfe3ff' : INK; g.globalAlpha = .75; var lx = cx + (c.x + sway(i) + c.w / 2 + 26) * s; if (lx < W - 30) g.fillText(c.name + '()', lx, y - 14 * s); g.globalAlpha = 1; }
+          if (W > 250) { g.fillStyle = cam / HT > 22 ? '#cfe3ff' : INK; g.globalAlpha = .75; var nm = c.name + '()', nw = g.measureText(nm).width, mid = cx + (c.x + sway(i)) * s, half = (c.w / 2 + 26) * s, lx = mid + half + nw < W - 4 ? mid + half : mid - half - nw; if (lx > 4) g.fillText(nm, lx, y - 14 * s); g.globalAlpha = 1; }
         }
         bits.forEach(function (b) { sprite(img(b.c, 'wide'), cx + b.x * s, Y(b.y), s, b.r, 1, 1); });
         if (cur && (state === 'hold' || state === 'drop')) {
@@ -136,7 +136,7 @@
 
     detail: function (o) {
       if (!o.trace) return ''; var L = D.L;
-      return '<div class="st-trace"><b>' + (o.crash ? 'RangeError: Maximum cat stack size exceeded' : 'Process finished with exit code 0') + '</b>' + o.trace.map(function (q) { return '<span>&nbsp;&nbsp;at ' + D.esc(q[0]) + ' (' + L(['кот', 'cat']) + ':' + q[1] + ')</span>'; }).join('') + (o.score > o.trace.length ? '<span>&nbsp;&nbsp;' + L(['… и ещё ' + (o.score - o.trace.length), '… ' + (o.score - o.trace.length) + ' more']) + '</span>' : '') + '</div>';
+      return '<div class="st-trace"><b' + (o.crash ? '' : ' class="ok"') + '>' + (o.crash ? 'RangeError: Maximum cat stack size exceeded' : 'Process finished with exit code 0') + '</b>' + o.trace.map(function (q) { return '<span>&nbsp;&nbsp;at ' + D.esc(q[0]) + ' (' + L(['кот', 'cat']) + ':' + q[1] + ')</span>'; }).join('') + (o.score > o.trace.length ? '<span>&nbsp;&nbsp;' + L(['… и ещё ' + (o.score - o.trace.length), '… ' + (o.score - o.trace.length) + ' more']) + '</span>' : '') + '</div>';
     }
   });
 })();

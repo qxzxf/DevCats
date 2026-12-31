@@ -108,7 +108,7 @@
       ['Врёт только виновный. Все остальные говорят правду.', 'Only the culprit lies. Everyone else tells the truth.'],
       ['Выбери кота и нажми «Обвинить». Попыток три.', 'Pick a cat and press “Accuse”. You get three tries.']
     ],
-    ranks: [[0, ['Свидетель', 'Bystander']], [1, ['Понятой', 'Witness']], [2, ['Участковый', 'Constable']], [3, ['Сыщик', 'Detective']]],
+    ranks: [[0, ['Свидетель', 'Bystander']], [4, ['Понятой', 'Witness']], [7, ['Участковый', 'Constable']], [10, ['Сыщик', 'Detective']]],
     cover: function () {
       var g = function (x, c, e, a) { return '<g transform="translate(' + x + ' 88) scale(.5)">' + Cat.face(c, e, a) + '</g>'; };
       return '<svg viewBox="0 0 240 150" aria-hidden="true"><path d="M0 0h240v150H0z" fill="#8fc3ce"/><path d="M0 26h240M0 56h240M0 86h240" stroke="#5a9a8c" stroke-width="4"/><path d="M160 46q34 -44 66 -10q-8 22 -42 18l-12 12z" fill="#fffdf4" stroke="#211b28" stroke-width="4" stroke-linejoin="round"/><path d="M184 32h26M186 43h18" stroke="#211b28" stroke-width="4" stroke-linecap="round"/>' + g(44, 'ginger', 'closed', 'bow') + g(120, 'british', 'half', 'glasses') + g(196, 'tux', 'wide', '') + '<path d="M0 126h240v24H0z" fill="#ddd3b6" stroke="#211b28" stroke-width="4"/></svg>';
@@ -120,13 +120,13 @@
       var wrong = api.saved ? api.saved.w : [], pick = -1, tall = null;
       api.cat('judge', 'british');
       function draw() {
-        var t2 = api.w() < 620; if (t2 === tall) return; tall = t2;
+        var t2 = api.w() < 620; if (t2 === tall) return fit(); tall = t2;
         box.innerHTML = '<div class="cs-top"><h2>' + api.esc(q[ru]) + '</h2><p>' + (ru ? 'Only the culprit lies.' : 'Врёт только виновный.') + (tall ? '' : ru ? ' Everyone else tells the truth.' : ' Остальные говорят правду.') + '</p></div><div class="cs-list" style="--n:' + n + '" role="radiogroup">' + k.cats.map(function (c, i) {
           var w = words(k, i, ru, tall);
-          return '<button type="button" class="cs-cat" role="radio" aria-checked="false" data-i="' + i + '">' + face(c) + '<span><b>' + c.name[ru] + '</b> <i>' + api.esc(w[0]) + '</i> ' + api.esc(w[1]) + '</span></button>';
+          return '<button type="button" class="cs-cat" role="radio" aria-checked="false" data-i="' + i + '">' + face(c) + '<span><b>' + c.name[ru] + '</b> <i>' + api.esc(w[0]) + '</i> <s>' + api.esc(w[1]) + '</s></span></button>';
         }).join('') + '</div><div class="cs-foot"><p class="cs-msg" role="status"></p><button type="button" class="dos cs-go"></button></div>';
         box.querySelector('.cs-list').addEventListener('click', function (e) { var b = e.target.closest('.cs-cat'); if (b && !b.disabled) { pick = +b.dataset.i; api.sfx.tick(); paint(); } });
-        box.querySelector('.cs-go').addEventListener('click', accuse); paint();
+        box.querySelector('.cs-go').addEventListener('click', accuse); box.querySelector('.cs-list').addEventListener('scroll', more, { passive: true }); paint();
       }
       function paint() {
         [].forEach.call(box.querySelectorAll('.cs-cat'), function (b, i) { b.setAttribute('aria-checked', i === pick); b.disabled = wrong.indexOf(i) >= 0; b.classList.toggle('no', b.disabled); b.classList.remove('liar'); });
@@ -141,9 +141,16 @@
           msg = other.length ? (ru ? 'Not ' + nm + '. If he did it, ' + list + ' would be lying too.' : 'Не ' + nm + '. Будь это он, ' + (who.length < 2 ? 'соврал бы ещё и ' : 'соврали бы ещё ') + list + '.')
             : (ru ? 'Not ' + nm + '. What he said is true, and the culprit always lies.' : 'Не ' + nm + '. Он сказал правду, а виновный всегда врёт.');
         }
-        box.querySelector('.cs-msg').textContent = msg;
+        box.querySelector('.cs-msg').textContent = msg; fit();
+        var red = box.querySelector('.cs-cat.liar') || pick >= 0 && box.querySelectorAll('.cs-cat')[pick]; if (red) red.scrollIntoView({ block: 'nearest' });
         api.hud((ru ? 'Tries left: ' : 'Осталось попыток: ') + (3 - wrong.length));
       }
+      /* все показания видны сразу: не помещаются, убираем шутки, потом ужимаем строки */
+      function fit() {
+        var l = box.querySelector('.cs-list'), c = box.classList, over = function () { return l.scrollHeight > l.clientHeight + 1; }; c.remove('dry', 'tiny');
+        (tall ? ['dry', 'tiny'] : ['tiny', 'dry']).forEach(function (k) { if (over()) c.add(k); }); more();
+      }
+      function more() { var l = box.querySelector('.cs-list'); box.classList.toggle('more', l.scrollHeight - l.clientHeight - l.scrollTop > 6); }
       function accuse() {
         if (pick < 0) return; var i = pick; pick = -1;
         if (i === k.g) return done(3 - wrong.length);
@@ -151,12 +158,14 @@
         if (wrong.length > 2) return done(0); paint();
       }
       function done(score) {
-        var c = k.cats[k.g], nth = [['', ''], ['с третьей', 'third'], ['со второй', 'second'], ['с первой', 'first']][score];
+        var c = k.cats[k.g], nth = [['', ''], ['с третьей', 'third'], ['со второй', 'second'], ['с первой', 'first']][score], was = [q[0].replace(/\?$/, ''), q[1].replace(/\?$/, '')];
         api.end({
-          win: score > 0, score: score, pose: 'cone', coat: c.coat,
-          title: score ? ['Раскрыто ' + nth[0] + ' попытки', 'Solved on the ' + nth[1] + ' try'] : ['Виновный ушёл на обед', 'The culprit went to lunch'],
-          text: ['Это ' + c.name[0] + '. ' + q[2], 'It was ' + c.name[1] + '. ' + q[3]],
-          share: [q[0] + (score ? ' Раскрыто ' + nth[0] + ' попытки' : ' Виновный ушёл на обед'), q[1] + (score ? ' Solved on the ' + nth[1] + ' try' : ' The culprit went to lunch')],
+          win: score > 0, score: [0, 4, 7, 10][score], net: score, pose: score ? 'cone' : 'butt', coat: c.coat,
+          title: score ? ['Раскрыто ' + nth[0] + ' попытки', 'Solved on the ' + nth[1] + ' try'] : ['Не раскрыто, три промаха', 'Case not solved, three misses'],
+          text: [(score ? 'Это ' : 'Пока шло следствие, виновный ушёл на обед. Это был ') + c.name[0] + '. ' + q[2], (score ? 'It was ' : 'The culprit went to lunch while you were busy. It was ') + c.name[1] + '. ' + q[3]],
+          rows: [[['Промахи', 'Wrong guesses'], [['три, дело ушло в архив', 'three, case closed'], ['два, минус 6', 'two, minus 6'], ['один, минус 3', 'one, minus 3'], ['ни одного', 'none']][score]]],
+          night: score ? ['Дело «' + was[0].toLowerCase() + '» раскрыто ' + nth[0] + ' попытки', '“' + was[1] + '”: solved on the ' + nth[1] + ' try'] : ['Дело «' + was[0].toLowerCase() + '» ушло в архив', '“' + was[1] + '”: case not solved'],
+          share: [q[0] + (score ? ' Раскрыто ' + nth[0] + ' попытки' : ' Не раскрыто: виновный ушёл на обед'), q[1] + (score ? ' Solved on the ' + nth[1] + ' try' : ' Not solved: the culprit went to lunch')],
           marks: wrong.map(function () { return '❌'; }).join('') + (score ? '✅' : ''), k: k
         });
       }

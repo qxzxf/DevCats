@@ -170,9 +170,27 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       if (await p.locator('.cs-cat.no').count()) { await p.reload(); await p.click('.big'); assert.equal(await p.locator('.cs-cat.no').count(), 1); }
       for (let i = 1; i < 7 && !await p.locator('.gres').count(); i++) { const c = p.locator('.cs-cat:not(.no)').first(); if (!await c.count()) break; await c.click(); await p.click('.cs-go'); await p.waitForTimeout(300); }
       await p.waitForSelector('.gres'); assert.equal(await p.locator('.cs-why .lie').count(), 1, 'лжец ровно один');
-      assert.match(await p.textContent('.gres'), /1 день/); await p.click('[data-a=share]'); assert.match(await clip(p), /DevCats, .*play-case\.html$/s);
+      const res = await p.innerText('.gres'); assert.match(res, /\d+ из 10/); assert.match(res, /Промахи[\s\S]*Дней подряд[ .]*\s*1/); assert.equal(await p.locator('.lamps .on, .lamps .bad').count(), 1, 'лампочка дня'); assert.match(await p.textContent('.gfoot .go'), /Дальше: /); await p.click('[data-a=share]'); assert.match(await clip(p), /DevCats, .*play-case\.html$/s);
       assert.ok(await p.evaluate(() => DevCats.mem.play.today.n === 1)); await p.reload(); await p.waitForSelector('.gres'); // второй раз не начинается
-      await p.click('[data-a=list]'); await p.waitForSelector('.glist'); assert.equal(await p.locator('.gcard em:not(.new)').first().count(), 1); assert.equal(await p.locator('.gcard em.ok').count(), 1);
+      await p.click('[data-a=list]'); await p.waitForSelector('.glist'); assert.equal(await p.locator('.gcard em:not(.new)').first().count(), 1); assert.equal(await p.locator('.gcard em.ok, .gcard em.no').count(), 1);
+    },
+    async 'игры: последняя задача закрывает день, журнал уходит в чат'() {
+      const p = await open('play/case', { date: '2027-02-03T12:00' }); await p.waitForSelector('.gintro');
+      await p.click('.big'); await p.waitForSelector('.cs-list');
+      for (let i = 0; i < 7 && !await p.locator('.gres').count(); i++) { const c = p.locator('.cs-cat:not(.no)').first(); if (!await c.count()) break; await c.click(); await p.click('.cs-go'); await p.waitForTimeout(300); }
+      await p.waitForSelector('.gres');
+      // остальные четыре считаем сыгранными: важен конец дня, а не каждая игра по отдельности
+      await p.evaluate(() => { const m = DevCats.mem.play, one = JSON.parse(JSON.stringify(m.case)); Content.GAMES.daily.forEach(id => { if (id !== 'case') m[id] = Object.assign({}, m[id], one, { res: Object.assign({}, one.res, { night: ['Работало: ' + id, 'It worked: ' + id] }) }); }); DevCats.save(); });
+      await p.reload(); await p.waitForSelector('.gres'); assert.match(await p.textContent('.gfoot .go'), /День закрыт: \d+ из 50/); await p.click('.gfoot .go'); await p.waitForSelector('.gpm');
+      assert.equal(await p.locator('.gpm li').count(), 5); assert.doesNotMatch(await p.innerText('.games'), /object Object|undefined|NaN/); await p.click('[data-day]'); assert.match(await clip(p), /постмортем дня \d+[\s\S]*Счёт \d+ из 50[\s\S]*#games$/);
+    },
+    async 'игры: дежурство и лестница продолжаются с того же места, тупик даёт откат'() {
+      const p = await open('play/oncall', { w: 390, h: 664 }); await p.click('.big'); await p.waitForSelector('.oc-card.in');
+      for (let i = 0; i < 3; i++) { await p.locator('.oc-btns button').nth(i % 2).click(); await p.waitForTimeout(500); }
+      const was = [await p.innerText('.oc-card'), await p.innerText('.status')]; await p.reload(); await p.waitForSelector('.big'); assert.equal((await p.innerText('.big')).trim(), 'Продолжить'); await p.click('.big'); await p.waitForSelector('.oc-card.in');
+      assert.deepEqual([await p.innerText('.oc-card'), await p.innerText('.status')], was); await p.locator('#fbar button').first().click(); await p.click('.gpause [data-p=new]'); await p.waitForTimeout(400); assert.notEqual(await p.innerText('.status'), was[1], '«Заново» начинает заново');
+      const run = { st: { b: [3, 4, 5, 6, 4, 5, 6, 7, 3, 4, 5, 3, 6, 7, 8, 0], s: 900, m: 40, c: 0, t: 8 }, u: 1, h: [] }, q = await open('play/merge', { w: 390, h: 664, mem: { play: { merge: { n: 1, run } } } }); await q.click('.big'); await q.waitForSelector('.mg-c');
+      await q.keyboard.press('ArrowRight'); await q.waitForSelector('.mg-wall'); await q.click('.mg-wall .go'); assert.equal(await q.locator('.mg-wall').count(), 0); await q.keyboard.press('ArrowRight'); await q.waitForSelector('.gres', { timeout: 6000 }); assert.match(await q.innerText('.gres'), /Дорос до фаундера/);
     },
     async 'игры: дежурство доходит до конца, есть журнал и рекорд'() {
       const p = await open('play/oncall', { w: 390, h: 664 }); await p.click('.big'); await p.waitForSelector('.oc-card.in');

@@ -140,15 +140,20 @@
 
     start: function (api) {
       var box = api.box, L = api.L, esc = api.esc, ny = !!(window.Season && window.Season.on), G = [50, 50, 50, 50], T = 0, week = 0, used = {}, flags = {}, log = [], cur = null, ci = 0, phase = 'ask', drag = null, was = '', wild = null, warned = false;
-      box.innerHTML = '<div class="oc-top"><div class="oc-gs">' + NAME.map(function (n, i) { return '<div class="oc-g" role="img"><span>' + icon(i) + '<em></em></span><div class="oc-tr"><s></s><u></u></div></div>'; }).join('') + '</div><div class="oc-line" aria-hidden="true"><b></b><b></b><b></b><b></b><i>' + icon(3) + '</i></div></div>' +
+      box.innerHTML = '<div class="oc-top"><div class="oc-gs">' + NAME.map(function (n, i) { return '<div class="oc-g" role="img"><span>' + icon(i) + '<em></em><b></b></span><div class="oc-tr"><s></s><u></u></div></div>'; }).join('') + '</div><div class="oc-line" aria-hidden="true"><b></b><b></b><b></b><b></b><i>' + icon(3) + '</i></div></div>' +
         '<div class="oc-card" tabindex="-1"><div class="oc-who"><i></i><b></b><time></time></div><p role="status"></p></div><div class="oc-btns"><button type="button" data-k="0"></button><button type="button" data-k="1"></button></div>';
       var $ = function (s) { return box.querySelector(s); }, $$ = function (s) { return [].slice.call(box.querySelectorAll(s)); }, gs = $$('.oc-g'), card = $('.oc-card'), bt = $$('.oc-btns button'), line = $('.oc-line');
 
       function level(v) { return L(v < 12 ? ['почти на нуле', 'almost empty'] : v < 32 ? ['мало', 'low'] : v < 69 ? ['в порядке', 'fine'] : v < 89 ? ['много', 'high'] : ['почти через край', 'almost full']); }
+      /* что сдвинул прошлый ответ: след и стрелка живут до следующего. К середине зелёная, к краю красная */
+      var moved = [0, 0, 0, 0];
       function gauges(d) {
+        if (d) moved = d;
         gs.forEach(function (g, i) {
-          var v = G[i]; g.querySelector('u').style.left = v.toFixed(1) + '%'; g.classList.toggle('low', v < 22); g.classList.toggle('high', v > 78); g.querySelector('em').textContent = L(NAME[i]); g.setAttribute('aria-label', L(NAME[i]) + ': ' + level(v));
-          g.classList.remove('mv'); if (d && d[i]) { var tr = g.querySelector('s').style, old = Math.max(0, Math.min(100, v - d[i])); tr.left = Math.min(v, old) + '%'; tr.width = Math.abs(v - old) + '%'; void g.offsetWidth; g.classList.add('mv'); } // след: откуда и куда поехало
+          var v = G[i], m = moved[i], old = Math.max(0, Math.min(100, v - m)), far = Math.abs(v - 50), worse = far > Math.abs(old - 50) && far > 14, tr = g.querySelector('s').style;
+          g.querySelector('u').style.left = v.toFixed(1) + '%'; g.classList.toggle('low', v < 22); g.classList.toggle('high', v > 78); g.querySelector('em').textContent = L(NAME[i]);
+          g.setAttribute('aria-label', L(NAME[i]) + ': ' + level(v) + (m ? L(m > 0 ? [', стало больше', ', went up'] : [', стало меньше', ', went down']) : ''));
+          g.querySelector('b').textContent = m ? m > 0 ? '►' : '◄' : ''; g.classList.toggle('worse', !!m && worse); tr.left = Math.min(v, old) + '%'; tr.width = Math.abs(v - old) + '%'; g.classList.toggle('mv', !!m); g.classList.remove('jump'); if (d && m) { void g.offsetWidth; g.classList.add('jump'); }
         });
       }
       function clock() {
@@ -187,8 +192,9 @@
         });
         clock(); gauges();
       }
-      function next() {
-        if (T >= WEEK * (week + 1) && cur !== MONDAY) { cur = MONDAY; ci = -1; T = WEEK * (week + 1); } else { ci = pick(); cur = P[ci]; used[ci] = 1; }
+      function next(keep) {
+        if (keep) cur = ci < 0 ? MONDAY : P[ci]; else if (T >= WEEK * (week + 1) && cur !== MONDAY) { cur = MONDAY; ci = -1; T = WEEK * (week + 1); } else { ci = pick(); cur = P[ci]; used[ci] = 1; }
+        api.save({ g: G, t: T, w: week, u: used, f: flags, l: log, c: ci, m: moved });
         phase = 'ask'; paint(); if (cur === MONDAY) { api.hud(L(['Понедельник, 10:00', 'Monday, 10:00']), ''); line.querySelector('i').style.left = '100%'; card.classList.remove('dark'); $('.oc-who time').textContent = '10:00'; api.cat('stare'); }
         card.style.transform = ''; card.className = card.className.replace(/ ?(outl|outr|in|held)\b/g, ''); void card.offsetWidth; card.classList.add('in'); was = cur[0]; peekAt(-1);
         if (cur[0] === 'mon') { D.sound.tone(880, .07, { vol: .05 }); D.sound.tone(660, .09, { at: .09, vol: .05 }); } else if (cur[0] === 'cat') api.sfx.meow(); else D.sound.noise(.05, 1700, .2);
@@ -204,10 +210,10 @@
         log.push([ci, k, +T.toFixed(2)]); gauges(d); if (dead >= 0) { gs[dead].classList.add('dead'); api.sfx.bad(); api.buzz([60, 50, 90]); api.cat('panic'); api.after(1150, function () { done(dead); }); return; }
         var edge = G.some(function (v) { return v < 16 || v > 84; }), h; if (edge && !warned) { api.after(180, function () { D.sound.tone(230, .12, { type: 'square', vol: .04 }); }); api.buzz([30, 40, 30]); } warned = edge;
         T += 1.55 + api.rnd() * 1.7; h = at(T).h; var pose = edge ? 'panic' : h < 7 || h >= 23 ? 'sleep' : ['laptop', 'loaf', 'judge', 'long'][log.length % 4]; if (pose !== wild) { wild = pose; api.cat(pose); }
-        api.after(api.reduced ? 120 : 300, next);
+        api.after(api.reduced ? 120 : 300, function () { next(); });
       }
       function again() { // следующие выходные: шкалы подотдохнули, но ответы бьют сильнее
-        week++; used = { 0: 1 }; flags = {}; G = G.map(function (v) { return 50 + (v - 50) * .45; }); T = WEEK * week; api.toast(L([(['Вторые', 'Третьи', 'Четвёртые'][week - 1] || 'Очередные') + ' выходные подряд. Теперь всё серьёзнее', (['Second', 'Third', 'Fourth'][week - 1] || 'Another') + ' weekend in a row. It gets rougher'])); api.sfx.win(); api.cat('laptop'); api.after(420, next);
+        week++; used = { 0: 1 }; flags = {}; moved = [0, 0, 0, 0]; G = G.map(function (v) { return 50 + (v - 50) * .45; }); T = WEEK * week; api.toast(L([(['Вторые', 'Третьи', 'Четвёртые'][week - 1] || 'Очередные') + ' выходные подряд. Теперь всё серьёзнее', (['Second', 'Third', 'Fourth'][week - 1] || 'Another') + ' weekend in a row. It gets rougher'])); api.sfx.win(); api.cat('laptop'); api.after(420, next);
       }
       function done(i) {
         var n = Math.floor(T), last = log.slice(-6), h = hours(n);
@@ -233,7 +239,8 @@
         card.classList.remove('in'); card.classList.add('held'); card.style.transform = 'translateX(' + drag.d + 'px) rotate(' + (drag.d * .045).toFixed(2) + 'deg)'; peekAt(drag.d > 26 ? 1 : drag.d < -26 ? 0 : -1);
       });
       ['pointerup', 'pointercancel'].forEach(function (ev) { box.addEventListener(ev, function (e) { if (!drag || e.pointerId !== drag.id) return; var d = drag.d; drag = null; card.classList.remove('held'); if (ev === 'pointerup' && Math.abs(d) > 64) choose(d > 0 ? 1 : 0); else { card.style.transform = ''; peekAt(-1); } }); });
-      next();
+      api.loop(function () {});                // выходные долгие: перед выходом спросим, а смена сохранится
+      var sv = api.saved, ok = sv && sv.g && (sv.c < 0 || P[sv.c]); if (ok) { G = sv.g; T = sv.t; week = sv.w; used = sv.u; flags = sv.f; log = sv.l; ci = sv.c; moved = sv.m || moved; } next(ok);
       return {
         key: function (e) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return false; if (!e.repeat) choose(e.key === 'ArrowRight' ? 1 : 0); return true; },
         lang: function () { paint(); }, peek: function () { return { g: G.slice(), t: T, week: week, phase: phase, card: ci, a: [cur[4].slice(2, 6), cur[5].slice(2, 6)], monday: cur === MONDAY }; }

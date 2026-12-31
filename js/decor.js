@@ -41,7 +41,7 @@
     busy: ['С Новым годом. Салют ждёт на главном экране.', 'Happy New Year. The fireworks are waiting on the main screen.'], see: ['Смотреть', 'Watch'], title: ['{y} уже установлен', '{y} is installed'],
     patch: ['Вышел патч', 'There’s a patch'], ver: ['Патч {v}', 'Patch {v}'], read: ['Читать: патч {v}', 'Read patch {v}'], more: ['Следующий завтра', 'Next one tomorrow'], lts: ['До 31 декабря', 'Until December 31'], replay: ['Салют', 'Fireworks'],
     boo: ['Салют не согласован', 'Nobody approved the fireworks'], pin: ['Прикалывать рано: версию {y} ещё не тестировали', 'Too early to pin it: version {y} hasn’t been tested'], tree: ['Ёлка из того, что нашлось в серверной', 'A tree made of what was lying around in the server room'],
-    clean: ['Потрогал всё. Nothing to commit, working tree clean', 'You touched everything. Nothing to commit, working tree clean']
+    clean: ['Всё потрогано. Nothing to commit, working tree clean', 'You touched everything. Nothing to commit, working tree clean']
   };
 
   /* ---------- патч дня ----------
@@ -323,7 +323,7 @@
     [106, 86, '', ['Клавиша Esc', 'Esc key'], ['В vim её нажимают чаще, чем дышат', 'In vim it gets pressed more often than you breathe'], key('#fffdf4', '<text y="4" text-anchor="middle">Esc</text>')],
     [74, 113, '', ['Конденсатор', 'Capacitor'], ['Вздулся, но висит', 'Swollen, but hanging in there'], '<path d="M-4 8v7M4 8v7"/><path d="M-9 -8Q0 -18 9 -8V9H-9Z" fill="#2f6fd0"/><path d="M-9 -8Q0 -18 9 -8Q0 -4 -9 -8Z" fill="#c9cdd6"/><path d="M5 -1v7" stroke="#fff"/>'],
     [27, 126, '', ['Шарик от мышки', 'Mouse ball'], ['Ворс девяносто восьмого года', 'Lint included. Vintage 1998'], '<circle r="11.5" fill="#8d93a0"/><path d="M-5 -6q3 -2 5 -1" stroke="#fff"/><path d="M-9 5q4 -3 7 2t8 -1M2 -9q1 4 7 4" stroke="#5b5f6b" stroke-width="1.8"/>'],
-    [123, 134, '', ['Коннектор RJ-45', 'RJ-45 plug'], ['Обжал сам. Пингуется через раз', 'Crimped it myself. Answers every other ping'], '<path d="M0 4v12" stroke-width="8"/><path d="M0 6v9" stroke="#4a9fe0" stroke-width="4"/><path d="M-10 -12h20v18h-20z" fill="#dcf0f7"/><path d="M-5.5 -10v7M-1.8 -10v7M1.8 -10v7M5.5 -10v7" stroke="#d9a514" stroke-width="2"/>'],
+    [123, 134, '', ['Коннектор RJ-45', 'RJ-45 plug'], ['Обжато вручную. Пингуется через раз', 'Crimped it myself. Answers every other ping'], '<path d="M0 4v12" stroke-width="8"/><path d="M0 6v9" stroke="#4a9fe0" stroke-width="4"/><path d="M-10 -12h20v18h-20z" fill="#dcf0f7"/><path d="M-5.5 -10v7M-1.8 -10v7M1.8 -10v7M5.5 -10v7" stroke="#d9a514" stroke-width="2"/>'],
     [77, 152, '', ['Батарейка CR2032', 'CR2032 battery'], ['Когда она садится, компьютер каждый раз празднует 1 января 1980-го', 'When it dies, the computer celebrates January 1, 1980 at every boot'], '<circle r="13" fill="#d3d7dd"/><circle r="9" fill="#eceef1" stroke-width="1.6"/><path d="M-4 0h8M0 -4v8" stroke-width="2.4"/>'],
     [13, 172, '', ['Винтик', 'Screw'], ['Остался после сборки. Системник работает и без него', 'Left over after assembly. The PC works without it'], '<path d="M-3.5 -4h7v13l-3.5 6l-3.5 -6z" fill="#c3c8d0"/><path d="M-4 1l8 3M-4 6l8 3" stroke-width="1.8"/><path d="M-10 -5Q-9 -13 0 -13Q9 -13 10 -5Z" fill="#dfe3e8"/>'],
     [138, 180, 'dud', ['Сгоревшая лампочка', 'Burnt-out bulb'], ['Та самая. Выбросить жалко', 'That very one. Couldn’t bring myself to throw it out'], '<path d="M-5 -15h10v8h-10z" fill="#3d7367"/><path d="M0 15Q-11 6 -9 -3Q-8 -8 0 -8Q8 -8 9 -3Q11 6 0 15Z" fill="#4a4552"/><path d="M-5 1l4 4l2 -5l4 5" stroke="#b9b2c2" stroke-width="2"/>'],

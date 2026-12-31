@@ -10,35 +10,43 @@
   function isDaily(id) { return DAILY.indexOf(id) >= 0; }
   function rec(id) { return mem.play[id] = mem.play[id] || {}; }
   /* сегодняшнее состояние задачи: {day, st: ход, res: итог} */
-  function daily(id) { var r = rec(id); if (r.day !== D.day()) { r.day = D.day(); delete r.st; delete r.res; } return r; }
-  function solved() { return DAILY.filter(function (id) { return daily(id).res; }).length; }
+  function daily(id) {
+    var r = rec(id); if (r.day !== D.day()) { r.day = D.day(); delete r.st; delete r.res; }
+    if (id === 'case' && r.res && r.res.net == null && r.res.score < 4) { r.res.net = r.res.score; r.res.score = [0, 4, 7, 10][r.res.score]; } // до 31 декабря 2026 счёт был из трёх
+    return r;
+  }
+  /* день: сколько сыграно, сколько получилось, общий счёт */
+  function tally() { var q = { n: 0, w: 0, s: 0, m: DAILY.length }; DAILY.forEach(function (id) { var r = daily(id).res; if (r) { q.n++; q.s += r.score || 0; if (r.win !== false) q.w++; } }); return q; }
+  /* что решать дальше: первая несыгранная после этой */
+  function after(id) { var i = DAILY.indexOf(id); return DAILY.slice(i + 1).concat(DAILY.slice(0, i)).filter(function (q) { return !daily(q).res; })[0]; }
   function streak() { var s = mem.play.streak; return s && s.d >= D.day() - 1 ? s.n : 0; }
+  function soon() { var q = D.tomorrow(); return t(q.h ? 'dayInH' : 'daySoon', q).replace(/\.$/, ''); }
   function left() { var q = D.tomorrow(); return t(q.h ? 'dayNext' : 'daySoon', q); }
-  function top(id) { return id === 'case' ? 3 : 10; }
+  var TOP = 10;                                 // за каждую задачу дня можно получить десять
+  function info(id) { var g = window.Games[id]; return g.ny && window.Season.on ? g.ny : g; }
   function rankOf(g, score) { var r = null, next = null; (g.ranks || []).forEach(function (q) { if (score >= q[0]) r = q; else if (!next) next = q; }); return { r: r || (g.ranks || [])[0], next: next }; }
   function pic(svg) { return '<i class="gpic">' + svg.replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ') + '</i>'; }
   function num(g, n) { return g.format ? L(g.format(n)) : String(n); }
 
   /* ---------- список ---------- */
   function card(id) {
-    var g = window.Games[id], r = isDaily(id) ? daily(id) : rec(id), s;
-    if (g.ny && window.Season.on) g = g.ny;
-    if (isDaily(id)) s = r.res ? '<em class="ok">' + (r.res.win === false ? t('dayFail') : t('dayOf', { n: r.res.score, m: top(id) })) + '</em>' : '<em class="new">' + (r.st ? t('dayGoOn') : L(KIND[id])) + '</em>';
-    else s = '<em>' + (r.best != null ? t('best', { n: r.bt ? L(r.bt) : r.best }) : L(KIND[id])) + '</em>';
+    var g = info(id), r = isDaily(id) ? daily(id) : rec(id), s;
+    if (isDaily(id)) s = r.res ? '<em class="' + (r.res.win === false ? 'no' : 'ok') + '">' + (r.res.win === false ? t('dayFail') : t('dayOf', { n: r.res.score, m: TOP })) + '</em>' : '<em class="new">' + (r.st ? t('dayGoOn') : L(KIND[id])) + '</em>';
+    else s = '<em>' + (r.run ? t('dayGoOn') + (r.best != null ? '. ' : '') : '') + (r.best != null ? t('best', { n: r.bt ? L(r.bt) : r.best }) : r.run ? '' : L(KIND[id])) + '</em>';
     return '<li><button type="button" class="gcard" data-g="' + id + '">' + pic(g.cover) + '<b>' + esc(L(g.name)) + '</b><span>' + esc(L(g.about)) + '</span>' + s + '</button></li>';
   }
   function showList() {
     return D.load(['js/games.js']).then(function () { // обложки и названия одним файлом, сами игры грузятся по одной
       D.setMode('games', { focus: 1, nav: 'games', hash: 'games', path: 'C:\\DEVCATS\\GAMES' });
-      var k = solved(), n = streak(), has = function (id) { return window.Games[id]; }, done = k === DAILY.length, days = n > 1 ? t('streak', { n: n, d: D.plural(n, ['день', 'дня', 'дней'], ['day', 'days']) }) : '';
-      if (done) D.setCat('box', D.defaultCoat('games'), '5/5', 'crown'); else D.setCat('hunt', D.defaultCoat('games'));
-      D.status(t('daySolved', { n: k, m: DAILY.filter(has).length }), days);
-      view.innerHTML = '<div class="scroll games" tabindex="-1">' + (done ? '<h2>' + t('dayDone', { n: D.day() }) + '</h2><p class="gday">' + t('daySum', sum()) + ' ' + left() + ' <button type="button" class="dos go" data-day>' + t('dayShare') + '</button></p>' : '<h2>' + t('dayTitle') + '</h2><p>' + t('dayHint') + ' ' + left() + '</p>') +
-        '<ul class="glist">' + DAILY.filter(has).sort(function (a, b) { return !!daily(a).res - !!daily(b).res; }).map(card).join('') + '</ul>' +
-        '<h2>' + t('arcTitle') + '</h2><p>' + t('arcHint') + '</p><ul class="glist">' + ARCADE.filter(has).map(card).join('') + '</ul></div>';
+      var q = tally(), n = streak(), done = q.n === q.m;
+      if (done) D.setCat('box', D.defaultCoat('games'), q.w + '/' + q.m, q.w === q.m ? 'crown' : ''); else D.setCat('hunt', D.defaultCoat('games'));
+      D.status(q.n === q.w ? t('daySolved', { n: q.w, m: q.m }) : t('dayPlayed', q), n > 1 ? t('streak', { n: n }) : '');
+      view.innerHTML = '<div class="scroll games lit" tabindex="-1">' + lamps() + (done ? '<h2>' + t('dayDone', { n: D.day() }) + '</h2><ol class="gpm">' + story().map(function (x) { return '<li' + (x.r.win === false ? ' class="no"' : '') + '><time>' + x.at + '</time><span>' + esc(x.s) + '</span></li>'; }).join('') + '</ol><p class="gday"><b class="gs">' + t('dayOf', { n: q.s, m: q.m * TOP }) + '</b><button type="button" class="dos go" data-day>' + t('dayShare') + '</button><span>' + left() + '</span></p>' : '<h2>' + t('dayTitle') + '</h2><p>' + t('dayHint') + ' ' + left() + '</p>') +
+        '<ul class="glist">' + DAILY.slice().sort(function (a, b) { return !!daily(a).res - !!daily(b).res; }).map(card).join('') + '</ul>' +
+        '<h2>' + t('arcTitle') + '</h2><p>' + t('arcHint') + '</p><ul class="glist">' + ARCADE.map(card).join('') + '</ul></div>';
       view.firstChild.addEventListener('click', function (e) {
         var b = e.target.closest('[data-g], [data-day]'); if (!b) return; D.sound.click(); if (!b.dataset.g) return shareDay();
-        setTimeout(function () { if (b.isConnected) b.querySelector('em').textContent = t('loading'); }, 200); D.go('play', b.dataset.g);
+        setTimeout(function () { var m = b.isConnected && b.querySelector('em'); if (m) m.textContent = t('loading'); }, 200); D.go('play', b.dataset.g);
       });
       warm();
     });
@@ -50,13 +58,26 @@
     if (warmed) return; warmed = true;
     setTimeout(function () { DAILY.forEach(function (id) { if (!daily(id).res) D.warm(['js/games/' + id + '.js', 'css/games/' + id + '.css']); }); }, 900);
   }
-  /* день закрыт: один счёт на все задачи, его и показывают друзьям */
-  function sum() { var n = 0, m = 0; DAILY.forEach(function (id) { var r = daily(id).res; n += r && r.score || 0; m += top(id); }); return { n: n, m: m }; }
+  /* пять лампочек дня свисают с рамки: горит, если решена, перегорела, если не вышло. Касание открывает задачу */
+  var BULB = '<svg viewBox="0 0 26 46" aria-hidden="true"><path class="w" d="M13 0v15"/><path class="c" d="M8 14h10v8H8z"/><path class="g" d="M13 22c7 0 9 4.500 9 9 0 5-4 9.500-9 13-5-3.500-9-8-9-13 0-4.500 2-9 9-9z"/><path class="x" d="M9 28l4 4-3 3 5 5"/></svg>';
+  function lamps(now, pop) {
+    return '<div class="lamps">' + DAILY.map(function (id) {
+      var r = daily(id).res;
+      return '<button type="button" data-g="' + id + '" class="' + (r ? r.win === false ? 'bad' : 'on' : '') + (id === now ? pop ? ' now pop' : ' now' : '') + '"' + (id === now ? ' aria-current="true"' : '') + ' aria-label="' + esc(L(info(id).name) + ': ' + (r ? r.win === false ? t('dayFail') : t('dayOf', { n: r.score, m: TOP }) : t('dayNot'))) + '">' + BULB + '</button>';
+    }).join('') + '</div>';
+  }
+  /* день закрыт: из пяти итогов складывается журнал одной ночи, его и показывают друзьям. Ответов в нём нет */
+  var NIGHT = ['wires', 'regex', 'mines', 'word', 'case'];
+  function story() {
+    var at = 194, rnd = D.rng('night:' + D.day());
+    return NIGHT.filter(isDaily).map(function (id) {
+      var r = daily(id).res, x = { r: r, at: '0' + Math.floor(at / 60) + ':' + ('0' + at % 60).slice(-2), s: r.night ? L(r.night) : L(info(id).name) + ': ' + t('dayOf', { n: r.score, m: TOP }) }; at += 9 + rnd(19); return x;
+    });
+  }
   function shareDay() {
-    var q = sum(), n = streak(), s = 'DevCats, ' + t('dayN', { n: D.day() }).toLowerCase() + ': ' + t('dayOf', q);
-    DAILY.forEach(function (id) { var r = daily(id).res; s += '\n' + (r.win === false ? '🙀' : r.score === top(id) ? '👑' : '✅') + ' ' + L(window.Games[id].name) + ' ' + r.score + '/' + top(id); });
-    if (n > 1) s += '\n' + t('streak', { n: n, d: D.plural(n, ['день', 'дня', 'дней'], ['day', 'days']) });
-    send(s, D.base() + '#games');
+    var q = tally(), n = streak(), s = 'DevCats, ' + t('dayLog', { n: D.day() });
+    story().forEach(function (x) { s += '\n' + x.at + ' ' + (x.r.win === false ? '🙀' : x.r.score === TOP ? '👑' : '✅') + ' ' + x.s; });
+    send(s + '\n' + t('daySum', { n: q.s, m: q.m * TOP }) + (n > 1 ? ' ' + t('streak', { n: n }) : ''), D.base() + '#games');
   }
 
   /* ---------- правила перед игрой ---------- */
@@ -68,14 +89,14 @@
   function open(arg) {
     var id = String(arg || '').split('/')[0];
     if (ALL.indexOf(id) < 0) return showList(); var n = D.ticket();
-    return D.load(['css/games/' + id + '.css', 'js/games/' + id + '.js']).then(function () { if (n !== D.ticket()) return; if (isDaily(id) && daily(id).res) try { return result(G[id], daily(id).res, false, true); } catch (e) { console.warn(e); delete daily(id).res; } intro(G[id]); });
+    return D.load(['js/games.js', 'css/games/' + id + '.css', 'js/games/' + id + '.js']).then(function () { if (n !== D.ticket()) return; if (isDaily(id) && daily(id).res) try { return result(G[id], daily(id).res, false, true); } catch (e) { console.warn(e); delete daily(id).res; } intro(G[id]); });
   }
   function intro(g) {
     var d = isDaily(g.id), r = d ? daily(g.id) : rec(g.id), foot;
     D.setMode('intro', { focus: 1, nav: 'games', up: 'games', hash: 'play/' + g.id, path: L(g.name) });
     D.setCat(g.pose || 'stare', D.defaultCoat(g.id));
     D.status(d ? t('dayN', { n: D.day() }) : r.best != null ? t('best', { n: num(g, r.best) }) : '', d ? t('dayAll') : '');
-    foot = t(d && r.st ? 'goOn' : 'play');
+    foot = t(r.st || r.run && !d ? 'goOn' : 'play');
     view.innerHTML = '<div class="gintro">' + pic(g.cover()) + '<div><h2>' + esc(L(g.name)) + '</h2><p>' + esc(L(g.about)) + '</p>' + rules(g) + '<button type="button" class="dos big">' + foot + '</button></div></div>';
     var b = view.querySelector('.big'), go = function () { D.sound.click(); play(g, false); };
     b.addEventListener('click', go); b.focus({ preventScroll: true });
@@ -117,7 +138,7 @@
       if (over || paused) return; paused = true; cancelAnimationFrame(raf); raf = 0; if (ctl.pause) ctl.pause();
       var p = document.createElement('div'); p.className = 'gpause';
       p.innerHTML = '<div><h2>' + (help ? esc(L(g.name)) : t('paused')) + '</h2>' + rules(g) + '<p><button type="button" class="dos" data-p="on">' + t(help && !real ? 'gotIt' : 'goOn') + '</button>' + (real ? '<button type="button" class="dos plain" data-p="new">' + t('restart') + '</button><button type="button" class="dos plain" data-p="out">' + t('quit') + '</button>' : '') + '</p></div>';
-      p.addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (!b) return; D.sound.click(); if (b.dataset.p === 'on') resume(); else if (b.dataset.p === 'new') { stop(); play(g, training); } else quit(); });
+      p.addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (!b) return; D.sound.click(); if (b.dataset.p === 'on') resume(); else if (b.dataset.p === 'new') { stop(); if (!d) delete r.run; play(g, training); } else quit(); });
       box.inert = true; view.appendChild(p); p.querySelector('button').focus({ preventScroll: true });
     }
     function resume() {
@@ -129,7 +150,7 @@
       box: box, day: D.day(), daily: d, training: !!training, reduced: D.reduced, lang: D.lang(),
       L: L, esc: esc, plural: D.plural, shuffle: D.shuffle, buzz: D.buzz, toast: D.toast, say: D.say,
       rnd: D.rng(d ? g.id + ':' + D.day() : g.id + Math.random()),
-      saved: d ? r.st || null : null, save: function (o) { if (d) { r.st = o; D.save(); } },
+      saved: (d ? r.st : training ? 0 : r.run) || null, save: function (o) { if (training) return; if (d) r.st = o; else r.run = o; D.save(); }, // у задачи дня хранится ход, у длинной аркады вся партия
       w: function () { return box.clientWidth; }, h: function () { return box.clientHeight; },
       onSize: function (f) { sized.push(f); }, hud: function (l, q) { D.status(l == null ? '' : esc(l), q == null ? '' : q); },
       bar: function (list) { extra = list || []; bars(); },
@@ -185,43 +206,47 @@
     if (d) {
       r.res = o; delete r.st; r.done = (r.done || 0) + 1; if (o.win !== false) r.won = (r.won || 0) + 1;
       var s = mem.play.streak, no = D.day(); if (!s || s.d !== no) mem.play.streak = { d: no, n: s && s.d === no - 1 ? s.n + 1 : 1 };
-      mem.play.today = { d: no, n: solved() };
+      mem.play.today = { d: no, n: tally().n };
     } else if (!training && (was == null || o.score > was)) { r.best = o.score; r.bt = g.format ? g.format(o.score) : null; o.record = was != null; }
+    if (!d && !training) delete r.run;
     D.save(); result(g, o, training);
   }
   function result(g, o, training, again) {
-    var d = isDaily(g.id), r = rec(g.id), k = rankOf(g, o.score), n = streak(), html = '';
-    D.setMode('result', { focus: 1, nav: 'games', up: 'games', hash: 'play/' + g.id, path: L(g.name) + (d && !training ? ', ' + t('dayN', { n: D.day() }).toLowerCase() : '') });
+    var d = isDaily(g.id), fair = d && !training, r = rec(g.id), k = rankOf(g, o.score), n = streak(), q = d && tally(), next = fair && after(g.id), html = '';
+    D.setMode('result', { focus: 1, nav: 'games', up: 'games', hash: 'play/' + g.id, path: L(g.name) + (fair ? ', ' + t('dayN', { n: D.day() }).toLowerCase() : '') });
     D.setCat(o.pose || (o.win === false ? 'liquid' : 'loaf'), o.coat || D.defaultCoat(g.id), o.prop);
-    D.status(d ? training ? t('training') : left() : t('best', { n: num(g, r.best || 0) }), '');
-    html += '<div class="scroll gres' + (g.detail ? ' two' : '') + '"><div><h2>' + esc(L(o.title)) + '</h2>' + (o.text ? '<p>' + esc(L(o.text)) + '</p>' : '');
-    if (k.r && o.score != null) html += '<div class="grank"><span>' + t('rank') + '</span><b>' + esc(L(k.r[1])) + '</b>' + (k.next && !d ? '<span>' + t('rankNext', { r: L(k.next[1]), n: num(g, k.next[0]) }) + '</span>' : '') + '</div>';
-    var rows = (o.rows || []).map(function (q) { return [L(q[0]), L(q[1])]; });
-    if (!d) rows.unshift([t('result'), num(g, o.score) + (o.record ? ' ' + t('newBest') : '')]);
-    if (d && !training) rows.push([t('streakRow'), n + ' ' + D.plural(n, ['день', 'дня', 'дней'], ['day', 'days'])]);
-    html += '<dl class="grows">' + rows.map(function (q) { return '<div><dt>' + esc(q[0]) + '</dt><dd>' + esc(q[1]) + '</dd></div>'; }).join('') + '</dl><p class="gothers" hidden></p></div>' + (g.detail ? '<div class="gdetail">' + g.detail(o) + '</div>' : '') + '</div>';
-    html += '<div class="gfoot"><button type="button" class="dos" data-a="again">' + t(d ? 'trainMore' : 'again') + '</button><button type="button" class="dos" data-a="share">' + t('share') + '</button><button type="button" class="dos plain" data-a="list">' + t('otherGames') + '</button></div>';
+    if (d) D.status(training ? t('training') : t('dayPlay', q), training ? '' : soon()); else D.status(t('best', { n: num(g, r.best || 0) }), '');
+    html += '<div class="scroll gres' + (g.detail ? ' two' : '') + (fair ? ' lit' : '') + '">' + (fair ? lamps(g.id, !again) : '') + '<div>' + (d && training ? '<p class="gtrain">' + t('trainNote') + '</p>' : '') + '<h2>' + esc(L(o.title)) + '</h2>';
+    // счёт, звание и сколько не хватило до следующего
+    if (o.score != null) html += '<div class="grank"><b class="gs">' + (d ? t('dayOf', { n: o.score, m: TOP }) : num(g, o.score)) + '</b>' + (o.record ? '<span class="rec">' + t('newBest') + '</span>' : '') + (k.r ? '<span>' + t('rank') + ' <b>' + esc(L(k.r[1])) + '</b></span>' : '') + (k.next ? '<span>' + t('rankNext', { r: L(k.next[1]), n: d ? k.next[0] : num(g, k.next[0]) }) + '</span>' : '') + '</div>';
+    if (o.text) html += '<p class="gtext">' + esc(L(o.text)) + '</p>';
+    var rows = (o.rows || []).map(function (x) { return [L(x[0]), L(x[1])]; });
+    if (fair) rows.push([t('streakRow'), n]);
+    html += '<dl class="grows">' + rows.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl><p class="gothers" hidden></p></div>' + (g.detail ? '<div class="gdetail">' + g.detail(o) + '</div>' : '') + '</div>';
+    // после задачи дня зовём к следующей, после пятой к итогу дня
+    html += '<div class="gfoot' + (fair ? ' day' : '') + '">' + (fair ? '<button type="button" class="dos go" data-a="' + (next ? 'next">' + t('dayGo', { s: L(info(next).name) }) : 'list">' + t('dayEnd', { n: q.s, m: q.m * TOP })) + '</button>' : '') +
+      (g.noTraining && d ? '' : '<button type="button" class="dos" data-a="again">' + t(fair ? 'trainMore' : d ? 'trainNext' : 'again') + '</button>') + '<button type="button" class="dos" data-a="share">' + t('share') + '</button>' + (fair && !next ? '' : '<button type="button" class="dos plain" data-a="list">' + t('otherGames') + '</button>') + '</div>';
     view.innerHTML = html;
-    if (d && g.noTraining) view.querySelector('[data-a=again]').remove();
     view.querySelector('.gfoot').addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b) return; D.sound.click();
-      if (b.dataset.a === 'again') play(g, d); else if (b.dataset.a === 'list') D.go('games'); else shareRes(g, o, d && !training);
+      if (b.dataset.a === 'again') play(g, d); else if (b.dataset.a === 'list') D.go('games'); else if (b.dataset.a === 'next') D.go('play', next); else shareRes(g, o, fair, d && training);
     });
+    if (fair) { view.querySelector('.lamps').addEventListener('click', function (e) { var b = e.target.closest('[data-g]'); if (b && b.dataset.g !== g.id) { D.sound.click(); D.go('play', b.dataset.g); } }); if (!again) setTimeout(function () { D.sound.tone(o.win === false ? 240 : 1180, .09, { vol: .07 }); }, 620); }
     view.querySelector('.dos').focus({ preventScroll: true });
     if (!training && D.online) others(g, o, d, again);
   }
   /* сравнение с остальными: сервер хранит только число, без имён */
   function others(g, o, d, again) {
     var p = view.querySelector('.gothers');
-    D.api('play', { game: g.id, day: D.day(), score: Math.round(o.score || 0) }).then(function (s) {
+    D.api('play', { game: g.id, day: D.day(), score: o.net != null ? o.net : Math.round(o.score || 0) }).then(function (s) {
       if (!p.isConnected || !s.n) return; p.hidden = false;
       var below = s.n - s.better - s.same;
-      p.textContent = s.n < 2 ? t(d ? 'firstDay' : 'firstArc') : s.better === 0 && s.same <= 1 ? t('topOne', { n: s.n }) : below > 0 ? t('others', { n: s.n, p: Math.round(below / (s.n - 1) * 100) }) : t('othersLow', { n: s.n });
+      p.textContent = s.n < 2 ? t(d && o.win !== false ? 'firstDay' : 'firstArc') : s.better === 0 && s.same <= 1 ? t('topOne', { n: s.n }) : below > 0 ? t('others', { n: s.n, p: Math.round(below / (s.n - 1) * 100) }) : t('othersLow', { n: s.n });
     }).catch(function () {});
   }
-  function shareRes(g, o, d) {
+  function shareRes(g, o, d, training) {
     var k = rankOf(g, o.score), url = D.base() + 'c/' + (D.lang() === 'en' ? 'en/' : '') + 'play-' + g.id + '.html';
-    var s = 'DevCats, ' + L(g.name) + (d ? ', ' + t('dayN', { n: D.day() }).toLowerCase() : '') + '\n' + (o.share ? L(o.share) : L(o.title)) + (o.marks ? '\n' + o.marks : '') + (k.r && o.score != null ? '\n' + t('rank') + ': ' + L(k.r[1]) : '');
+    var s = 'DevCats, ' + L(g.name) + (d ? ', ' + t('dayN', { n: D.day() }).toLowerCase() : training ? ', ' + t('training') : '') + '\n' + (o.share ? L(o.share) : L(o.title)) + (o.marks ? '\n' + o.marks : '') + (k.r && o.score != null ? '\n' + t('rank') + ': ' + L(k.r[1]) : '');
     send(s, url);
   }
   function send(s, url) {

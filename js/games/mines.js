@@ -305,7 +305,7 @@
     id: 'mines', name: ['Не разбуди кота', 'Let Sleeping Cats Lie'], about: ['Подними тряпки с пола. Под некоторыми спят коты.', 'Lift the rags off the floor. Some have cats under them.'], pose: 'sleep',
     rules: [
       ['Подними все пустые тряпки. Под остальными спят.', 'Lift every empty rag. Leave the rest alone.'],
-      ['Цифра: сколько котов спит в восьми плитках вокруг.', 'Numbers count cats in the eight tiles around them.'],
+      ['Цифра: сколько котов спит под восемью тряпками вокруг.', 'Numbers count cats under the eight rags around them.'],
       ['Трое встанут, прод ляжет. Нашёл кота, ставь табличку.', 'Three cats up, prod down. Found one? Leave a sign.']
     ],
     ranks: [[0, ['Пылесос', 'Vacuum cleaner']], [3, ['Тапки', 'Flip-flops']], [6, ['Шерстяные носки', 'Wool socks']], [10, ['Кот', 'Cat']]],
@@ -438,7 +438,7 @@
         list.forEach(function (i) { if (!P.cat[i]) flood(A, P.num, i, 1e9).forEach(function (j) { if (!see[j]) ok[j] = 1; }); });
         open = Object.keys(ok).map(Number); if (open.length) { reveal(open, list[0]); api.sfx.move(); if (open.length > 3) api.sfx.drop(); api.buzz(8); }
         if (bad.length) wake(bad[0], had);
-        else if (!S.q) { S.q = 1; tell(touch ? ['Понял, где кот? Задержи палец на тряпке, встанет табличка.', 'Know where a cat is? Hold the rag to leave a sign.'] : ['Понял, где кот? Правая кнопка мыши ставит табличку.', 'Know where a cat is? Right-click the rag to leave a sign.']); }
+        else if (!S.q) { S.q = 1; tell(touch ? ['Знаешь, где кот? Задержи палец на тряпке, встанет табличка.', 'Know where a cat is? Hold the rag to leave a sign.'] : ['Знаешь, где кот? Правая кнопка мыши ставит табличку.', 'Know where a cat is? Right-click the rag to leave a sign.']); }
         else tell(null);
         keep(); hud(); if (!dead && !left()) finale(true);
       }
@@ -496,14 +496,15 @@
           win: win, score: score, pose: win ? 'sleep' : 'cable', coat: win ? D.defaultCoat('mines') : e.c,
           title: !win ? [e.n[0] + ' уронил прод', e.n[1] + ' took prod down'] : !w ? ['Никто не проснулся', 'Nobody woke up'] : w === 1 ? ['Проснулся только ' + e.n[0], 'Only ' + e.n[1] + ' woke up'] : ['Проснулись ' + y.n[0] + ' и ' + e.n[0] + ', прод устоял', y.n[1] + ' and ' + e.n[1] + ' woke up. Prod survived'],
           text: !win ? ['Он проснулся третьим' + (/ и /.test(fl[0]) ? ', ' : ' и ') + fl[0] + '. Серверы замолчали, и от тишины проснулись остальные.', 'He was the third one up' + (/ and /.test(fl[1]) ? ', ' : ' and ') + fl[1] + '. The servers went quiet, and the silence woke everyone else.']
-            : !w ? [{ 9: 'Девять', 10: 'Десять', 11: 'Одиннадцать' }[P.total] + ' котов так и не узнали, что ты приходил.', up(EN[P.total]) + ' cats will never know you were here.']
+            : !w ? [{ 9: 'Девять', 10: 'Десять', 11: 'Одиннадцать' }[P.total] + ' котов так и не узнали, что к ним заходили.', up(EN[P.total]) + ' cats will never know you were here.']
             : w === 1 ? ['Он ' + e.d[0] + '. Потом лёг обратно. Остальные ничего не заметили.', 'He ' + e.d[1] + '. Then he went back to sleep. The others never noticed.']
             : [y.n[0] + ' ' + y.d[0] + '. ' + e.n[0] + ' ' + e.d[0] + '. Потом оба легли обратно.', y.n[1] + ' ' + y.d[1] + '. ' + e.n[1] + ' ' + e.d[1] + '. Then they both went back to sleep.'],
           rows: [
             [['Проснулись', 'Woken up'], [['никто', 'nobody'], ['один, минус 3', 'one, minus 3'], ['двое, минус 6', 'two, minus 6'], [0, 1].map(function (l) { return a.map(function (q) { return q.n[l]; }).join(', '); })][w]], [['Подсказка', 'Hint'], S.h ? win ? ['была, минус 1', 'used, minus 1'] : ['была', 'used'] : win ? ['не понадобилась', 'not needed'] : ['лежит целая', 'never used']],
-            [['Счёт', 'Score'], [score + ' из 10', score + ' of 10']], [['Время', 'Time'], ti]
+            [['Время', 'Time'], ti]
           ],
           share: !win ? ['Проснулись трое. ' + e.n[0] + ' уронил прод', 'Woke three cats. ' + e.n[1] + ' took prod down'] : w ? ['Проснулось котов: ' + w + ', прод устоял. Время ' + ti, 'Woke ' + cats(w) + ', prod survived. Time ' + ti] : ['Все пустые тряпки подняты, никто не проснулся. Время ' + ti, 'Lifted every empty rag and nobody woke up. Time ' + ti],
+          night: !win ? ['Проснулись трое, прод лёг', 'Three cats woke up and prod went down'] : [['Никто не проснулся', 'Nobody woke up'], ['Проснулся один кот, прод устоял', 'One cat woke up, prod survived'], ['Проснулись двое, прод устоял', 'Two cats woke up, prod survived']][w],
           marks: spots.map(function (i, q) { return q < P.total - w ? '😴' : '🙀'; }).join(''),
           q: { w: P.w, h: P.h, num: P.num.join(''), tail: P.tail, f: flip ? 1 : 0, wk: a, all: spots.map(function (i) { return { i: i, n: who[i].n, c: who[i].c, s: who[i].s }; }) }
         });

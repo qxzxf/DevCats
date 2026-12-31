@@ -74,7 +74,7 @@
     var rows = [
       ['exam', t('hExam'), n ? n + ' ' + t('of') + ' 50, ' + rname(rank(n)).toLowerCase() : t('hExamNo')],
       ['tests', t('hTests'), v.length ? visaText(v, 3) : t('hTestsNo')],
-      ['games', t('hGames'), won ? t('hGamesWon', { n: won }) + (st > 1 ? ', ' + t('streak', { n: st, d: plural(st, ['день', 'дня', 'дней'], ['day', 'days']) }).toLowerCase() : '') : t('hGamesNo')],
+      ['games', t('hGames'), won ? t('hGamesWon', { n: won }) + (st > 1 ? ', ' + t('streak', { n: st }).toLowerCase() : '') : t('hGamesNo')],
       ['hall', t('hHall'), mem.hall ? t('duty', { n: mem.days || 1 }).toLowerCase() : t('hHallNo')],
       ['github', 'GitHub', t('hGh')]
     ];

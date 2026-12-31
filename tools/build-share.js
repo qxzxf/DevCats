@@ -62,7 +62,7 @@ async function poster({ art, title, about }) {
   const jobs = await tab.evaluate(async () => {
     const D = DevCats, out = [], both = f => ['ru', 'en'].forEach((lang, i) => { const o = f(i, lang); if (o) out.push({ lang, ...o }); });
     for (const p of Content.PHRASES) both((i, lang) => ({ id: p.id, text: p[lang], pose: p.pose, coat: D.defaultCoat(p.id), prop: i ? p.propEn : p.propRu, to: p.id + '/' + D.defaultCoat(p.id), k: 'cat' }));
-    both(i => ({ id: 'exam', text: ['50 пунктов. Сколько пережил ты?', '50 things. How many have you survived?'][i], pose: 'senior', coat: 'ginger', to: 'exam', k: 'exam' }));
+    both(i => ({ id: 'exam', text: ['50 пунктов. Сколько из них твои?', '50 things. How many have you survived?'][i], pose: 'senior', coat: 'ginger', to: 'exam', k: 'exam' }));
     await D.load(['js/play.js', 'js/quiz.js', 'js/photos.js']);
     const L = (v, i) => Array.isArray(v) ? v[i] : v;
     for (const id of Play.daily.concat(Play.arcade)) {

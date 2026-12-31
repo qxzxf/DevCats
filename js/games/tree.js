@@ -4,6 +4,7 @@
   var D = window.DevCats, INK = Cat.INK, SKIN = '#f3c9a0', HAIR = '#6b4430';
   var BALLS = ['#e4502f', '#ffd12e', '#3f82e6', '#ff5f8f', '#f7f2e8', '#8a5cd6'];
   /* чем человек укрепил ёлку: растёт с каждым падением */
+  var FELL = ['Упала', 'Упали', 'Упало'];
   var FIX = [null, ['Привязал к батарее', 'Tied it to the radiator'], ['Обмотал низ фольгой', 'Wrapped the base in foil'], ['Прикрутил саморезом', 'Screwed it to the floor'], ['Поставил забор', 'Put up a fence'], ['Поставил всё сразу', 'Did all of the above'], ['Купил ещё одну. Упрямый', 'Bought another one. Stubborn']];
   var CALM = [['Показалось', 'Must be nothing'], ['Сквозняк', 'Just a draught'], ['Красивый шарик', 'Nice ornament'], ['Это я вешал?', 'Did I hang that?'], ['Старая ёлка, скрипит', 'Creaky old tree'], ['Кис-кис? Нет, тихо', 'Kitty? No, all quiet'], ['Странный шарик. Моргнул', 'Odd ornament. It blinked']];
   var MAD = [['А ну слезь!', 'Get down!'], ['Опять ты!', 'You again!'], ['Всё. На кухню', 'That’s it. Kitchen']];
@@ -148,12 +149,12 @@
       function done(win) {
         var n = fell, t = ['ёлку', 'ёлки', 'ёлок'];
         var ru = D.plural;
-        var A = n ? 'Уронил ' + n + ' ' + ru(n, t) : 'Ёлка устояла', E = n ? 'You brought down ' + n + (n === 1 ? ' tree' : ' trees') : 'The tree is still up';
+        var A = n ? ru(n, FELL) + ' ' + n + ' ' + ru(n, t) : 'Ёлка устояла', E = n ? 'You brought down ' + n + (n === 1 ? ' tree' : ' trees') : 'The tree is still up';
         api.end({
           score: sum, title: [A, E], pose: n > 2 ? 'fat' : win ? 'butt' : 'cone', coat: coat,
           text: win ? ['Деплой прошёл, человек обернулся и всё увидел. Виноватым назначили пылесос.', 'The deploy went through, he turned round and saw it all. The vacuum cleaner took the blame.'] : ['Третий раз не простил. Праздник встречаешь на кухне, рядом с холодильником.', 'Third strike. You’re seeing the New Year in from the kitchen, next to the fridge.'],
           rows: [[['Ёлок на полу', 'Trees down'], n], [['Разбито шариков', 'Baubles broken'], broke], [['Поймали', 'Caught'], [3 - lives + ' ' + ru(3 - lives, ['раз', 'раза', 'раз']), 3 - lives + (lives === 2 ? ' time' : ' times')]]],
-          share: [(n ? 'Уронил ' + n + ' ' + ru(n, t) + ' и разбил ' + broke + ' ' + ru(broke, ['шарик', 'шарика', 'шариков']) : 'Разбил ' + broke + ' ' + ru(broke, ['шарик', 'шарика', 'шариков'])) + '. Ущерб ' + sum.toLocaleString('ru') + ' ₽, ни о чём не жалею', (n ? 'Brought down ' + n + (n === 1 ? ' tree' : ' trees') + ' and broke ' : 'Broke ') + broke + (broke === 1 ? ' bauble' : ' baubles') + '. $' + Math.round(sum / 50) + ' of damage, no regrets']
+          share: [(n ? ru(n, FELL) + ' ' + n + ' ' + ru(n, t) + ', шариков разбито: ' : 'Ёлка устояла, шариков разбито: ') + broke + '. Ущерб ' + sum.toLocaleString('ru') + ' ₽, ни о чём не жалею', (n ? 'Brought down ' + n + (n === 1 ? ' tree' : ' trees') + ' and broke ' : 'Broke ') + broke + (broke === 1 ? ' bauble' : ' baubles') + '. $' + Math.round(sum / 50) + ' of damage, no regrets']
         });
       }
 

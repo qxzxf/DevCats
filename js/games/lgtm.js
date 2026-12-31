@@ -111,7 +111,7 @@
       box.innerHTML = '<div class="lg-card" tabindex="-1"><div class="lg-head"><i></i><b></b><span></span></div><div class="lg-code"></div><div class="lg-stamp" aria-hidden="true"></div></div><div class="lg-side"><p class="lg-why" role="status"></p><div class="lg-time"><i></i></div><div class="lg-btns"><button type="button" class="lg-no" data-v="0"></button><button type="button" class="lg-yes" data-v="1"></button></div></div>';
       var $ = function (s) { return box.querySelector(s); }, card = $('.lg-card'), code = $('.lg-code'), why = $('.lg-why'), bar = $('.lg-time i'), stamp = $('.lg-stamp'), no = $('.lg-no'), yes = $('.lg-yes');
 
-      function hud() { api.hud(L(['Проверено: ', 'Reviewed: ']) + good + (run > 2 ? L([', подряд ', ', in a row ']) + run : ''), '♥♥♥'.slice(0, lives) + '···'.slice(0, 3 - lives)); }
+      function hud() { api.hud(L(['Верно: ', 'Right: ']) + good + (run > 2 ? L([', подряд ', ', in a row ']) + run : ''), '♥♥♥'.slice(0, lives) + '···'.slice(0, 3 - lives)); }
       function level() { return n < 4 ? 1 : n < 12 ? api.rnd() < .4 ? 1 : 2 : n < 22 ? api.rnd() < .7 ? 2 : 3 : api.rnd() < .4 ? 2 : 3; }
       function draw() { // не больше трёх одинаковых ответов подряд и без двух похожих карточек рядом
         var l = level(); if (!deck[l].length) deck[l] = api.shuffle(P.filter(function (p) { return p[0] === l; }).slice(), api.rnd);
@@ -119,7 +119,7 @@
         last = []; return deck[l].pop();
       }
       function show() {
-        q = draw(); n++; phase = 'read'; full = left = Math.max(9, 24 - n * .5); paint(); card.className = 'lg-card in'; stamp.textContent = ''; why.innerHTML = ''; D.sound.noise(.05, 1800, .2);
+        q = draw(); n++; phase = 'read'; full = left = Math.max(9, 24 - n * .5); paint(); card.className = 'lg-card in'; stamp.textContent = ''; why.textContent = n < 2 ? L(['На первом пулреквесте таймер стоит. Читай спокойно.', 'No timer on the first pull request. Take your time.']) : ''; D.sound.noise(.05, 1800, .2);
       }
       function paint() {
         var lines = q[3].split('\n'), done = phase !== 'read', add = lines.filter(function (l) { return l[0] === '+'; }).length, del = lines.filter(function (l) { return l[0] === '-'; }).length, h = D.hash(q[1] + q[3].length);
@@ -133,20 +133,20 @@
         card.className = 'lg-card ' + (v ? 'yes' : 'no'); stamp.textContent = v ? 'LGTM' : L(['ВЕРНУТЬ', 'CHANGES']); D.sound.noise(.06, 300, .8);
         if (ok) { good++; run++; D.sound.tone(560 + Math.min(8, run) * 40, .07, { at: .06 }); D.sound.tone(840 + Math.min(8, run) * 60, .09, { at: .13 }); api.buzz(12); }
         else { lives--; run = 0; if (v) { bugs++; miss.push(P.indexOf(q)); } else sent++; api.after(80, api.sfx.bad); api.buzz([50, 40, 50]); }
-        var head = ok ? v ? L(['Верно, чисто.', 'Right, it’s clean.']) : L(['Поймал.', 'Caught it.']) : v ? auto ? L(['LGTM нажался сам, баг уехал в прод.', 'LGTM pressed itself, the bug is in prod.']) : L(['Баг уехал в прод.', 'The bug is in prod.']) : L(['Зря вернул, автор обиделся.', 'Nothing wrong here. The author is hurt.']);
+        var head = ok ? v ? L(['Верно, чисто.', 'Right, it’s clean.']) : L(['Баг пойман.', 'Caught it.']) : v ? auto ? L(['LGTM нажался сам, баг уехал в прод.', 'LGTM pressed itself, the bug is in prod.']) : L(['Баг уехал в прод.', 'The bug is in prod.']) : L(['Зря, код чистый. Автор обиделся.', 'Nothing wrong here. The author is hurt.']);
         why.innerHTML = '<b class="' + (ok ? 'ok' : 'bad') + '">' + esc(head) + '</b> ' + esc(L([q[5], q[6]])); hud(); no.hidden = true; yes.textContent = lives ? L(['Дальше ►', 'Next ►']) : L(['Итог ►', 'Results ►']);
         api.cat(ok ? v ? 'loaf' : 'stare' : v ? 'panic' : 'butt'); if (!ok) yes.focus({ preventScroll: true });
       }
       function go() { if (phase !== 'told' || said < .25) return; // двойной тап не съедает объяснение
          if (!lives) return done(); no.hidden = false; if (n % 5 === 0) api.cat('judge'); show(); }
       function done() {
-        var g = good, ru = D.plural, pr = ['пулреквест', 'пулреквеста', 'пулреквестов'], bg = ['баг', 'бага', 'багов'];
+        var g = good, ru = D.plural, bg = ['баг', 'бага', 'багов'];
         api.end({
           score: g, pose: bugs > 1 ? 'panic' : bugs ? 'judge' : 'butt', coat: 'tux',
           title: bugs ? ['В прод ' + (bugs === 1 ? 'уехал один баг' : 'уехало ' + (bugs === 2 ? 'два бага' : 'три бага')), bugs === 1 ? 'One bug made it to prod' : (bugs === 2 ? 'Two' : 'Three') + ' bugs made it to prod'] : ['Багов нет, друзей тоже', 'No bugs. No friends either'],
-          text: bugs ? ['До этого ты верно разобрал ' + g + ' ' + ru(g, pr) + '. Ниже то, что будут чинить ночью.', 'Before that you got ' + g + (g === 1 ? ' pull request' : ' pull requests') + ' right. Below is what someone will fix tonight.'] : ['Все три раза ты вернул хороший код. Авторы пишут о тебе в общий чат.', 'All three times you sent back good code. The authors are typing in the team chat.'],
-          rows: [[['Уехало в прод', 'Bugs in prod'], [bugs + ' ' + ru(bugs, bg), bugs + (bugs === 1 ? ' bug' : ' bugs')]], [['Обидел авторов зря', 'Authors hurt for nothing'], sent]],
-          share: ['Верно проверил ' + g + ' ' + ru(g, pr) + ', багов пропустил: ' + bugs + '. LGTM', 'Got ' + g + (g === 1 ? ' pull request' : ' pull requests') + ' right, let ' + bugs + (bugs === 1 ? ' bug' : ' bugs') + ' through. LGTM'], miss: miss
+          text: bugs ? ['До этого было ' + g + ' ' + ru(g, ['верное решение', 'верных решения', 'верных решений']) + '. Ниже то, что будут чинить ночью.', 'Before that you got ' + g + (g === 1 ? ' pull request' : ' pull requests') + ' right. Below is what someone will fix tonight.'] : ['Все три раза вернулся хороший код. Авторы пишут о тебе в общий чат.', 'All three times you sent back good code. The authors are typing in the team chat.'],
+          rows: [[['Уехало в прод', 'Bugs in prod'], [bugs + ' ' + ru(bugs, bg), bugs + (bugs === 1 ? ' bug' : ' bugs')]], [['Возвращено зря', 'Rejected for nothing'], sent]],
+          share: ['Верных решений на ревью: ' + g + ', багов ушло в прод: ' + bugs + '. LGTM', 'Got ' + g + (g === 1 ? ' pull request' : ' pull requests') + ' right, let ' + bugs + (bugs === 1 ? ' bug' : ' bugs') + ' through. LGTM'], miss: miss
         });
       }
 
@@ -156,7 +156,7 @@
       ['pointerup', 'pointercancel'].forEach(function (ev) { box.addEventListener(ev, function (e) { if (!drag || e.pointerId !== drag.id) return; var d = drag.d; drag = null; card.classList.remove('held'); card.dataset.to = ''; card.style.transform = ''; if (ev === 'pointerup' && Math.abs(d) > 70) answer(d > 0 ? 1 : 0); }); });
       hud(); show();
       api.loop(function (dt) {
-        if (phase === 'read') { if (!drag) left -= dt; bar.style.transform = 'scaleX(' + Math.max(0, left / full).toFixed(3) + ')'; bar.className = left < 5 ? 'hot' : ''; if (left < 5 && Math.floor(left * 2) !== next) { next = Math.floor(left * 2); if (left > 0) D.sound.tone(next % 2 ? 500 : 620, .03, { vol: .03 }); } if (left <= 0) answer(1, true); }
+        if (phase === 'read') { if (!drag && n > 1) left -= dt; bar.style.transform = 'scaleX(' + Math.max(0, left / full).toFixed(3) + ')'; bar.className = left < 5 ? 'hot' : ''; if (left < 5 && Math.floor(left * 2) !== next) { next = Math.floor(left * 2); if (left > 0) D.sound.tone(next % 2 ? 500 : 620, .03, { vol: .03 }); } if (left <= 0) answer(1, true); }
         else { said += dt; bar.className = 'rest'; bar.style.transform = 'scaleX(' + (rest ? Math.max(0, beat / rest) : 0).toFixed(3) + ')'; if (beat > 0) { beat -= dt; if (beat <= 0) go(); } }
       });
       return {

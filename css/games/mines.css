@@ -33,6 +33,7 @@
 /* прод упал */
 .mn-lost::after { content: ''; position: absolute; inset: 0; z-index: 8; background: #04051a; opacity: .9; animation: mn-off .5s steps(3); } @keyframes mn-off { from { opacity: 0; } } .mn-lost > [role=row] > .mn-c { z-index: auto; } .mn-lost > [role=row] > .mn-jump { z-index: 9; } .mn-c > .mn-e { z-index: 9; animation: mn-eye .16s; } @keyframes mn-eye { from { transform: scaleY(.1); } }
 .mn-floor .mn-c:focus-visible { outline: 3px solid #fcfc54; outline-offset: -3px; z-index: 5; }
+.tube:has(.g-mines) .fbar [data-b="3"] { flex-grow: 1.5; }
 .mn-sign .mn-floor { box-shadow: 0 0 0 3px #fcfc54; } .tube:has(.mn-sign) .fbar [data-b="2"] span { background: var(--vga-yellow); }
 .mn-mini .mn-f b { font-size: 16px; line-height: 16px; top: 50%; } .mn-mini .mn-c .mn-p { display: none; }
 /* слова: своё место под полом, на поле не заходят */

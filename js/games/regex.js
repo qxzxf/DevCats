@@ -538,7 +538,7 @@
       });
     });
     guest({ src: text(z[0]), say: ['', ''] }, [z[1], z[4], z[2], z[3], z[5], z[6]], 3);
-    if (out[9].w.ok) out[9].bad = ['Свой, а ты его развернул.', 'He was fine, and you sent him away.'];
+    if (out[9].w.ok) out[9].bad = ['Свой, а его развернули.', 'He was fine, and you sent him away.'];
     out[9].talk = LATE[rnd(LATE.length)]; out[9].coat = out[8].coat === 'siam' ? 'sphynx' : ['norton', 'sphynx'][rnd(2)]; out[9].eyes = 'big';
     return out;
   }
@@ -667,7 +667,8 @@
         api.end({
           win: !lost, score: n, pose: lost ? 'liquid' : n > 9 ? 'senior' : 'loaf', coat: 'british',
           title: lost ? ['Прод лежит, клуб ищет нового вышибалу', 'Prod is down and the club needs a new bouncer'] : n > 9 ? ['Ночь без единой ошибки', 'A night without one mistake'] : ['Клуб дожил до утра', 'The club made it to morning'],
-          text: tale, rows: [[['Верных решений', 'Right calls'], [n + ' из 10', n + ' of 10']], [['Пустил чужих', 'Strangers let in'], inn], [['Развернул своих', 'Regulars turned away'], out]],
+          text: tale, rows: [[['Чужие внутри', 'Strangers let in'], inn ? [inn + ', минус ' + inn, inn + ', minus ' + inn] : ['ни одного', 'none']], [['Свои на улице', 'Regulars turned away'], out ? [out + ', минус ' + out, out + ', minus ' + out] : ['ни одного', 'none']]],
+          night: [(lost ? 'Вход не удержали, верных решений ' : 'На входе верных решений ') + n + ' из 10', (lost ? 'Lost the door, right calls: ' : 'Door duty, right calls: ') + n + ' of 10'],
           share: ['Ночь на входе в прод: ' + n + ' из 10. ' + last[0] + ' Пустишь?', 'A night on the door at prod: ' + n + ' of 10. ' + last[1] + ' Would you let him in?'],
           marks: [0, 1, 2, 3].map(function (h) { return ans.map(function (a, i) { return G[i].h === h ? !!a === G[i].w.ok ? '✅' : '❌' : ''; }).join(''); }).join(' '),
           keep: KEEP[k], log: G.map(q)
@@ -721,7 +722,7 @@
       function mark(s, a, cls) { return a ? D.esc(s.slice(0, a[0])) + '<mark class="' + cls + '">' + (D.esc(s.slice(a[0], a[1])) || '&nbsp;') + '</mark>' + D.esc(s.slice(a[1])) : D.esc(s); }
       return '<div class="rx-keep"><b>' + (ru ? 'Запомни одно' : 'Keep one thing') + '</b> ' + D.esc(o.keep[la]) + '</div><ul class="rx-log">' + o.log.map(function (q) {
         var g = q.g, good = g[2] === g[3], head = g[0] !== was ? '<li class="rule"><span>' + SHIFTS[q.h][la] + '</span> <code>' + D.esc(g[0]) + '</code></li>' : ''; was = g[0];
-        return head + '<li class="' + (good ? 'ok' : 'no') + '">' + face(g[4], g[5], g[6]) + '<p><code>' + (g[1] ? mark(g[1], q.s, (g[2] ? 'mk' : 'bad') + (q.s && q.s[0] === q.s[1] ? ' gap' : '')) : ru ? '(пусто)' : '(empty)') + '</code> <em>' + (g[3] ? ru ? 'пустил' : 'let in' : ru ? 'развернул' : 'turned away') + (good ? ru ? ', верно' : ', right' : g[2] ? ru ? ', а надо было пустить' : ', should have let in' : ru ? ', а надо было развернуть' : ', should have turned away') + '</em><br>' + D.esc(q.t[la]) + '</p></li>';
+        return head + '<li class="' + (good ? 'ok' : 'no') + '">' + face(g[4], g[5], g[6]) + '<p><code>' + (g[1] ? mark(g[1], q.s, (g[2] ? 'mk' : 'bad') + (q.s && q.s[0] === q.s[1] ? ' gap' : '')) : ru ? '(пусто)' : '(empty)') + '</code> <em>' + (g[3] ? ru ? 'внутри' : 'let in' : ru ? 'развёрнут' : 'turned away') + (good ? ru ? ', верно' : ', right' : g[2] ? ru ? ', а надо было пустить' : ', should have let in' : ru ? ', а надо было развернуть' : ', should have turned away') + '</em><br>' + D.esc(q.t[la]) + '</p></li>';
       }).join('') + '</ul>';
     }
   });

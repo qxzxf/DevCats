@@ -228,15 +228,15 @@
   var ENDS = NY ? [
     [10, ['Гирлянда горит, и ни одного лишнего поворота', 'Every light on, not a turn wasted'], ['Кот ищет, к чему придраться.', 'The cat is looking for something to criticise.']],
     [8, ['Горит вся, до последней лампочки', 'Lit, down to the last bulb'], ['Можно вешать. Снимем в апреле.', 'Ready to hang. They come down in April.']],
-    [6, ['Распутал. В коробке запутается снова', 'Untangled, until they go back in the box'], ['Каждый год сворачиваем аккуратно, и каждый год вот это.', 'We pack them neatly every year. Every year, this.']],
+    [6, ['Распутано. В коробке запутается снова', 'Untangled, until they go back in the box'], ['Каждый год сворачиваем аккуратно, и каждый год вот это.', 'We pack them neatly every year. Every year, this.']],
     [3, ['Горит. Перепробовал каждую лампочку', 'They’re on. You tried every single bulb'], ['Виновата была последняя, как всегда.', 'The bad one was the last one, as always.']],
-    [0, ['Загорелась. Похоже, сама', 'They came on, possibly by themselves'], ['Ты в это время крутил. Запишем на тебя.', 'You were turning things at the time, so you get the credit.']]
+    [0, ['Загорелась. Похоже, сама', 'They came on, possibly by themselves'], ['Провод в это время был у тебя в руках. Запишем на тебя.', 'You were turning things at the time, so you get the credit.']]
   ] : [
     [10, ['Всё горит, и ни одного лишнего поворота', 'All on, not a turn wasted'], ['Кот ищет, к чему придраться.', 'The cat is looking for something to criticise.']],
     [8, ['Всё горит, и ничего не дымит', 'Everything’s on, nothing’s smoking'], ['Кот проверил провода и одобрил. Погрызёт завтра.', 'The cat inspected the cables and approved. He’ll chew them tomorrow.']],
-    [6, ['Починил, остались лишние винтики', 'Fixed, with a few screws left over'], ['Винтики сложи в банку к остальным.', 'The screws go in the jar with the others.']],
-    [3, ['Починил методом тыка', 'Fixed by poking at it'], ['В отчёте напишем «диагностика».', 'The report will say “diagnostics”.']],
-    [0, ['Крутил, пока не загорелось', 'You kept turning until it lit up'], ['Кот всё видел. Кот считал.', 'The cat saw everything. The cat kept count.']]
+    [6, ['Починено, остались лишние винтики', 'Fixed, with a few screws left over'], ['Винтики сложи в банку к остальным.', 'The screws go in the jar with the others.']],
+    [3, ['Починено методом тыка', 'Fixed by poking at it'], ['В отчёте напишем «диагностика».', 'The report will say “diagnostics”.']],
+    [0, ['Крутилось, пока не загорелось', 'You kept turning until it lit up'], ['Кот всё видел. Кот считал.', 'The cat saw everything. The cat kept count.']]
   ];
 
   Play.add({
@@ -557,8 +557,9 @@
         api.end({
           score: score, title: e[1], pose: score > 9 ? 'belly' : score > 7 ? 'sleep' : score > 4 ? 'loaf' : 'judge',
           text: ['Поворотов ' + t + (x < 1 ? ', и меньше не бывает. ' : ', можно было за ' + P.min + '. ') + e[2][0], t + ' turns' + (x < 1 ? ', and it can’t be done in fewer. ' : ', and it could be done in ' + P.min + '. ') + e[2][1]],
-          rows: [[['Поворотов', 'Turns'], t], [['Минимум', 'Fewest possible'], P.min], [['Время', 'Time'], Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2)]],
+          rows: [[['Поворотов', 'Turns'], x < 1 ? [t + ', меньше нельзя', t + ', can’t be fewer'] : [t + ', минимум ' + P.min, t + ', fewest is ' + P.min]], [['Лишние', 'Extra'], x < 1 ? ['ни одного', 'none'] : [x + ', минус ' + (10 - score), x + ', minus ' + (10 - score)]], [['Время', 'Time'], Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2)]],
           share: [(NY ? 'Гирлянда зажглась за ' : 'Свет вернулся за ') + times(t) + (x < 1 ? ', меньше нельзя' : ', можно было за ' + P.min), (NY ? 'Got the lights on in ' : 'Got the power back in ') + t + ' turns' + (x < 1 ? ', the fewest possible' : '. It could be done in ' + P.min)],
+          night: [(NY ? 'Гирлянда зажглась за ' : 'Свет вернулся за ') + times(t), (NY ? 'Holiday lights back on in ' : 'Power back on in ') + t + ' turns'],
           marks: marks + (NY && score > 9 ? '🌟' : ''), b: { n: n, m: P.sol, k: P.kind, s: P.src, x: spent.map(function (q, i) { return q - price(P.sol[i], P.sol[i] === P.start[i] ? 0 : [1, 2, 3].filter(function (k) { return turn(P.start[i], k) === P.sol[i]; })[0]); }) }
         });
       }

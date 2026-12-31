@@ -555,7 +555,7 @@
   var typed = '', EGGS = [
     [':q!', ['E492: Не команда редактора: q!', 'E492: Not an editor command: q!'], 'judge'],
     ['sudo', ['Кота нет в файле sudoers. Об инциденте будет доложено', 'cat is not in the sudoers file. This incident will be reported'], 'judge'],
-    ['git push', ['Everything up-to-date. А ты закоммитил?', 'Everything up-to-date. Did you commit, though?'], 'loaf'],
+    ['git push', ['Everything up-to-date. А закоммитить?', 'Everything up-to-date. Did you commit, though?'], 'loaf'],
     ['ls', ['корм.txt  мышь/  диван/  не_трогать.sh', 'food.txt  mouse/  sofa/  do_not_touch.sh'], 'stare'],
     ['whoami', ['человек, который открывает банку', 'the human who opens the can'], 'judge'],
     ['make love', ['make: *** No rule to make target ‘love’. Stop.', 'make: *** No rule to make target ‘love’. Stop.'], 'loaf'],

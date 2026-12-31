@@ -6,7 +6,8 @@
 .oc-tr { position: relative; height: 14px; border: 2px solid var(--vga-aqua); background: linear-gradient(90deg, #c2281f 0 14%, #0000a8 14% 86%, #c2281f 86%); }
 .oc-tr u { position: absolute; top: -5px; width: 8px; height: 20px; margin-left: -4px; background: #fff; border: 2px solid #000; transition: left .45s cubic-bezier(.3, 1.3, .5, 1); }
 .oc-tr::before { content: ''; position: absolute; left: calc(50% - 1px); top: 2px; bottom: 2px; width: 2px; background: var(--vga-aqua); opacity: .5; }
-.oc-tr s { position: absolute; top: 0; bottom: 0; background: #fff; opacity: 0; } .oc-g.mv s { animation: ocm 1.100s ease-in; } @keyframes ocm { 0%, 45% { opacity: .75; } 100% { opacity: 0; } }
+.oc-g { --m: #54fc54; } .oc-g.worse { --m: #ff6b6b; } .oc-tr s { position: absolute; top: 0; bottom: 0; background: var(--m); opacity: 0; } .oc-g.mv s { opacity: .8; }
+.oc-g span b { font-weight: 400; color: var(--m); margin-left: -2px; } .oc-g.jump b { animation: ocj .5s ease-out; } @keyframes ocj { 0% { transform: scale(2.4); } }
 .oc-g.hot span { color: var(--vga-yellow); } .oc-g.hot svg { transform: scale(1.18); } .oc-g.hot.big svg { transform: scale(1.36); }
 .oc-g:is(.low, .high) .oc-tr { border-color: #ff6b6b; animation: ocd .8s steps(2) infinite; } .oc-g:is(.low, .high) span { color: #ff9c92; } .oc-g.dead .oc-tr { background: #ff3b30; } @keyframes ocd { 50% { border-color: #fff; } }
 /* от пятницы до понедельника: тёмное это ночь */

@@ -31,7 +31,6 @@
     about: ['Слей двух джунов и получи одного мидла.', 'Merge two juniors, get one mid.'],
     rules: [['{Смахни|Жми стрелки}: все коты едут в одну сторону.', '{Swipe|Use the arrows}: every cat slides one way.'], ['Два одинаковых столкнулись, вышел один, но грейдом выше.', 'Two of a kind collide and become one, a grade up.'], ['Легаси не сливается. Слей котов рядом с ним, и оно исчезнет.', 'Legacy never merges. Merge cats next to it to clear it.']],
     pose: 'kittens',
-    ranks: [[0, ['Отдел кадров', 'HR']], [700, ['Рекрутер', 'Recruiter']], [2200, ['Тимбилдер', 'Team builder']], [5000, ['Карьерный лифт', 'Career elevator']], [11000, ['Директор по котам', 'Chief Cat Officer']], [24000, ['Познал кота', 'Achieved cat']]],
     format: function (n) { return [n.toLocaleString('ru') + ' ' + D.plural(n, ['очко', 'очка', 'очков']), n.toLocaleString('en') + (n === 1 ? ' point' : ' points')]; },
     cover: function () {
       function tile(x, y, g, s) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + (s || 1) + ')"><path d="M-27 -29h54q5 0 5 5v48q0 5 -5 5h-54q-5 0 -5 -5v-48q0 -5 5 -5z" fill="' + G[g][6] + '" stroke="' + INK + '" stroke-width="4"/><g transform="translate(0 4) scale(.34)">' + Cat.face(G[g][3], G[g][4], G[g][5]) + '</g></g>'; }
@@ -102,12 +101,21 @@
           if (moves % 22 === 0 && legs < 2 && free().length > 2) { spawn(OLD); if (!mem.leg) { mem.leg = 1; tell(LEG[1]); } } else spawn();
           if (up > best) { best = up; tell(G[up][2]); api.cat(G[up][7], G[up][3]); ladder(); if (up > 4) api.sfx.good(); }
           hud();
-          if (best >= TOP) { over = true; score += 10000; api.after(1300, done); } else if (stuck()) { over = true; bd.classList.add('dead'); api.after(1100, done); }
+          if (best >= TOP) { over = true; score += 10000; api.after(1300, done); } else if (stuck()) wall();
           keep();
         });
       }
+      /* ходов нет. Пока откаты целы, это ещё не конец */
+      function wall() {
+        bd.classList.add('dead'); if (!undo || !hist.length) { over = true; api.after(1100, done); return; }
+        var w = document.createElement('div'); w.className = 'mg-wall';
+        w.innerHTML = '<p>' + api.L(['Ходов нет', 'No moves left']) + '</p><button type="button" class="dos go">' + api.L(['Откатить ход, осталось ' + undo, 'Revert a move, ' + undo + ' left']) + '</button><button type="button" class="dos">' + api.L(['Закончить', 'Call it a day']) + '</button>';
+        w.children[1].addEventListener('click', back); w.children[2].addEventListener('click', function () { if (over) return; over = true; w.remove(); done(); });
+        api.after(api.reduced ? 0 : 500, function () { if (!bd.classList.contains('dead')) return; bd.appendChild(w); w.children[1].focus({ preventScroll: true }); });
+      }
       function back() {
         if (over || busy) return; if (!undo || !hist.length) { tell(undo ? ['Откатывать нечего', 'Nothing to revert'] : ['Откаты кончились. Дальше только вперёд', 'Out of reverts. Forward only']); D.sound.tone(180, .08); return; }
+        var w = bd.querySelector('.mg-wall'); if (w) w.remove(); bd.classList.remove('dead');
         undo--; draw(hist.pop()); D.sound.tone(520, .07, { to: 300 }); tell(['Откатили. В проде никто не заметил', 'Reverted. Nobody noticed']); keep();
       }
       function done() {
@@ -126,7 +134,7 @@
       }
       var r = mem.run; if (r && r.st && r.st.b && r.st.b.length === 16) { undo = r.u; hist = r.h || []; draw(r.st); } else { fresh(); hint.classList.add('on'); }
       hint.textContent = api.L(['Смахни в любую сторону', 'Swipe any way']); if (matchMedia('(hover:hover)').matches) hint.textContent = api.L(['Стрелки или h j k l', 'Arrow keys or h j k l']);
-      api.onSize(layout); layout(); if (stuck()) { over = true; api.after(600, done); }
+      api.onSize(layout); layout(); if (stuck()) wall();
       api.loop(function () {}); api.swipe(box, function (d) { if (!lock) { lock = true; move(d); } }, 24); var lock = false;
       box.addEventListener('pointerdown', function () { lock = false; });
       var KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', h: 'left', l: 'right', k: 'up', j: 'down', a: 'left', d: 'right', w: 'up', s: 'down', 'р': 'left', 'д': 'right', 'л': 'up', 'о': 'down', 'ф': 'left', 'в': 'right', 'ц': 'up', 'ы': 'down' };
