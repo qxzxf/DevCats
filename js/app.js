@@ -504,11 +504,12 @@
     copy('[![' + text(p).replace(/([\[\]\\*_<>`!])/g, '\\$1') + '](' + base() + 'c/' + en + p.id + '.png)](' + base() + 'c/' + en + p.id + '.html)', t('copiedMd'));
   }
 
-  var tt;
+  var tt, from = null;
   function toast(s, ms, acts) {
     var e = $('toast'), host = document.querySelector('dialog[open]') || room; // под открытым окном сообщения не видно
+    if (!e.contains(document.activeElement)) from = document.activeElement;
     if (e.parentNode !== host) host.appendChild(e);
-    function off() { e.classList.remove('on'); [].forEach.call(e.querySelectorAll('button'), function (b) { b.tabIndex = -1; }); } // ушедшее не ловит Tab
+    function off() { if (e.contains(document.activeElement) && from) from.focus({ preventScroll: true }); e.classList.remove('on'); [].forEach.call(e.querySelectorAll('button'), function (b) { b.tabIndex = -1; }); } // ушедшее не ловит Tab
     e.textContent = s; (acts || []).forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.textContent = q[0]; b.addEventListener('click', function () { off(); q[1](); }); e.append(' ', b); });
     e.onclick = function (x) { if (x.target === e) off(); }; // ткнул в само сообщение: прочитал, убираем
     e.classList.toggle('acts', !!acts); e.classList.add('on'); clearTimeout(tt);
