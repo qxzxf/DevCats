@@ -135,7 +135,7 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       const p = await open('merge-conflict/tux'); await p.click('#kMd');
       assert.match(await clip(p), /c\/merge-conflict\.png\)\]\(.*c\/merge-conflict\.html\)$/);
       const cats = await p.evaluate(() => Content.PHRASES.map(f => f.id).concat('exam')), own = cats.concat(ids('js/games').map(i => 'play-' + i), ids('js/quiz').map(i => 'test-' + i));
-      const live = fs.readdirSync(path.join(ROOT, 'live')).map(f => 'live-' + f.replace('.webp', '')), miss = [];
+      const live = fs.readdirSync(path.join(ROOT, 'live')).filter(f => f.endsWith('.webp')).map(f => 'live-' + f.replace('.webp', '')), miss = [];
       for (const d of ['c/', 'c/en/']) { for (const i of own) for (const x of ['.png', '.html']) if (!fs.existsSync(path.join(ROOT, d + i + x))) miss.push(d + i + x); for (const i of live) if (!fs.existsSync(path.join(ROOT, d + i + '.html'))) miss.push(d + i); }
       assert.ok(!miss.length, `нет страниц (${miss.length}), нужен npm run share: ${miss.slice(0, 6)}`);
       const to = async (from, hash, sel) => { await p.goto(U + from); await p.waitForFunction(([h, s]) => location.hash === h && document.querySelector(s), [hash, sel]); };
