@@ -704,6 +704,8 @@
   var upAt = -1e9;
   function swallow(e) { if (e.detail && e.timeStamp - upAt < 150) { upAt = -1e9; e.stopPropagation(); e.preventDefault(); } }
   function drop() { ptr = null; if (root) root.classList.remove('grab'); }
+  /* вкладку скрыли или открыли окно, а в руке что-то было: кладём на место, иначе так и повиснет */
+  function letGo() { var j = ptr && ptr.junk, b = ptr && ptr.ball; drop(); if (j) { j.st = 'lid'; j.y = 0; drawJunk(j); } if (b) { b.v = b.vx = b.vy = 0; b.st = b.st === 'lift' ? 'air' : 'free'; } }
   function says(s, x, y, ms) { // своё облачко: говорит снежный или подписан комок
     var e = root.querySelector('.sn-says'), z = me && geo(me, melt), side = z && x == null, q; if (!e) { e = el('div', 'bubble sn-says', root); e.setAttribute('role', 'status'); }
     e.textContent = s; e.classList.remove('on'); e.classList.toggle('left', !!side); void e.offsetWidth; q = e.offsetWidth;
@@ -830,7 +832,7 @@
     raf = !paused && (open && !still || fl.length || cr.length || ptr || pw || jq || jv || ear || F.d || Math.abs(goalX - fx) > .3 && me || balls.some(function (b) { return b.st !== 'free' || b.v || b.goal != null || Math.abs(b.sq) > .004; })) ? requestAnimationFrame(tick) : 0;
   }
   function wake() { if (!raf && root && !paused) { last2 = performance.now(); raf = requestAnimationFrame(tick); } }
-  function pause(v) { if (!root || v === paused) return; paused = v; root.classList.toggle('off', v); back.classList.toggle('off', v); if (v) { cancelAnimationFrame(raf); raf = 0; drop(); blow(false); } else { blow(open); wake(); } }
+  function pause(v) { if (!root || v === paused) return; paused = v; root.classList.toggle('off', v); back.classList.toggle('off', v); if (v) { cancelAnimationFrame(raf); raf = 0; letGo(); blow(false); } else { blow(open); wake(); } }
   function hidden() { pause(document.hidden || room.classList.contains('off') || !!document.querySelector('dialog[open]')); }
 
   function mount() {
@@ -840,18 +842,18 @@
     room.insertBefore(root, room.querySelector('.stage').nextSibling);
     probe = root.firstChild; pad = root.querySelector('.sn-pad'); tag = root.querySelector('.sn-tag'); own = root.querySelector('.sn-own'); doer = root.querySelector('.sn-do'); vent = back.querySelector('.sn-vent'); cv = root.querySelector('canvas'); ctx = cv.getContext('2d');
     g.svg = root.querySelector('.sn-v'); g.u = g.svg.firstChild; s = g.u.childNodes; g.l = s[0]; g.c = s[1]; g.f = s[2]; g.b = s[3]; g.j = s[4]; g.p = s[5]; g.f.innerHTML = '<path class="hot" fill="none"/><g></g>'; bed = document.createElementNS(NS, 'svg'); bed.setAttribute('class', 'sn-bed'); g.s = document.createElementNS(NS, 'g'); bed.appendChild(g.s); room.querySelector('.monitor').appendChild(bed); g.fe = strips(g.s);
-    paused = false; measure(); balls.forEach(function (b) { b.st = 'free'; b.v = 0; dress(b); }); junk.forEach(function (j) { g.j.appendChild(j.el); drawJunk(j); }); F.d = 1; root.classList.toggle('live', !!me || balls.length > 0 || amount() > 1);
+    paused = false; measure(); balls.forEach(function (b) { b.st = 'free'; b.v = 0; dress(b); }); junk.forEach(function (j) { j.st = 'lid'; j.y = 0; g.j.appendChild(j.el); drawJunk(j); }); F.d = 1; root.classList.toggle('live', !!me || balls.length > 0 || amount() > 1);
     root.addEventListener('pointerdown', down); root.addEventListener('pointermove', move); root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up); room.addEventListener('click', swallow, true); [pad, g.svg].forEach(function (e) { e.addEventListener('click', swallow); }); // со своим click снег для телефона тоже «кнопка», и палец не уводит к соседней
     vent.addEventListener('click', function () { snd.click(); byHand(!open); }); doer.addEventListener('click', step); tag.addEventListener('click', function () { snd.click(); card(); }); own.addEventListener('click', function () { snd.click(); crash(); });
     catEl.addEventListener('pointermove', brush); document.addEventListener('visibilitychange', hidden); document.addEventListener('focusin', hidden); document.addEventListener('close', hidden, true);
     paintMe(); seat(true); wake();
     // пока своего кота нет, форточку распахивает ветром: при каждом заходе на сайт и если ушли в игру, не долепив
     if (!mem.shut && (guest || !mem.built && !me) && (!came || left)) later(guest ? 3800 : 2600, function gale() { if (D.decor && D.decor.busy()) return later(3000, gale); if (!open) { if (snd.on()) snd.noise(.4, 300, .4); setOpen(true); } }); // во время салюта не до сквозняка
-    came = true; left = false;
+    came = true; left = false; if (me && !named && junk.length) nag(6000); else if (!me && balls.length) later(9500, nudge);
     if (me) { later(1200, function () { if (melt >= 1) D.bubble(w('pool'), 2600); else if (guest) says(w('guest')); else if (melt > .08) says(L(W.wet[0])); }); later(rnd(14000, 24000), jealous); if (IT.some(function (k) { return !me.it[k]; })) later(3000, offer); if (me.it.eyeA && me.it.eyeA[0] === 4) later(4000, crawl); }
   }
   function unmount() {
-    if (!root) return; cancelAnimationFrame(raf); raf = 0; room.removeEventListener('click', swallow, true); Object.keys(timers).forEach(function (k) { clearTimeout(timers[k]); }); timers = {}; clearTimeout(says.t); blow(false); left = open; open = false; hinted = false; ptr = pw = null; pq = []; C = null; maskN++; seatTo = null; fl = []; cr = []; hadDots = false;
+    if (!root) return; letGo(); cancelAnimationFrame(raf); raf = 0; room.removeEventListener('click', swallow, true); Object.keys(timers).forEach(function (k) { clearTimeout(timers[k]); }); timers = {}; clearTimeout(says.t); blow(false); left = open; open = false; hinted = false; ptr = pw = null; pq = []; C = null; maskN++; seatTo = null; fl = []; cr = []; hadDots = false;
     catEl.removeEventListener('pointermove', brush); document.removeEventListener('visibilitychange', hidden); document.removeEventListener('focusin', hidden); document.removeEventListener('close', hidden, true); catEl.classList.remove('seated', 'moving', 'brr', 'shk'); root.remove(); back.remove(); bed.remove(); root = back = bed = null; ledges = [];
   }
 

@@ -339,13 +339,19 @@
   }).observe(view, { childList: true });
   /* «Назад» уводит из раздела, а не листает котов задом наперёд: из мессенджера заходят на минуту и хотят обратно.
      Прошлого кота и прошлое фото помнят свайп и стрелка */
-  var been = { cat: [], live: [] };
-  function place(h, push) { try { history[push ? 'pushState' : 'replaceState'](null, '', h ? '#' + h : location.pathname + location.search); } catch (e) {} }
+  var been = { cat: [], live: [] }; try { been = JSON.parse(sessionStorage.dcBeen); } catch (e) {} // телефон выгружает вкладку, пока её не смотрят
+  function trail(h) { var q = been[mode]; if (!q) return; if (q[q.length - 1] !== h) q.push(h); try { sessionStorage.dcBeen = JSON.stringify({ cat: been.cat.slice(-30), live: been.live.slice(-30) }); } catch (e) {} }
+  /* запись, под которой сразу первый экран, помечена единицей: возвращаясь на него, шагаем назад, а не кладём сверху второй такой же */
+  function place(h, push) { try { history[push ? 'pushState' : 'replaceState'](push ? +!location.hash : history.state, '', h ? '#' + h : location.pathname + location.search); } catch (e) {} }
+  function home() { if (history.state !== 1) return false; history.back(); return true; }
   function setHash(h, push) {
-    var q = been[mode]; if (q && q[q.length - 1] !== h) q.push(h);
-    if (h ? location.hash !== '#' + h : location.hash) place(h, push && !routing);
+    trail(h); if ((h ? location.hash === '#' + h : !location.hash) || !h && !push && home()) return;
+    place(h, push && !routing);
   }
-  function prev() { var q = been[mode]; if (q && q.length > 1) { q.pop(); place(q[q.length - 1]); route(); } }
+  function prev() {
+    var q = been[mode], h; if (!q || q.length < 2) return; q.pop(); h = q[q.length - 1];
+    if (h || !home()) { place(h); route(); }
+  }
 
   function showCat(p, coat, opts) {
     opts = opts || {};
@@ -504,9 +510,10 @@
     copy('[![' + text(p).replace(/([\[\]\\*_<>`!])/g, '\\$1') + '](' + base() + 'c/' + en + p.id + '.png)](' + base() + 'c/' + en + p.id + '.html)', t('copiedMd'));
   }
 
-  var tt, from = null;
+  var tt, from = null, note = $('toast');
+  document.addEventListener('close', function (e) { if (e.target.contains(note)) room.appendChild(note); }, true); // окно уходит вместе с сообщением внутри, а оно одно на весь сайт
   function toast(s, ms, acts) {
-    var e = $('toast'), host = document.querySelector('dialog[open]') || room; // под открытым окном сообщения не видно
+    var e = note, host = document.querySelector('dialog[open]') || room; // под открытым окном сообщения не видно
     if (!e.contains(document.activeElement)) from = document.activeElement;
     if (e.parentNode !== host) host.appendChild(e);
     function off() { if (e.contains(document.activeElement) && from) from.focus({ preventScroll: true }); e.classList.remove('on'); [].forEach.call(e.querySelectorAll('button'), function (b) { b.tabIndex = -1; }); } // ушедшее не ловит Tab
@@ -758,6 +765,7 @@
   var start = document.fonts ? Promise.race([document.fonts.load('32px VGA', 'Аa'), new Promise(function (r) { setTimeout(r, 1200); })]) : Promise.resolve();
   start.catch(function () {}).then(function () {
     route(); idle(); planBug(); setTimeout(hello, 1500);
+    if (!Season.on && /[?&]snow=1/.test(location.search)) setTimeout(function () { bubble(t('snowGone'), 5200); }, 1900);
     if (Season.on) [['css/decor.css', 'js/decor.js'], ['css/snow.css', 'js/snow.js']].forEach(function (f) { try3(f, 2); });
     setTimeout(function () { warm(Object.keys(modes).reduce(function (a, k) { return a.concat((modes[k].files || []).filter(function (f) { return a.indexOf(f) < 0; })); }, ['js/games.js'])); }, 4000);
     if (mem.hall && /^https?:/.test(location.protocol)) load(['js/pass.js']).then(function () { DevCats.checkDuty(); }, function () {});

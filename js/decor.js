@@ -403,10 +403,10 @@
   function tick() {
     if (ended()) { stop(); return; }
     var now = Date.now(), ms = NY - now, near = ms > 0 && ms <= EVE + 6e4;
+    later('tick', tick, near ? 1000 - now % 1000 + 5 : 6e4 - now % 6e4 + 5); // сперва заводим следующий такт: сбой в одном не остановит часы перед полночью
     if (ms <= 0 && !turned) { turned = true; tear(); }
     paint();
     if (due()) midnight(); else if (waited && ms > 0 && ms <= 10500) countdown(Math.ceil(ms / 1000));
-    later('tick', tick, near ? 1000 - now % 1000 + 5 : 6e4 - now % 6e4 + 5);
   }
 
   /* ---------- полночь ---------- */

@@ -17,7 +17,7 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
   const open = async (hash = '', o = {}) => {
     const w = o.w || 1440, h = o.h || 900, touch = Math.min(w, h) < 700;
     const c = await b.newContext({ viewport: { width: w, height: h }, locale: o.en ? 'en-US' : 'ru-RU', hasTouch: touch, isMobile: touch, timezoneId: 'Europe/Moscow', acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], reducedMotion: o.still ? 'reduce' : 'no-preference' });
-    await c.addInitScript(m => { if (!localStorage.devcats2) localStorage.devcats2 = m; }, JSON.stringify({ night: false, ...o.mem }));
+    await c.addInitScript(m => { try { if (!localStorage.devcats2) localStorage.devcats2 = m; } catch {} }, JSON.stringify({ night: false, ...o.mem })); // на пустой странице хранилища нет
     const p = await c.newPage(); p.setDefaultTimeout(8000);
     p.on('pageerror', e => errors.push((hash || 'главная') + ': ' + e.message));
     p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push((hash || 'главная') + ': ' + m.text()); });
@@ -80,6 +80,13 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       await p.click('#kHit'); await p.reload(); await p.waitForSelector('.pin');
       await p.keyboard.press('7'); await p.waitForSelector('.wall'); assert.equal(await p.locator('.wall li').count(), 1);
       await p.click('.wall .rm'); assert.equal(await p.locator('.pin').count(), 0);
+    },
+    async 'коты: «Назад» не застревает на первом экране, стрелка помнит кота после перезагрузки'() {
+      const p = await open('', { mem: { shut: 1 } }), at = () => p.evaluate(() => location.hash), first = () => p.waitForFunction(() => !location.hash && DevCats.mode() === 'cat');
+      for (let i = 0; i < 3; i++) { await p.keyboard.press('ArrowRight'); await p.waitForFunction(() => location.hash); await p.keyboard.press('ArrowLeft'); await first(); await p.waitForTimeout(80); }
+      await p.keyboard.press('ArrowRight'); await p.waitForFunction(() => location.hash); await p.click('#calendar'); await first(); await p.waitForTimeout(80); // листок тоже ведёт на первый экран
+      await p.keyboard.press('ArrowRight'); const one = await at(); await p.keyboard.press('ArrowRight'); await p.waitForFunction(h => location.hash !== h, one); await p.reload(); await p.waitForSelector('#cat svg'); await p.waitForTimeout(300); await p.keyboard.press('ArrowLeft'); await p.waitForFunction(h => location.hash === h, one);
+      await p.goBack(); await first(); await p.goBack(); assert.equal(p.url(), 'about:blank', 'со второго «Назад» должны уйти с сайта');
     },
     async 'коты: темы и поиск'() {
       const p = await open(); await p.click('#statR'); await p.waitForSelector('.ct-topics');
@@ -341,6 +348,7 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
         const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 700, isMobile: w < 700, locale: 'ru-RU', timezoneId: 'Europe/Moscow' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push('полночь: ' + e.message));
         await p.clock.install({ time: new Date('2026-12-31T23:59:40+03:00') }); await p.goto(U + (hash ? '#' + hash : '')); await p.clock.runFor(3000); await p.waitForSelector('#cat svg'); assert.match(await p.innerText('#calendar'), /1\d/, 'календарь считает секунды');
         if (hash) { await p.locator('.big').dispatchEvent('click'); await p.clock.runFor(500); }
+        else if (w > 700) await p.evaluate(() => { const d = document.body.appendChild(document.createElement('dialog')); d.addEventListener('close', () => d.remove()); d.showModal(); DevCats.toast('Картинка сохранена', 6000); d.close(); }); // закрыл открытку с сообщением внутри
         await p.clock.runFor(26000); await p.waitForTimeout(300);
         if (hash) { assert.equal(await p.locator('.gbox, .gpause').count() > 0, true, 'игру не выбросило'); await c.close(); return; }
         assert.match(await p.textContent('#view'), /Версия 2027/); assert.match(await p.textContent('#calendar'), /1\s*января/); assert.ok(await wide(p) <= 0); await c.close();
@@ -350,10 +358,13 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       const mem = { shut: 1, melts: 1, decor: { y: 2027, got: [], ask: 1, come: 1 } }, p = await open('', { ny: 1, w: 390, h: 664, still: 1, mem, before: async p => { await p.addInitScript(() => { Navigator.prototype.canShare = () => true; Navigator.prototype.share = async d => { window.sent = d.text; }; }); await p.clock.install({ time: new Date('2026-12-31T20:00:00+03:00') }); } });
       const st = () => p.evaluate(() => { const s = DevCats.snow.state(); return { me: !!s.me, named: s.named, says: (document.querySelector('.sn-says.on') || {}).textContent }; }), go = async ms => { for (; ms > 0; ms -= 500) await p.clock.runFor(500); };
       await p.waitForSelector('.sn-do', { state: 'attached' }); for (let i = 0; i < 6 && !(await st()).me; i++) { await p.locator('.sn-do').dispatchEvent('click'); await go(1500); }
-      assert.ok((await st()).me, 'кнопка не слепила кота'); const said = []; for (let i = 0; i < 40 && !(await st()).named; i++) { await go(1000); const s = (await st()).says; if (s && said.indexOf(s) < 0) said.push(s); }
+      assert.ok((await st()).me, 'кнопка не слепила кота'); const said = [];
+      await go(1500); await p.evaluate(() => { location.hash = 'games'; }); await p.waitForSelector('.gcard'); await p.goBack(); await p.waitForSelector('.sn-do', { state: 'attached' }); // ушёл посреди дела и вернулся
+      for (let i = 0; i < 40 && !(await st()).named; i++) { await go(1000); const s = (await st()).says; if (s && said.indexOf(s) < 0) said.push(s); }
       assert.deepEqual([said, (await st()).named], [['Теперь глаза', 'Теперь нос'], true]);
       await p.locator('.sn-tag:not(.sn-own)').dispatchEvent('click'); await p.waitForSelector('.sn-dlg canvas'); await p.locator('.sn-dlg .k-hit').click(); await p.waitForFunction(() => window.sent);
       const url = new URL((await p.evaluate(() => window.sent)).match(/https:\S+/)[0]); assert.match(url.pathname + url.hash, /^\/c\/snow\.html#1[0-9a-z]{122}$/); await p.context().close();
+      const z = await open('', { w: 390, h: 664 }); await z.goto(U + '?ny=0&snow=' + url.hash.slice(1)); await z.waitForFunction(() => /растаял/.test((document.getElementById('bubble') || {}).textContent)); await z.context().close();
       const q = await open('', { ny: 1, w: 390, h: 664, before: p => p.clock.setFixedTime(new Date('2026-12-31T20:00:00+03:00')) }); await q.goto(U + 'c/snow.html' + url.hash); await q.waitForFunction(() => /В гостях|Снежн/.test((document.querySelector('.sn-tag') || {}).textContent) && !document.querySelector('.sn-own').hidden); await q.context().close();
     },
     async 'праздник: 31 декабря календарь зовёт на полночь и помнит, что переносим'() {
