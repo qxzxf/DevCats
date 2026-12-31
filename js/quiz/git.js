@@ -37,8 +37,8 @@ Quiz.add({
           'git branch fix creates the branch but leaves you on main. To create it and move there in one go: git switch -c fix. Older tutorials do the same with git checkout -b fix.'] },
       { q: ['Работаешь над проектом один и случайно удалил cat.js. Вчера он был закоммичен. Чем его вернуть?', 'You work on a project alone and deleted cat.js by accident. It was committed yesterday. What brings it back?'],
         a: ['git restore cat.js', 'git add cat.js', 'git pull', 'git init'],
-        why: ['git restore достаёт файл из того, что Git уже сохранил. git add записал бы само удаление, а git pull привозит новые коммиты с сервера, там их нет. Закоммиченное потерять трудно, ради этого всё и затевали.',
-          'git restore takes the file from what Git has already saved. git add would record the deletion itself, and git pull fetches new commits from the server, where there are none. Committed work is hard to lose. That’s the whole point.'] }
+        why: ['git restore достаёт файл из того, что Git уже сохранил. git add записал бы само удаление, а git pull привозит новые коммиты с сервера, там их нет. С живым файлом осторожно: всё, что не прошло через git add, restore сотрёт молча.',
+          'git restore takes the file from what Git has already saved. git add would record the deletion itself, and git pull fetches new commits from the server, where there are none. Careful with a file you still have: restore silently wipes any edits you haven’t added.'] }
     ],
     [
       { q: ['Три коммита подряд: fix, fix2, fix fix. Никуда не отправлял. Выполнил git reset --soft HEAD~3. Где правки?', 'Three commits in a row: fix, fix2, fix fix. None pushed. You run git reset --soft HEAD~3. Where are the changes?'],
@@ -60,12 +60,12 @@ Quiz.add({
           'On top, under HEAD, is the version from the branch you’re on. Below ======= is what’s being merged, with the branch name on the last marker. Keep what you need, delete all three markers, then git add and git commit.'] },
       { q: ['Файл .env давно в репозитории. Дописал его в .gitignore, а git status всё равно видит в нём правки. Почему?', 'The file .env has been in the repo for ages. You added it to .gitignore, yet git status still sees changes in it. Why?'],
         a: [['За файлом уже следят, правило опоздало', 'The file is already tracked, the rule came too late'], ['.gitignore заработает после коммита и push', '.gitignore starts working after a commit and a push'], ['Имена с точки в .gitignore не действуют', 'Names that start with a dot don’t work in .gitignore'], ['Правило подхватит только новый клон', 'Only a fresh clone picks up the rule']],
-        why: ['.gitignore действует только на файлы, за которыми Git ещё не следит. git rm --cached .env уберёт файл из репозитория и оставит на диске. У коллег он после pull исчезнет, предупреди. А пароли из старых коммитов пора менять.',
-          '.gitignore only covers files Git isn’t tracking yet. git rm --cached .env takes the file out of the repo and leaves it on your disk. It will vanish for everyone else on their next pull, so warn them. And change the passwords: they’re in the old commits.'] },
+        why: ['.gitignore действует только на файлы, за которыми Git ещё не следит. git rm --cached .env уберёт файл из репозитория и оставит у тебя. А у всех, кто сделает pull, он исчезнет, и на сервере тоже: сначала копия. Пароли из старых коммитов пора менять.',
+          '.gitignore only covers files Git isn’t tracking yet. git rm --cached .env takes the file out of the repo and leaves yours alone. But everyone who pulls will lose it, the server included, so copy it first. And change the passwords: they’re in the old commits.'] },
       { q: ['git push вчера работал, а сегодня отвечает «rejected (fetch first)». Что случилось?', 'git push worked yesterday. Today it answers “rejected (fetch first)”. What happened?'],
         a: [['На сервере есть коммиты, которых у тебя нет', 'The server has commits that you don’t'], ['У тебя остались незакоммиченные файлы', 'You still have uncommitted files'], ['Истёк токен, и сервер тебя не узнаёт', 'Your token expired and the server doesn’t know you'], ['Коммитов накопилось больше, чем можно за раз', 'You’ve piled up more commits than one push allows']],
-        why: ['Кто-то успел раньше, возможно ты сам с другого компьютера. Молча затирать чужое Git не станет. git pull соберёт обе истории, и push пройдёт. А потянуться здесь за --force значит стереть кому-то рабочий день.',
-          'Someone got there first, maybe you from another computer. Git won’t quietly overwrite that. git pull brings both histories together, and then the push goes through. Reaching for --force here means erasing someone’s workday.'] },
+        why: ['Кто-то успел раньше, возможно ты сам с другого компьютера. Молча затирать чужое Git не станет. git pull --rebase поставит твои коммиты поверх чужих, и push пройдёт. А потянуться здесь за --force значит стереть кому-то рабочий день.',
+          'Someone got there first, maybe you from another computer. Git won’t quietly overwrite that. git pull --rebase puts your commits on top of theirs, and then the push goes through. Reaching for --force here means erasing someone’s workday.'] },
       { q: ['Поправил cat.js и создал новый bowl.js, git add не делал. Выполнил git stash. Что с bowl.js?', 'You edited cat.js and created a new bowl.js, no git add. Then you ran git stash. What about bowl.js?'],
         a: [['Остался в папке, stash его не взял', 'Still in the folder, stash left it alone'], ['Спрятан вместе с правкой cat.js', 'Stashed together with the cat.js edit'], ['Удалён: Git о нём не знал', 'Deleted: Git didn’t know about it'], ['Добавлен в индекс и ждёт коммита', 'Staged and waiting for a commit']],
         why: ['По умолчанию stash берёт только то, за чем Git уже следит. Новый файл остаётся лежать, переезжает с тобой в другую ветку и однажды попадает в чужой коммит. Спрятать и его: git stash -u.',
@@ -78,10 +78,10 @@ Quiz.add({
     ],
     [
       { q: ['git reset --hard HEAD~3 оказался лишним, нужно вернуть всё как было. В какой строке нужный хеш?', 'That git reset --hard HEAD~3 was a mistake and you want everything back. Which line has the hash you need?'],
-        code: '$ git reflog\nf22b HEAD@{0}: reset: moving to HEAD~3\nbd84 HEAD@{1}: commit: night work\n8593 HEAD@{2}: commit: add invoice\nb510 HEAD@{3}: commit: fix login\nf22b HEAD@{4}: commit: init',
+        code: '$ git reflog\nf22b HEAD@{0}: reset: moving to…\nbd84 HEAD@{1}: commit: night job\n8593 HEAD@{2}: commit: invoice\nb510 HEAD@{3}: commit: fix login\nf22b HEAD@{4}: commit: cart',
         line: 3,
-        why: ['reflog читают сверху: первым идёт сам сброс, под ним место, где ты стоял до него. Последний коммит тянет за собой всех предков, поэтому git reset --hard bd84 вернёт сразу три. По умолчанию на это есть 30 дней.',
-          'Read the reflog from the top: first comes the reset itself, below it the place where you stood before. The last commit brings all its ancestors along, so git reset --hard bd84 returns all three at once. By default you have 30 days for this.'] },
+        why: ['reflog читают сверху: первым идёт сам сброс, под ним место, где ты стоял до него. Последний коммит тянет за собой предков, и git reset --hard bd84 вернёт все три. По умолчанию на это есть 30 дней. Правки без коммита такой reset сотрёт, сперва спрячь их в stash.',
+          'Read the reflog from the top: first the reset itself, below it the place where you stood before. The last commit brings its ancestors along, so git reset --hard bd84 returns all three. By default you have 30 days. This reset wipes uncommitted edits, so stash them first.'] },
       { q: ['Сделал rebase общей ветки и push --force. Коллега со старой копией выполнил git pull --no-rebase. Что у него в истории?', 'You rebased a shared branch and ran push --force. A teammate with the old copy runs git pull --no-rebase. What’s in their log?'],
         a: [['Каждый коммит дважды: старый и перенесённый', 'Every commit twice: the old one and the rebased one'], ['Новые коммиты вместо старых, замена прошла сама', 'The new commits, which silently replaced the old ones'], ['Старые коммиты: Git отказался от переписанных', 'The old commits: Git refused the rewritten ones'], ['Один большой коммит со всеми правками', 'One big commit with all the changes']],
         why: ['rebase создаёт новые коммиты с новыми хешами, и слияние честно сводит обе пачки. Коллеге нужен git pull --rebase: он узнает копии по содержимому и выбросит. Общую ветку ребейзят только по уговору.',
@@ -107,17 +107,18 @@ Quiz.add({
         a: [['Никто: origin/main это копия с прошлого fetch', 'Nobody: origin/main is a copy from your last fetch'], ['Коллега: status каждый раз спрашивает сервер', 'The teammate: status asks the server every time'], ['Сервер: новые коммиты он отдаёт с задержкой', 'The server: it hands out new commits with a delay'], ['Git: status отстаёт, пока не сделаешь git add', 'Git: status lags behind until you run git add']],
         why: ['git status в сеть не ходит. Он сравнивает твою ветку с origin/main, а это закладка на диске, её двигают fetch, pull и push. Сначала git fetch, потом верь статусу.',
           'git status never goes online. It compares your branch with origin/main, which is a bookmark on your disk that only fetch, pull and push move. Run git fetch first, then trust the status.'] },
-      { q: ['Ты сделал rebase, коллега успел запушить в ту же ветку, а редактор сам сделал fetch. Что сделает push --force-with-lease?', 'You rebased, a teammate pushed to the same branch, and your editor ran fetch by itself. What will push --force-with-lease do?'],
-        a: [['Сотрёт коммит коллеги без вопросов', 'Wipe the teammate’s commit without asking'], ['Откажет: на сервере чужой коммит', 'Refuse: there’s someone else’s commit on the server'], ['Сольёт обе версии и отправит', 'Merge both versions and push the result'], ['Отправит только то, чего нет на сервере', 'Push only what the server doesn’t have']],
-        why: ['Lease сверяет сервер с твоей копией ветки в origin. Фоновый fetch её обновил, и Git решил, что чужой коммит ты видел. Страхует ключ --force-if-includes: он проверит, что коммит побывал в твоей ветке.',
-          'The lease compares the server with your copy of the remote branch. The background fetch updated that copy, so Git assumes you saw the commit. Add --force-if-includes: it checks that the commit was ever part of your branch.'] }
+      { q: ['Ветка pay выросла из login, но login отменили. Чем перенести на main только коммиты E и F?', 'Branch pay grew out of login, but login got cancelled. What moves just commits E and F onto main?'],
+        code: 'A---B          main\n \\\n  C---D        login\n       \\\n        E---F  pay',
+        a: ['git rebase --onto main login pay', 'git rebase main pay', 'git rebase --onto login main pay', 'git rebase login main'],
+        why: ['--onto main говорит, куда класть, login говорит, откуда считать: берётся всё после неё. Простой git rebase main pay утащил бы и C с D, ведь их в main тоже нет. Так же спасают ветку, которую случайно начали не оттуда.',
+          '--onto main says where to put them, login says where to count from: everything after it gets moved. A plain git rebase main pay would drag C and D along, since main doesn’t have them either. The same trick saves a branch started from the wrong place.'] }
     ],
     [
       { q: ['Ключ вырезали из истории, а в свежем клоне он снова нашёлся. Какая строка не довела дело до конца?', 'The key was cut out of the history, yet a fresh clone still has it. Which line left the job unfinished?'],
-        code: 'git clone git@srv:shop.git\ncd shop\ngit filter-repo --path .env \\\n  --invert-paths\ngit remote add origin git@srv:shop.git\ngit push --force origin main',
-        line: 6,
-        why: ['Переписана одна main. Другие ветки и теги на сервере держат старые коммиты, клон их честно привозит. Отправь --force --all, потом --force --tags, и пусть все клонируют заново. А ключ меняют первым делом: его могли скачать до тебя.',
-          'Only main was rewritten. Other branches and tags on the server still hold the old commits, and a clone brings them along. Push --force --all, then --force --tags, and have everyone clone again. But replace the key first: someone may already have it.'] },
+        code: 'url=git@srv:shop.git\ngit clone "$url"\ncd shop\ngit filter-repo --path .env \\\n  --invert-paths\ngit remote add origin "$url"\ngit push --force origin main',
+        line: 7,
+        why: ['Переписана одна main. Другие ветки и теги на сервере держат старые коммиты, клон их честно привозит. Первым делом смени ключ: его могли скачать до тебя. Потом push --force --all и push --force --tags, пока никто не пушит, и пусть все клонируют заново.',
+          'Only main was rewritten. Other branches and tags on the server still hold the old commits, and a clone brings them along. First replace the key: someone may already have it. Then push --force --all and --force --tags while nobody else pushes, and have everyone reclone.'] },
       { q: ['Слияние feed отменили через git revert -m 1. В feed добавили починку и влили снова, конфликтов нет. Что теперь в main?', 'The feed merge was undone with git revert -m 1. feed got a fix and was merged again, no conflicts. What’s in main now?'],
         a: [['Только починка, остального кода feed нет', 'Just the fix, the rest of feed is missing'], ['Вся feed вместе с починкой', 'All of feed, including the fix'], ['Ничего нового: Git считает feed уже влитой', 'Nothing new: Git thinks feed is already merged'], ['Старые правки feed дважды и починка', 'The old feed changes twice, plus the fix']],
         why: ['revert отменил правки, но старые коммиты feed остались в истории main. Второе слияние приносит только то, чего там нет, то есть починку. Сначала отменяют сам revert: git revert с его хешем. Потом вливают.',
@@ -143,11 +144,10 @@ Quiz.add({
         line: 7,
         why: ['git add сразу записал текст в базу объектов. reset убрал его из индекса, clean стёр файл, а обычный gc бережёт свежие объекты две недели. До --prune=now его нашёл бы git fsck --lost-found.',
           'git add wrote the text into the object database right away. reset took it out of the index, clean deleted the file, and a plain gc keeps fresh objects for two weeks. Until --prune=now, git fsck --lost-found would have found it.'] },
-      { q: ['Ветка pay выросла из login, но login отменили. Чем перенести на main только коммиты E и F?', 'Branch pay grew out of login, but login got cancelled. What moves just commits E and F onto main?'],
-        code: 'A---B          main\n \\\n  C---D        login\n       \\\n        E---F  pay',
-        a: ['git rebase --onto main login pay', 'git rebase main pay', 'git rebase --onto login main pay', 'git rebase login main'],
-        why: ['--onto main говорит, куда класть, login говорит, откуда считать: берётся всё после неё. Простой git rebase main pay утащил бы и C с D, ведь их в main тоже нет. Так же спасают ветку, которую случайно начали не оттуда.',
-          '--onto main says where to put them, login says where to count from: everything after it gets moved. A plain git rebase main pay would drag C and D along, since main doesn’t have them either. The same trick saves a branch started from the wrong place.'] }
+      { q: ['Ты сделал rebase, коллега успел запушить в ту же ветку, а редактор сам сделал fetch. Что сделает push --force-with-lease?', 'You rebased, a teammate pushed to the same branch, and your editor ran fetch by itself. What will push --force-with-lease do?'],
+        a: [['Сотрёт коммит коллеги без вопросов', 'Wipe the teammate’s commit without asking'], ['Откажет: на сервере чужой коммит', 'Refuse: there’s someone else’s commit on the server'], ['Сольёт обе версии и отправит', 'Merge both versions and push the result'], ['Отправит только то, чего нет на сервере', 'Push only what the server doesn’t have']],
+        why: ['Lease сверяет сервер с твоей копией ветки в origin. Фоновый fetch её обновил, и Git решил, что чужой коммит ты видел. Добавь --force-if-includes (есть с Git 2.30): он проверит, что коммит побывал в твоей ветке.',
+          'The lease compares the server with your copy of the remote branch. The background fetch updated that copy, so Git assumes you saw the commit. Add --force-if-includes (Git 2.30 and up): it checks that the commit was ever part of your branch.'] }
     ]
   ]
 });

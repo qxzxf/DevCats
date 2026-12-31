@@ -64,10 +64,10 @@ Quiz.add({
           'PHP 7 turned the word into the number 0 and called them equal. PHP 8 turns the number into a string, and "0" is not "murzik". With === there is nothing to guess: different types are never equal.'] },
 
       { q: ['В форму ввели 0 грамм, а она просит заполнить поле. Какая строка виновата?', 'Someone typed 0 grams, and the form asks to fill in the field. Which line is to blame?'],
-        code: "$food = trim($_POST['food'] ?? '');\nif (empty($food)) {\n  exit('How many grams?');\n}\nsavePortion((int) $food);",
+        code: "$g = trim($_POST['food'] ?? '');\nif (empty($g)) {\n  exit('How many grams?');\n}\nsavePortion((int) $g);",
         line: 2,
-        why: ['Для empty() пустое всё, что похоже на «нет»: "", null, [], 0 и даже строка "0". Если ноль тут законный ответ, сравнивай прямо: $food === \'\'.',
-          'empty() calls anything that smells like “no” empty: "", null, [], 0 and even the string "0". When zero is a legal answer, compare directly: $food === \'\'.'] },
+        why: ['Для empty() пустое всё, что похоже на «нет»: "", null, [], 0 и даже строка "0". Если ноль тут законный ответ, сравнивай прямо: $g === \'\'.',
+          'empty() calls anything that smells like “no” empty: "", null, [], 0 and even the string "0". When zero is a legal answer, compare directly: $g === \'\'.'] },
 
       { q: ['Цены удвоили, потом напечатали. Что на экране?', 'The prices were doubled, then printed. What is on the screen?'],
         code: "$prices = [10, 20, 30];\nforeach ($prices as &$p) {\n  $p = $p * 2;\n}\nforeach ($prices as $p) {\n  echo $p, ' ';\n}",
@@ -87,16 +87,16 @@ Quiz.add({
           'Anything outside <?php and ?> goes to the browser, even a blank line, and headers have to leave before the page does. That is why pure PHP files skip the closing ?> altogether.'] },
 
       { q: ['Всё это ввели посетители. В какой строке они могут подсунуть странице свой скрипт?', 'Visitors typed all of this. Which line lets them slip their own script into the page?'],
-        code: '<b><?= htmlspecialchars($cat) ?></b>\n<p>Age: <?= (int) $age ?></p>\n<p>Food: <?= $food ?></p>\n<p>Toys: <?= count($toys) ?></p>',
+        code: '<?= htmlspecialchars($cat) ?>\n<p>Age: <?= (int) $age ?></p>\n<p>Food: <?= $food ?></p>\n<p>Toys: <?= count($toys) ?></p>',
         line: 3,
         why: ['Если в $food написать <script>…</script>, он выполнится у каждого, кто откроет страницу. Текст от людей выводят через htmlspecialchars(). (int) и count() дают только числа.',
           'Put <script>…</script> into $food and it runs for everyone who opens the page. Text from people goes through htmlspecialchars(). (int) and count() can only give numbers.'] },
 
       { q: ['Пароль верный, а войти нельзя. Почему хеши не совпадают?', 'The password is right, but nobody can log in. Why don’t the hashes match?'],
-        code: "$hash = password_hash($pass, $algo);\nif ($hash === $user['hash']) {\n  login($user);\n}",
+        code: "$h = password_hash($pass, $algo);\nif ($h === $user['hash']) {\n  login($user);\n}",
         a: [['В каждом новом хеше своя случайная соль', 'Every new hash gets its own random salt'], ['password_hash() подмешивает текущее время', 'password_hash() mixes in the current time'], ['Строки нельзя сравнивать через ===', 'Strings cannot be compared with ==='], ['Перед хешем нужен base64_encode()', 'It needs base64_encode() first']],
-        why: ['Один и тот же пароль каждый раз даёт новый хеш, и это задумано: утёкшую базу труднее перебрать. Сверяет password_verify($pass, $user[\'hash\']), соль она берёт из сохранённого хеша.',
-          'The same password gives a new hash every time, on purpose: a leaked table is harder to crack. Check it with password_verify($pass, $user[\'hash\']), which reads the salt from the stored hash.'] },
+        why: ["Один и тот же пароль каждый раз даёт новый хеш, и это задумано: утёкшую базу труднее перебрать. Сверяет password_verify($pass, $user['hash']), соль она берёт из сохранённого хеша.",
+          "The same password gives a new hash every time, on purpose: a leaked table is harder to crack. Check it with password_verify($pass, $user['hash']), which reads the salt from the stored hash."] },
 
       { q: ['Пустые клички убрали. Что получит фронтенд?', 'The empty names are filtered out. What does the frontend get?'],
         code: "$cats = ['Murzik', '', 'Barsik'];\n$cats = array_filter($cats);\necho json_encode($cats);",
@@ -113,11 +113,11 @@ Quiz.add({
         why: ['session_start() запирает файл сессии до конца скрипта, и запросы одного человека идут гуськом. Если сессию только читают, открывай с [\'read_and_close\' => true] или зови session_write_close().',
           'session_start() locks the session file until the script ends, so one person’s requests go single file. If you only read the session, pass [\'read_and_close\' => true] or call session_write_close().'] },
 
-      { q: ['В какой строке PHP впервые скопирует весь массив?', 'Which line is the first to make PHP copy the whole array?'],
-        code: "$all = range(1, 1000000);\n$copy = $all;\n$sum = array_sum($copy);\n$copy[] = 7;\necho count($all), ' ', count($copy);",
+      { q: ['Eloquent, котов сто. with() есть, а запросов к базе 102. Какая строка виновата?', 'Eloquent, a hundred cats. with() is there, yet the database gets 102 queries. Which line is to blame?'],
+        code: "$all = Cat::with('toys')->get();\nforeach ($all as $cat) {\n  echo $cat->name, ': ';\n  echo $cat->toys()->count();\n}",
         line: 4,
-        why: ['До строки 4 обе переменные смотрят на один массив. Копия появляется при первой записи, плюс 16 МБ разом. Поэтому большой массив спокойно передают в функцию: пока она читает, это бесплатно.',
-          'Until line 4 both variables look at the same array. The copy appears on the first write, 16 MB in one go. So feel free to pass a big array to a function: as long as it only reads, it costs nothing.'] },
+        why: ["toys() со скобками строит новый запрос на каждого кота, а toys без скобок берёт уже загруженное. Здесь хватит $cat->toys->count(), а для одних чисел есть withCount('toys').",
+          "toys() with parentheses builds a new query for every cat. toys without them uses what is already loaded. Here $cat->toys->count() will do, and withCount('toys') is there when you only need numbers."] },
 
       { q: ['Считаем рыбу. Что выведет код?', 'Counting the fish. What does this print?'],
         code: '$total = 0;\narray_map(\n  fn ($n) => $total += $n,\n  [3, 5, 2]\n);\necho $total;',
@@ -132,26 +132,26 @@ Quiz.add({
           'use only sets up a short name and never looks for the file. Autoloading kicks in at new, the first time the class is needed. A typo can sit in a rare branch for months, until the cat gets hungry.'] },
 
       { q: ['loadPage() возвращает список из 100 котов. Что выведет код?', 'loadPage() returns a list of 100 cats. What does this print?'],
-        code: 'function allCats() {\n  for ($p = 1; $p <= 3; $p++) {\n    yield from loadPage($p);\n  }\n}\n$cats = iterator_to_array(allCats());\necho count($cats);',
+        code: 'function cats() {\n  for ($p = 1; $p <= 3; $p++) {\n    yield from loadPage($p);\n  }\n}\n$all = iterator_to_array(cats());\necho count($all);',
         a: ['100', '300', '3', ['Ошибку: ключи повторяются', 'An error: duplicate keys']],
         why: ['yield from отдаёт ключи массива как есть, на каждой странице они от 0 до 99. iterator_to_array() кладёт страницы друг на друга, и остаётся последняя. Спасает второй аргумент: false.',
           'yield from passes the array keys through, and every page has 0 to 99. iterator_to_array() stacks the pages on top of each other, and only the last one survives. Pass false as the second argument.'] },
 
       { q: ['Что выведет index.php?', 'What does index.php print?'],
-        code: "// feed.php\ndeclare(strict_types=1);\nfunction feed(int $g) { return $g; }\n\n// index.php\nrequire 'feed.php';\nvar_dump(feed('50'));",
+        code: "// feed.php\ndeclare(strict_types=1);\nfunction feed(int $g) {\n  return $g;\n}\n\n// index.php\nrequire 'feed.php';\nvar_dump(feed('50'));",
         a: ['int(50)', 'string(2) "50"', ['Ошибку TypeError', 'A TypeError'], 'NULL'],
         why: ['Строгость зависит от файла, из которого вызывают. В index.php объявления нет, и "50" тихо стала числом. Поэтому declare ставят в каждый файл, одной библиотеки мало.',
           'Strictness depends on the file that makes the call. index.php has no declare, so "50" quietly became a number. That is why declare goes into every file. The library alone is not enough.'] },
 
       { q: ['Что выведет PHP 8.1 и новее?', 'What does PHP 8.1 or newer print?'],
-        code: "class Cat {\n  public function __construct(\n    public readonly DateTime $born,\n  ) {}\n}\n$day = new DateTime('2024-05-01');\n$cat = new Cat($day);\n$cat->born->modify('+1 day');\necho $cat->born->format('d.m');",
-        a: ['02.05', '01.05', ['Ошибку: свойство только для чтения', 'An error: the property is read-only'], ['Ошибку: у Cat нет свойства born', 'An error: Cat has no born property']],
+        code: "class Cat {\n  public function __construct(\n    public readonly DateTime $dob,\n  ) {}\n}\n$day = new DateTime('2024-05-01');\n$cat = new Cat($day);\n$cat->dob->modify('+1 day');\necho $cat->dob->format('d.m');",
+        a: ['02.05', '01.05', ['Ошибку: свойство только для чтения', 'An error: the property is read-only'], ['Ошибку: у Cat нет свойства dob', 'An error: Cat has no dob property']],
         why: ['readonly не даёт положить в свойство другой объект, но тот, что внутри, меняется свободно. Для дат бери DateTimeImmutable: его modify() возвращает новую дату, а старую не трогает.',
           'readonly stops you from putting another object into the property, but the one inside can still change. For dates use DateTimeImmutable: its modify() returns a new date and leaves the old one alone.'] },
 
       { q: ['Хозяина хотели стереть и прислали {"owner": null}, а он остался. Какая строка виновата?', 'Someone sent {"owner": null} to clear the owner, but the owner stayed. Which line is to blame?'],
-        code: "$in = json_decode($body, true);\n$new = [];\nforeach (['name', 'owner'] as $k) {\n  if (isset($in[$k])) {\n    $new[$k] = $in[$k];\n  }\n}\nupdateCat($id, $new);",
-        line: 4,
+        code: "$in = json_decode($body, true);\n$keys = ['name', 'owner'];\n$new = [];\nforeach ($keys as $k) {\n  if (isset($in[$k])) {\n    $new[$k] = $in[$k];\n  }\n}\nupdateCat($id, $new);",
+        line: 5,
         why: ['isset() отвечает «нет», если ключа нет, и точно так же, если в нём null. А здесь «не прислали» и «прислали null» означают разное. Различает их array_key_exists($k, $in).',
           'isset() says “no” when the key is missing, and also when it holds null. Here “not sent” and “sent as null” mean different things. array_key_exists($k, $in) can tell them apart.'] }
     ],
@@ -159,9 +159,9 @@ Quiz.add({
     // 3. Сеньор
     [
       { q: ['validate_timestamps=0. Деплой вызывает php -r "opcache_reset();", но сайт живёт на старом коде. Почему?', 'validate_timestamps=0. The deploy runs php -r "opcache_reset();", yet the site still runs the old code. Why?'],
-        a: [['У консоли свой OPcache, до памяти FPM он не достаёт', 'The CLI has its own OPcache and cannot reach FPM’s'], ['Сброс подождёт, пока истечёт revalidate_freq', 'The reset waits for revalidate_freq to run out'], ['opcache_reset() не трогает занятые файлы', 'opcache_reset() skips files that are in use'], ['Старые файлы сначала надо удалить с диска', 'The old files must be deleted from disk first']],
-        why: ['OPcache сайта лежит в памяти, которую делят процессы FPM. Консольный PHP в неё не попадает: он чистит собственный кеш и закрывается вместе с ним. После выкладки нужен reload php-fpm.',
-          'The site’s OPcache lives in memory shared by the FPM processes. The CLI never gets in there: it clears a cache of its own and exits along with it. After a deploy, reload php-fpm.'] },
+        a: [['Консоль это другой процесс, памяти FPM она не видит', 'The CLI is a separate process and can’t see FPM’s memory'], ['Сброс подождёт, пока истечёт revalidate_freq', 'The reset waits for revalidate_freq to run out'], ['opcache_reset() не трогает занятые файлы', 'opcache_reset() skips files that are in use'], ['Старые файлы сначала надо удалить с диска', 'The old files must be deleted from disk first']],
+        why: ['OPcache сайта лежит в памяти, которую делят процессы FPM. У консоли свой кеш, да и тот по умолчанию выключен. После выкладки делают reload php-fpm, но сперва задай process_control_timeout: по умолчанию там 0, и reload рвёт текущие запросы.',
+          'The site’s OPcache lives in memory shared by the FPM processes. The CLI has a cache of its own, off by default. After a deploy, reload php-fpm, but set process_control_timeout first: the default is 0, and then a reload cuts off running requests.'] },
 
       { q: ['На весь сайт 50 воркеров FPM. Одну страницу открывают 20 раз в секунду, и она по 5 секунд ждёт чужой API. Что с остальными?', 'The whole site shares 50 FPM workers. One page gets 20 hits a second and waits 5 seconds for an outside API. What about the rest?'],
         a: [['Встанут: свободных воркеров не останется', 'They stall: no free workers are left'], ['Работают: ждёт только одна страница', 'They work: only that one page waits'], ['Работают: на время ожидания воркер свободен', 'They work: a waiting worker is free for others'], ['Станут медленнее раза в два', 'They get about twice as slow']],
@@ -169,7 +169,7 @@ Quiz.add({
           '20 requests a second times 5 seconds needs 100 workers, and there are 50. A worker handles one request and waits along with it, even while the CPU idles. The cure: a short timeout and a separate pool.'] },
 
       { q: ['Под FPM код жил годами. Перешли на долгоживущие воркеры, и люди видят чужие корзины. Почему?', 'This ran under FPM for years. With long-lived workers, people now see each other’s carts. Why?'],
-        code: 'class Cart {\n  private static ?array $cart = null;\n\n  static function items(): array {\n    return self::$cart\n      ??= loadCart(currentUserId());\n  }\n}',
+        code: 'class Cart {\n  private static $cart = null;\n\n  static function items(): array {\n    return self::$cart\n      ??= loadCart(userId());\n  }\n}',
         a: [['Статическое поле пережило запрос и досталось следующему', 'The static outlived its request and went to the next one'], ['Воркеры делят память и пишут в одно поле', 'Workers share memory and write to one field'], ['OPcache запомнил корзину первого покупателя', 'OPcache remembered the first buyer’s cart'], ['Здесь нужно static::, а self:: путает классы', 'It needs static::, because self:: mixes up classes']],
         why: ['FPM после каждого запроса выбрасывает все переменные, и статические поля тоже. Живущий процесс этого не делает, и корзина первого посетителя достаётся следующему. Данные запроса держи в объекте запроса.',
           'FPM throws away every variable after each request, static fields included. A long-lived process does not, so the first visitor’s cart goes to the next one. Keep request data in an object that belongs to the request.'] },
@@ -177,31 +177,31 @@ Quiz.add({
       { q: ['Чужое отбрасывают сразу после unserialize(). Почему это всё равно дыра?', 'Anything foreign is thrown out right after unserialize(). Why is it still a hole?'],
         code: "$raw = $_COOKIE['cart'];\n$cart = unserialize($raw);\nif (!$cart instanceof Cart) {\n  http_response_code(400);\n  exit;\n}",
         a: [['Объект уже создан, и его __destruct() всё равно сработает', 'The object already exists, so its __destruct() will still run'], ['unserialize() выполнит PHP-код из строки', 'unserialize() runs PHP code found in the string'], ['instanceof не видит объекты из unserialize()', 'instanceof cannot see unserialized objects'], ['Ответ 400 выдаёт, какой класс ожидали', 'The 400 reply reveals which class was expected']],
-        why: ['Строка из cookie сама выбирает, какой из классов приложения создать и с какими полями. Проверка опоздала: деструктор сработает и после exit, а он может удалить файл. Для cookie бери JSON.',
-          'The cookie picks which of your classes to create and what goes in its fields. The check comes too late: the destructor runs even after exit, and it may well delete a file. For cookies use JSON.'] },
+        why: ['Строка из cookie сама выбирает, какой из классов приложения создать и с какими полями. Проверка опоздала: деструктор сработает и после exit, а он может удалить файл. Для cookie бери JSON и проверяй, что внутри.',
+          'The cookie picks which of your classes to create and what goes in its fields. The check comes too late: the destructor runs even after exit, and it may well delete a file. For cookies use JSON and check what’s inside.'] },
 
       { q: ['LOCK_EX стоит, но последний пакет корма иногда продают дважды. Почему?', 'LOCK_EX is there, but the last bag of food sometimes sells twice. Why?'],
-        code: '$n = (int) file_get_contents($file);\nif ($n > 0) {\n  file_put_contents(\n    $file, $n - 1, LOCK_EX\n  );\n  ship($order);\n}',
+        code: '$n = (int) file_get_contents($f);\nif ($n > 0) {\n  file_put_contents(\n    $f, $n - 1, LOCK_EX\n  );\n  ship($order);\n}',
         a: [['Оба успели прочитать остаток до блокировки', 'Both had read the stock before the lock was taken'], ['LOCK_EX действует внутри одного процесса', 'LOCK_EX only works inside one process'], ['file_put_contents() пишет с задержкой', 'file_put_contents() writes with a delay'], ['Блокировку снимают до конца записи', 'The lock is released before the write ends']],
-        why: ['Заперта только запись, а чтение и проверка остались снаружи. Открой файл, возьми flock() и уже под ним читай, решай и пиши. В базе то же делает один UPDATE с условием n > 0.',
-          'Only the write is locked, while the read and the check stay outside. Open the file, take flock(), then read, decide and write under it. In a database, one UPDATE with WHERE n > 0 does the same.'] },
+        why: ['Заперта только запись, а чтение и проверка остались снаружи. Открой файл, возьми flock() и уже под ним читай, решай и пиши. В базе хватит одного UPDATE с условием n > 0, но заказ отправляй, только если он изменил строку.',
+          'Only the write is locked, while the read and the check stay outside. Open the file, take flock(), then read, decide and write under it. In a database one UPDATE with WHERE n > 0 is enough, but ship only if it changed a row.'] },
 
       { q: ['MySQL, на строке 4 случился дедлок. Барсик получил деньги, у Мурзика не списали. Какая строка виновата?', 'MySQL, a deadlock hits line 4. Barsik gets the money, Murzik isn’t charged. Which line is to blame?'],
         code: '$db->beginTransaction();\n$db->exec($takeFromMurzik);\ntry {\n  $db->exec($giveToBarsik);\n} catch (PDOException $e) {\n  $db->exec($giveToBarsik);\n}\n$db->commit();',
         line: 6,
-        why: ['При дедлоке InnoDB откатывает всю транзакцию, и списание тоже. Строка 6 работает уже вне её и сохраняется сразу. Повторять нужно целиком, начиная с beginTransaction().',
-          'On a deadlock InnoDB rolls back the whole transaction, the charge included. Line 6 then runs outside of it and is saved at once. Retry everything, starting from beginTransaction().'] },
+        why: ['При дедлоке InnoDB откатывает всю транзакцию, и списание тоже. Строка 6 работает уже вне её и сохраняется сразу. Повторять нужно целиком, начиная с beginTransaction(), и не больше нескольких раз.',
+          'On a deadlock InnoDB rolls back the whole transaction, the charge included. Line 6 then runs outside of it and is saved at once. Retry everything, starting from beginTransaction(), and only a few times.'] },
 
-      { q: ['Eloquent, котов сто. with() есть, а запросов к базе 102. Какая строка виновата?', 'Eloquent, a hundred cats. with() is there, yet the database gets 102 queries. Which line is to blame?'],
-        code: "$cats = Cat::with('toys')->get();\nforeach ($cats as $cat) {\n  echo $cat->name, ': ';\n  echo $cat->toys()->count(), \"\\n\";\n}",
+      { q: ['В какой строке PHP впервые скопирует весь массив?', 'Which line is the first to make PHP copy the whole array?'],
+        code: '$all = range(1, 1000000);\n$copy = $all;\n$sum = array_sum($copy);\n$copy[] = 7;\necho count($copy);',
         line: 4,
-        why: ['toys() со скобками строит новый запрос на каждого кота, а toys без скобок берёт уже загруженное. Здесь хватит $cat->toys->count(), а для одних чисел есть withCount(\'toys\').',
-          'toys() with parentheses builds a new query for every cat. toys without them uses what is already loaded. Here $cat->toys->count() will do, and withCount(\'toys\') is there when you only need numbers.'] },
+        why: ['До строки 4 обе переменные смотрят на один массив. Копия появляется при первой записи: плюс 16 МБ разом, а до PHP 8.2 вдвое больше. Поэтому большой массив спокойно передают в функцию: пока она читает, это бесплатно.',
+          'Until line 4 both variables look at the same array. The copy appears on the first write: 16 MB in one go, twice that before PHP 8.2. So feel free to pass a big array to a function: as long as it only reads, it costs nothing.'] },
 
       { q: ['Включили PDO::ATTR_PERSISTENT, и время в отчётах изредка уезжает на три часа. Откуда сдвиг?', 'PDO::ATTR_PERSISTENT is on, and now and then report times are three hours off. Where does it come from?'],
         a: [['Соединение помнит чужой SET time_zone', 'The connection remembers someone’s SET time_zone'], ['У каждого воркера FPM свой часовой пояс', 'Each FPM worker has a time zone of its own'], ['База сбрасывает пояс у простаивающих соединений', 'The database resets the zone on idle connections'], ['OPcache отдаёт прошлый результат запроса', 'OPcache returns an earlier query result']],
-        why: ['Постоянное соединение не закрывают, его отдают следующему запросу со всем, что настроил прошлый: поясом, переменными, временными таблицами. Задавай пояс при каждом подключении.',
-          'A persistent connection is not closed. The next request gets it with everything the last one set up: time zone, variables, temporary tables. Set the time zone every time you connect.'] }
+        why: ['Постоянное соединение не закрывают, его отдают следующему запросу со всем, что настроил прошлый: поясом, переменными, временными таблицами. Задавай пояс запросом сразу после new PDO: INIT_COMMAND сработает только при настоящем подключении.',
+          'A persistent connection is not closed. The next request gets it with everything the last one set up: time zone, variables, temporary tables. Set the zone with a query right after new PDO: INIT_COMMAND runs only on a real connect.'] }
     ]
   ]
 });
