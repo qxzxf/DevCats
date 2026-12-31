@@ -5,10 +5,10 @@ Quiz.add({
   color: '#f0733a',
   levels: [
     [
-      { q: ['Сборка падает. На какую строку укажет компилятор?', 'The build fails. Which line does the compiler point at?'],
+      { q: ['Сборка падает. В какой строке компилятор найдёт ошибку?', 'The build fails. On which line does the compiler report the error?'],
         code: 'let name = "Murzik"\nlet meals = 0\nmeals += 1\nprint(name, meals)',
         line: 3,
-        why: ['meals объявлена через let, а let после присвоения не меняется. Ругается компилятор там, где меняют, а чинить надо строкой выше: var meals = 0.', 'meals is a let, and a let never changes once it’s set. The compiler complains where you change it, but the fix is one line up: var meals = 0.'] },
+        why: ['meals объявлена через let, а let после присвоения не меняется. Ошибка стоит там, где меняют, а чинить надо строкой выше, туда ведёт и подсказка компилятора: var meals = 0.', 'meals is a let, and a let never changes once it’s set. The error sits where you change it, but the fix is one line up, and the compiler’s own note points there: var meals = 0.'] },
       { q: ['Кота pushok в словаре нет. Что выведет код?', 'There’s no pushok in the dictionary. What does this print?'],
         code: 'let ages = ["murzik": 3, "tom": 5]\nprint(ages["pushok"] ?? 0)',
         a: ['0', 'nil', 'Optional(0)', ['Упадёт: нет такого ключа', 'It crashes: no such key']],
@@ -36,7 +36,7 @@ Quiz.add({
       { q: ['Три пакета корма по 2.5, а код не собирается. На какой строке споткнулся компилятор?', 'Three bags of food at 2.5 each, and it won’t build. Which line trips the compiler?'],
         code: 'let bags = 3\nlet price = 2.5\nlet total = bags * price\nprint("Total: \\(total)")',
         line: 3,
-        why: ['bags это Int, price это Double, и сам Swift их не смешает. Преобразование пишут явно: Double(bags) * price. Занудно, зато копейки не теряются по дороге.', 'bags is an Int, price is a Double, and Swift won’t mix them for you. Convert out loud: Double(bags) * price. Fussy, but no cents go missing on the way.'] }
+        why: ['bags это Int, price это Double, и сам Swift их не смешает. Преобразование пишут явно: Double(bags) * price. Занудно, зато дробную часть никто не отрежет молча.', 'bags is an Int, price is a Double, and Swift won’t mix them for you. Convert out loud: Double(bags) * price. Fussy, but nobody chops off a fraction behind your back.'] }
     ],
     [
       { q: ['Сервер прислал пустой список. Какая строка уронит приложение?', 'The server sent an empty list. Which line crashes the app?'],
@@ -65,7 +65,7 @@ Quiz.add({
         why: ['Для декодера cityId и city_id разные поля. Он бросил ошибку, а try? превратил её в nil и никому не сказал. Имена связывают CodingKeys или .convertFromSnakeCase, а саму ошибку покажут do и catch.', 'To the decoder, cityId and city_id are different fields. It threw, and try? turned that into nil without telling anyone. CodingKeys or .convertFromSnakeCase will match the names; do and catch will show the error.'] },
       { q: ['UIKit. Список грузят в viewDidLoad. На следующем экране добавили кота, вернулись, а его нет. Почему?', 'UIKit. The list loads in viewDidLoad. You add a cat on the next screen, go back, and it isn’t there. Why?'],
         a: [['viewDidLoad при возврате не вызывается', 'viewDidLoad doesn’t run when you go back'], ['Экран выгрузили из памяти, пока он был закрыт', 'The screen was unloaded while it was covered'], ['При возврате создаётся новый пустой контроллер', 'Going back creates a new, empty controller'], ['Таблица обновится сама, но через пару секунд', 'The table will refresh itself in a couple of seconds']],
-        why: ['viewDidLoad срабатывает один раз, когда экран загрузился. По кнопке «Назад» возвращается тот же контроллер, второго раза не будет. Что должно быть свежим, грузят в viewWillAppear или сообщают через делегат.', 'viewDidLoad runs once, when the screen loads. Back returns you to the same controller, so there’s no second time. Load whatever must stay fresh in viewWillAppear, or have the next screen report the change to a delegate.'] },
+        why: ['viewDidLoad срабатывает один раз, когда экран загрузился. «Назад» возвращает тот же контроллер, второго раза не будет. Свежее грузят в viewWillAppear. А если второй экран был листом поверх первого, не придёт и он: тогда сообщай через делегат.', 'viewDidLoad runs once, when the screen loads. Back returns you to the same controller, so there’s no second time. Load fresh data in viewWillAppear. If the next screen was a sheet on top, even that won’t fire: report the change through a delegate.'] },
       { q: ['31 декабря 2024 года чек напечатал «31.12.2025». В какой строке ошибка?', 'On December 31, 2024 the receipt said “31.12.2025”. Which line is wrong?'],
         code: 'func day(_ d: Date) -> String {\n  let f = DateFormatter()\n  f.locale = Locale(\n    identifier: "en_US_POSIX")\n  f.dateFormat = "dd.MM.YYYY"\n  return f.string(from: d)\n}',
         line: 5,
@@ -106,18 +106,18 @@ Quiz.add({
         why: ['Task { } наследует актор места, где создан, а класс живёт на главном. Пока parse считает, экран ждёт. await ни при чём: во время load поток свободен. Тяжёлое уносят в Task.detached или в отдельный актор.', 'Task { } inherits the actor it was created on, and this class lives on the main one. While parse is busy, the screen waits. await is innocent: the thread is free during load. Move the heavy part to Task.detached or another actor.'] }
     ],
     [
-      { q: ['Два вызова pay(100) пришли разом, audit длится секунду. Каким станет balance?', 'Two pay(100) calls arrive at once, and audit takes a second. What does balance end up as?'],
-        code: 'actor Bank {\n  var balance = 100\n  func pay(_ sum: Int) async {\n    if balance < sum { return }\n    await audit(sum)\n    balance -= sum\n  }\n}',
+      { q: ['Два вызова pay(100) пришли разом, audit секунду ждёт ответа сервера. Каким станет balance?', 'Two pay(100) calls arrive at once, and audit waits a second for a server. What does balance end up as?'],
+        code: 'actor Bank {\n  var balance = 100\n  func pay(_ sum: Int) async {\n    if balance < sum { return }\n    await api.audit(sum)\n    balance -= sum\n  }\n}',
         a: ['-100', '0', '100', ['Никаким: вызовы вечно ждут друг друга', 'Neither call ends: they wait on each other']],
-        why: ['На await актор свободен и берёт следующий вызов. Оба прошли проверку, пока на счёте было 100, оба и списали. Гонки данных нет, сломана логика. Проверяй заново после await или списывай до него.', 'At an await the actor is free and takes the next call. Both passed the check while the balance was 100, and both withdrew. No data race, just broken logic. Check again after the await, or withdraw before it.'] },
+        why: ['Пока audit ждёт, актор свободен и берёт второй вызов. Оба прошли проверку при 100, оба и списали. Гонки данных нет, сломана логика. Проверяй заново после await или списывай до него. Если бы audit считал внутри актора без пауз, вышел бы 0.', 'While audit waits, the actor is free and takes the second call. Both saw 100, both withdrew. No data race, just broken logic. Check again after the await, or withdraw before it. If audit crunched numbers inside the actor without a pause, you’d get 0.'] },
       { q: ['Swift 6. House это актор, Cat не Sendable. Не собирается. Какую строку убрать, чтобы кот всё же переехал?', 'Swift 6. House is an actor, Cat isn’t Sendable. It won’t build. Which line goes, so the cat can still move in?'],
         code: 'func move(to h: House) async {\n  let cat = Cat()\n  cat.name = "Murzik"\n  await h.add(cat)\n  print("moved", cat.name)\n}',
         line: 5,
         why: ['Отдать актору объект без Sendable можно, если самому его больше не трогать. Здесь кота читают после переезда, когда House уже мог его менять. Запомни имя до передачи, и всё соберётся.', 'You may hand an actor an object that isn’t Sendable, as long as you never touch it again. Here the cat is read after the move, when House may already be changing it. Save the name beforehand and it builds.'] },
-      { q: ['Задачу с load отменили. fetch отмену понимает, но качает до конца. Из-за какой строки она до него не дошла?', 'The task running load was cancelled. fetch respects cancellation, yet it downloads everything. Which line cut it off?'],
+      { q: ['Задачу с load отменили. fetch отмену понимает, но качает до конца. Какая строка увела его из-под отмены?', 'The task running load was cancelled. fetch respects cancellation, yet it downloads everything. Which line took it out of reach?'],
         code: 'func load(_ ids: [Int]) async {\n  for id in ids {\n    let job = Task {\n      await fetch(id)\n    }\n    show(await job.value)\n  }\n}',
         line: 3,
-        why: ['Task { } заводит самостоятельную задачу: приоритет и актор она наследует, отмену нет. Вызови await fetch(id) прямо здесь, и отмена дойдёт. Нужна параллельность, бери async let или группу: они остаются в дереве.', 'Task { } starts a task of its own: it inherits priority and actor, but not cancellation. Call await fetch(id) right here and the cancellation gets through. For parallel work, async let and task groups stay in the tree.'] },
+        why: ['Task { } заводит самостоятельную задачу: приоритет и актор она наследует, отмену нет. Вызови await fetch(id) прямо здесь, и отмена дойдёт. Нужна параллельность, бери async let или группу: они остаются в дереве. А отдельный Task отменяй сам.', 'Task { } starts a task of its own: it inherits priority and actor, but not cancellation. Call await fetch(id) right here and the cancellation gets through. For parallel work, async let and task groups stay in the tree. A separate Task is yours to cancel.'] },
       { q: ['Таймер глушат в deinit, но тот не наступает, хоть timer и слабый. Кто держит закрытый экран?', 'The timer is stopped in deinit, but deinit never comes, weak timer or not. Who’s holding the closed screen?'],
         code: 'class ClockVC: UIViewController {\n  weak var timer: Timer?\n  func start() {\n    timer = Timer.scheduledTimer(\n      timeInterval: 1,\n      target: self,\n      selector: #selector(tick),\n      userInfo: nil,\n      repeats: true)\n  }\n  @objc func tick() { /* ... */ }\n}',
         a: [['RunLoop держит таймер, таймер держит экран', 'The run loop holds the timer, which holds the screen'], ['#selector(tick) хранит сильную ссылку на экран', '#selector(tick) keeps a strong reference to the screen'], ['UIKit хранит закрытые экраны про запас', 'UIKit keeps closed screens around just in case'], ['Никто: deinit придёт, когда кончится память', 'Nobody: deinit comes when memory runs low']],
