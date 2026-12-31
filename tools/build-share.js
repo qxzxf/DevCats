@@ -88,7 +88,7 @@ async function poster({ art, title, about }) {
       fs.writeFileSync(base + '.html', page(j));
       if (j.img) continue;
       const b64 = j.art ? await tab.evaluate(poster, { art: j.art, title: j.text, about: j.about }) : await tab.evaluate(async o => (await Card.scene(o)).toDataURL('image/png').split(',')[1], j);
-      const png = await sharp(Buffer.from(b64, 'base64')).png({ palette: true, colours: 64, dither: 0, effort: 8 }).toBuffer();
+      const png = await sharp(Buffer.from(b64, 'base64')).png({ palette: true, colours: 256, dither: 0, effort: 8 }).toBuffer();
       bytes += png.length; n++; fs.writeFileSync(base + '.png', png);
     }
   }));
