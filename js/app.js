@@ -451,14 +451,24 @@
   var V = {};                                   // отпечатки файлов, их вписывает tools/build.js
   var loaded = {};
   function link(f) { return V[f] ? f + '?v=' + V[f] : f; }
+  /* файлы качаются все сразу, но скрипт запускается только после своих стилей: он сразу меряет экран */
   function load(files) {
+    var css = [];
     return Promise.all((files || []).map(function (f) {
-      return loaded[f] = loaded[f] || new Promise(function (ok, no) {
-        var css = /\.css$/.test(f), e = document.createElement(css ? 'link' : 'script');
-        if (css) { e.rel = 'stylesheet'; e.href = link(f); } else { e.async = false; e.src = link(f); }
-        e.onload = ok; e.onerror = function () { delete loaded[f]; e.remove(); no(f); };
-        document.head.appendChild(e);
+      var sheet = /\.css$/.test(f);
+      loaded[f] = loaded[f] || new Promise(function (ok, no) {
+        function put() {
+          var e = document.createElement(sheet ? 'link' : 'script');
+          if (sheet) { e.rel = 'stylesheet'; e.href = link(f); } else { e.async = false; e.src = link(f); }
+          e.onload = ok; e.onerror = function () { delete loaded[f]; e.remove(); no(f); };
+          document.head.appendChild(e);
+        }
+        if (sheet || !css.length) return put();
+        var h = document.createElement('link'); h.rel = 'preload'; h.as = 'script'; h.href = link(f); document.head.appendChild(h);
+        Promise.all(css).then(put, function () { delete loaded[f]; no(f); });
       });
+      if (sheet) css.push(loaded[f]);
+      return loaded[f];
     }));
   }
   /* тихо положить файлы в кэш, чтобы потом открылось сразу. На совсем плохой сети и с экономией трафика не мешаем */

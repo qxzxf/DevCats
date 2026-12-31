@@ -263,6 +263,15 @@ const ids = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js'
       for (const d of ['2026-12-15T12:00', '2027-01-14T12:00']) { const r = await load(d); assert.equal(r.files, 4, d); assert.ok(r.bulbs > 5, d); }
       for (const d of ['2026-12-14T12:00', '2027-01-15T12:00', '2027-07-01T12:00']) assert.deepEqual(await load(d), { files: 0, bulbs: 0 }, d);
     },
+    async 'праздник: скрипты дожидаются своих стилей'() {
+      const at = async late => {
+        const c = await b.newContext({ viewport: { width: 1366, height: 768 }, locale: 'ru-RU' }), p = await c.newPage(); p.on('pageerror', e => errors.push('стили: ' + e.message));
+        if (late) await p.route(/css\/(snow|decor)\.css/, r => setTimeout(() => r.fallback().catch(() => {}), 700));
+        await p.goto(U + '?ny=1'); await p.waitForSelector('.sn-win', { state: 'attached' }); await p.waitForSelector('.dc-gar', { state: 'attached' }); await p.waitForTimeout(900);
+        const r = await p.evaluate(() => ['.monitor', '.sn-win', '.dc-gar'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return q + ' ' + [r.x, r.y, r.width, r.height].map(Math.round); })); await c.close(); return r;
+      };
+      const [late, fine] = await Promise.all([at(true), at(false)]); assert.deepEqual(late, fine, 'окно или гирлянда измерили страницу без стилей');
+    },
     async 'праздник: полночь застаёт и на коте, и в игре'() {
       await Promise.all([['', 390, 664], ['', 1366, 768], ['play/merge', 390, 664]].map(async ([hash, w, h]) => {
         const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 700, isMobile: w < 700, locale: 'ru-RU', timezoneId: 'Europe/Moscow' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push('полночь: ' + e.message));
